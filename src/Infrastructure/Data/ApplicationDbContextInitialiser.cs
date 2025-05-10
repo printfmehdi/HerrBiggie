@@ -1,5 +1,6 @@
 ﻿using HerrBiggie.Domain.Constants;
 using HerrBiggie.Domain.Entities;
+using HerrBiggie.Domain.Entities.Products;
 using HerrBiggie.Infrastructure.Identity;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Identity;
@@ -103,6 +104,63 @@ public class ApplicationDbContextInitialiser
             });
 
             await _context.SaveChangesAsync();
+        }
+
+        // Seed products
+        await TrySeedProductsAsync();
+    }
+
+    private async Task TrySeedProductsAsync()
+    {
+        try
+        {
+            if (!_context.Products.Any())
+            {
+                var categoryDoener = new Category { Name = "Döner" };
+                var categoryDrinks = new Category { Name = "Getränke" };
+
+                var ingredientZwiebeln = new Ingredient { Name = "Zwiebeln" };
+                var ingredientTomaten = new Ingredient { Name = "Tomaten" };
+                var ingredientSalat = new Ingredient { Name = "Salat" };
+                var ingredientSosse = new Ingredient { Name = "Soße" };
+
+                var productDoener = new Product
+                {
+                    Name = "Döner Classic",
+                    Description = "Leckerer Döner mit frischem Salat und Soße.",
+                    Price = 6.50m,
+                    Category = categoryDoener // 👉 Navigation Property setzen!
+                };
+
+                var productAyran = new Product
+                {
+                    Name = "Ayran",
+                    Description = "Erfrischendes Joghurtgetränk.",
+                    Price = 1.50m,
+                    Category = categoryDrinks
+                };
+
+                var productIngredients = new List<ProductIngredient>
+                    {
+                        new ProductIngredient { Product = productDoener, Ingredient = ingredientZwiebeln, IsDefault = true },
+                        new ProductIngredient { Product = productDoener, Ingredient = ingredientTomaten, IsDefault = true },
+                        new ProductIngredient { Product = productDoener, Ingredient = ingredientSalat, IsDefault = true },
+                        new ProductIngredient { Product = productDoener, Ingredient = ingredientSosse, IsDefault = true },
+                    };
+
+                _context.Categories.AddRange(categoryDoener, categoryDrinks);
+                _context.Ingredients.AddRange(ingredientZwiebeln, ingredientTomaten, ingredientSalat, ingredientSosse);
+                _context.Products.AddRange(productDoener, productAyran);
+                _context.ProductIngredients.AddRange(productIngredients);
+
+                await _context.SaveChangesAsync();
+            }
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "An error occurred while seeding products.");
+
+            throw;
         }
     }
 }

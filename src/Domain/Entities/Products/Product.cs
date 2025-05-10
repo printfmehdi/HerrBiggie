@@ -19,4 +19,6 @@ public class Product : BaseAuditableEntity
 
     public int CategoryId { get; set; }
     public Category Category { get; set; } = null!;
+
+    public ICollection<ProductIngredient> ProductIngredients { get; set; } = new List<ProductIngredient>();
 }

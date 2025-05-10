@@ -1,4 +1,5 @@
 ﻿using HerrBiggie.Application.Common.Interfaces;
+using HerrBiggie.Application.Orders.Dtos;
 using HerrBiggie.Domain.Entities.Orders;
 using HerrBiggie.Domain.Entities.Products;
 using HerrBiggie.Domain.Entities.Users;
@@ -11,13 +12,6 @@ public record CreateOrderCommand : IRequest<int>
 
     public List<CreateOrderItemDto> Items { get; init; } = new();
 }
-
-public record CreateOrderItemDto
-{
-    public int ProductId { get; init; }
-    public int Quantity { get; init; }
-}
-
 
 public class CreateOrderCommandHandler : IRequestHandler<CreateOrderCommand, int>
 {
