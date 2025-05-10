@@ -1,5 +1,7 @@
 ﻿using HerrBiggie.Domain.Entities;
+using HerrBiggie.Domain.Entities.Orders;
 using HerrBiggie.Domain.Entities.Products;
+using HerrBiggie.Domain.Entities.Users;
 
 namespace HerrBiggie.Application.Common.Interfaces;
 
@@ -10,6 +12,20 @@ public interface IApplicationDbContext
     DbSet<TodoItem> TodoItems { get; }
 
     DbSet<Product> Products { get; }
+
+    DbSet<Customer> Customers { get; }
+
+    DbSet<Order> Orders { get; }
+
+    DbSet<OrderItem> OrderItems { get; }
+
+    DbSet<Ingredient> Ingredients { get; }
+
+    DbSet<ProductIngredient> ProductIngredients { get; }
+
+    DbSet<OrderItemIngredientModification> OrderItemIngredientModifications { get; }
+
+    DbSet<Category> Categories { get; }
 
     Task<int> SaveChangesAsync(CancellationToken cancellationToken);
 }

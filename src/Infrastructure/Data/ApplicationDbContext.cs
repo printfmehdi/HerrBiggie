@@ -1,7 +1,9 @@
 ﻿using System.Reflection;
 using HerrBiggie.Application.Common.Interfaces;
 using HerrBiggie.Domain.Entities;
+using HerrBiggie.Domain.Entities.Orders;
 using HerrBiggie.Domain.Entities.Products;
+using HerrBiggie.Domain.Entities.Users;
 using HerrBiggie.Infrastructure.Identity;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
@@ -17,6 +19,20 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser>, IApplica
     public DbSet<TodoItem> TodoItems => Set<TodoItem>();
 
     public DbSet<Product> Products => Set<Product>();
+
+    public DbSet<Customer> Customers => Set<Customer>();
+
+    public DbSet<Order> Orders => Set<Order>();
+
+    public DbSet<OrderItem> OrderItems => Set<OrderItem>();
+
+    public DbSet<Ingredient> Ingredients => Set<Ingredient>();
+
+    public DbSet<ProductIngredient> ProductIngredients => Set<ProductIngredient>();
+
+    public DbSet<OrderItemIngredientModification> OrderItemIngredientModifications => Set<OrderItemIngredientModification>();
+
+    public DbSet<Category> Categories => Set<Category>();
 
     protected override void OnModelCreating(ModelBuilder builder)
     {

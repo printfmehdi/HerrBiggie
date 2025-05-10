@@ -7,7 +7,7 @@ using HerrBiggie.Domain.Entities.Orders;
 
 namespace HerrBiggie.Domain.Entities.Users;
 
-public class User : BaseAuditableEntity
+public class Customer : BaseAuditableEntity
 {
     public string? SessionId { get; set; }
 
