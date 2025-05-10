@@ -1,9 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-using HerrBiggie.Domain.Entities.Orders;
+﻿using HerrBiggie.Domain.Entities.Orders;
 
 namespace HerrBiggie.Domain.Entities.Users;
 
