@@ -26,10 +26,7 @@ public class GetOrderDetailsQueryHandler : IRequestHandler<GetOrderDetailsQuery,
                 .ThenInclude(im => im.Ingredient)
             .FirstOrDefaultAsync(o => o.Id == request.OrderId, cancellationToken);
 
-        if (order == null)
-        {
-            throw new NotFoundException(nameof(Order), request.OrderId.ToString());
-        }
+        Guard.Against.NotFound(request.OrderId, order);
 
         return new OrderDetailsDto(
             Id: order.Id,

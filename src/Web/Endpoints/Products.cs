@@ -9,10 +9,10 @@ public class Products : EndpointGroupBase
     public override void Map(WebApplication app)
     {
         app.MapGroup(this)
-            .MapGet(GetProducts);
+            .MapGet(Get);
     }
 
-    public async Task<Ok<List<ProductDto>>> GetProducts(ISender sender)
+    public async Task<Ok<List<ProductDto>>> Get(ISender sender)
     {
         var result = await sender.Send(new GetProductsQuery());
 

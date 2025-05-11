@@ -1,8 +1,8 @@
 ﻿using HerrBiggie.Application.Common.Interfaces;
 using HerrBiggie.Application.Orders.Dtos;
 using HerrBiggie.Domain.Entities.Orders;
-using HerrBiggie.Domain.Entities.Products;
 using HerrBiggie.Domain.Entities.Users;
+using Microsoft.Extensions.Logging;
 
 namespace HerrBiggie.Application.Orders.Commands.CreateOrder;
 
@@ -16,14 +16,18 @@ public record CreateOrderCommand : IRequest<int>
 public class CreateOrderCommandHandler : IRequestHandler<CreateOrderCommand, int>
 {
     private readonly IApplicationDbContext _context;
+    private readonly ILogger<CreateOrderCommandHandler> _logger;
 
-    public CreateOrderCommandHandler(IApplicationDbContext context)
+    public CreateOrderCommandHandler(IApplicationDbContext context, ILogger<CreateOrderCommandHandler> logger)
     {
         _context = context;
+        _logger = logger;
     }
 
     public async Task<int> Handle(CreateOrderCommand request, CancellationToken cancellationToken)
     {
+        _logger.LogInformation("Creating order for session {SessionId}", request.SessionId);
+
         var customer = await _context.Customers
             .FirstOrDefaultAsync(c => c.SessionId == request.SessionId, cancellationToken);
 
@@ -44,10 +48,7 @@ public class CreateOrderCommandHandler : IRequestHandler<CreateOrderCommand, int
             var product = await _context.Products
                 .FirstOrDefaultAsync(p => p.Id == item.ProductId, cancellationToken);
 
-            if (product == null)
-            {
-                throw new NotFoundException(nameof(Product), item.ProductId.ToString());
-            }
+            Guard.Against.NotFound(item.ProductId, product);
 
             var orderItem = new OrderItem
             {
@@ -66,9 +67,16 @@ public class CreateOrderCommandHandler : IRequestHandler<CreateOrderCommand, int
             TotalPrice = orderItems.Sum(i => i.UnitPrice * i.Quantity),
         };
 
+        order.AddCreatedEvent();
+
         _context.Orders.Add(order);
 
         await _context.SaveChangesAsync(cancellationToken);
+
+        _logger.LogInformation("Order {OrderId} created for session {SessionId} abd customer {CustomerId}",
+            order.Id,
+            request.SessionId,
+            customer.Id);
 
         return order.Id;
     }
