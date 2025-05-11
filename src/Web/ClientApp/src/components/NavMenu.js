@@ -36,6 +36,9 @@ export class NavMenu extends Component {
                 <NavLink tag={Link} className="text-dark" to="/order">Warenkorb</NavLink>
               </NavItem>
               <NavItem>
+                <NavLink tag={Link} className="text-dark" to="/my-orders">Meine Bestellungen</NavLink>
+              </NavItem>
+              <NavItem>
                 <a className="nav-link text-dark" href="/Identity/Account/Manage">Konto</a>
               </NavItem>
             </ul>

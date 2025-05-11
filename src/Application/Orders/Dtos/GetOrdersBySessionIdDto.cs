@@ -1,6 +1,6 @@
 ﻿namespace HerrBiggie.Application.Orders.Dtos;
 
 public record GetOrdersBySessionIdDto(
-    List<OrderDetailsDto> OrderItems,
+    List<OrderDetailsDto> Orders,
     decimal TotalPriceOfAllOrders
 );

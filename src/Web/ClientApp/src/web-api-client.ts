@@ -945,7 +945,7 @@ export interface IOrderItemDto {
 }
 
 export class GetOrdersBySessionIdDto implements IGetOrdersBySessionIdDto {
-    orderItems?: OrderDetailsDto[];
+    orders?: OrderDetailsDto[];
     totalPriceOfAllOrders?: number;
 
     constructor(data?: IGetOrdersBySessionIdDto) {
@@ -959,10 +959,10 @@ export class GetOrdersBySessionIdDto implements IGetOrdersBySessionIdDto {
 
     init(_data?: any) {
         if (_data) {
-            if (Array.isArray(_data["orderItems"])) {
-                this.orderItems = [] as any;
-                for (let item of _data["orderItems"])
-                    this.orderItems!.push(OrderDetailsDto.fromJS(item));
+            if (Array.isArray(_data["orders"])) {
+                this.orders = [] as any;
+                for (let item of _data["orders"])
+                    this.orders!.push(OrderDetailsDto.fromJS(item));
             }
             this.totalPriceOfAllOrders = _data["totalPriceOfAllOrders"];
         }
@@ -977,10 +977,10 @@ export class GetOrdersBySessionIdDto implements IGetOrdersBySessionIdDto {
 
     toJSON(data?: any) {
         data = typeof data === 'object' ? data : {};
-        if (Array.isArray(this.orderItems)) {
-            data["orderItems"] = [];
-            for (let item of this.orderItems)
-                data["orderItems"].push(item.toJSON());
+        if (Array.isArray(this.orders)) {
+            data["orders"] = [];
+            for (let item of this.orders)
+                data["orders"].push(item.toJSON());
         }
         data["totalPriceOfAllOrders"] = this.totalPriceOfAllOrders;
         return data;
@@ -988,7 +988,7 @@ export class GetOrdersBySessionIdDto implements IGetOrdersBySessionIdDto {
 }
 
 export interface IGetOrdersBySessionIdDto {
-    orderItems?: OrderDetailsDto[];
+    orders?: OrderDetailsDto[];
     totalPriceOfAllOrders?: number;
 }
 
