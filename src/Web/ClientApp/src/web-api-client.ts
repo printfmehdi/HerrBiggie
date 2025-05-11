@@ -20,7 +20,7 @@ export class OrderItemsClient {
         this.baseUrl = baseUrl !== undefined && baseUrl !== null ? baseUrl : "";
     }
 
-    updateQuantity(id: number, command: UpdateOrderItemQuantityCommand): Promise<void> {
+    updateOrderItemQuantity(id: number, command: UpdateOrderItemQuantityCommand): Promise<void> {
         let url_ = this.baseUrl + "/api/OrderItems/UpdateQuantity/{id}";
         if (id === undefined || id === null)
             throw new Error("The parameter 'id' must be defined.");
@@ -38,11 +38,11 @@ export class OrderItemsClient {
         };
 
         return this.http.fetch(url_, options_).then((_response: Response) => {
-            return this.processUpdateQuantity(_response);
+            return this.processUpdateOrderItemQuantity(_response);
         });
     }
 
-    protected processUpdateQuantity(response: Response): Promise<void> {
+    protected processUpdateOrderItemQuantity(response: Response): Promise<void> {
         followIfLoginRedirect(response);
         const status = response.status;
         let _headers: any = {}; if (response.headers && response.headers.forEach) { response.headers.forEach((v: any, k: any) => _headers[k] = v); };
@@ -62,7 +62,7 @@ export class OrderItemsClient {
         return Promise.resolve<void>(null as any);
     }
 
-    delete(id: number): Promise<void> {
+    deleteOrderItem(id: number): Promise<void> {
         let url_ = this.baseUrl + "/api/OrderItems/{id}";
         if (id === undefined || id === null)
             throw new Error("The parameter 'id' must be defined.");
@@ -76,11 +76,11 @@ export class OrderItemsClient {
         };
 
         return this.http.fetch(url_, options_).then((_response: Response) => {
-            return this.processDelete(_response);
+            return this.processDeleteOrderItem(_response);
         });
     }
 
-    protected processDelete(response: Response): Promise<void> {
+    protected processDeleteOrderItem(response: Response): Promise<void> {
         followIfLoginRedirect(response);
         const status = response.status;
         let _headers: any = {}; if (response.headers && response.headers.forEach) { response.headers.forEach((v: any, k: any) => _headers[k] = v); };
@@ -111,7 +111,7 @@ export class OrdersClient {
         this.baseUrl = baseUrl !== undefined && baseUrl !== null ? baseUrl : "";
     }
 
-    getById(id: number): Promise<OrderDetailsDto> {
+    getOrderDetails(id: number): Promise<OrderDetailsDto> {
         let url_ = this.baseUrl + "/api/Orders/{id}";
         if (id === undefined || id === null)
             throw new Error("The parameter 'id' must be defined.");
@@ -126,11 +126,11 @@ export class OrdersClient {
         };
 
         return this.http.fetch(url_, options_).then((_response: Response) => {
-            return this.processGetById(_response);
+            return this.processGetOrderDetails(_response);
         });
     }
 
-    protected processGetById(response: Response): Promise<OrderDetailsDto> {
+    protected processGetOrderDetails(response: Response): Promise<OrderDetailsDto> {
         followIfLoginRedirect(response);
         const status = response.status;
         let _headers: any = {}; if (response.headers && response.headers.forEach) { response.headers.forEach((v: any, k: any) => _headers[k] = v); };
@@ -149,7 +149,7 @@ export class OrdersClient {
         return Promise.resolve<OrderDetailsDto>(null as any);
     }
 
-    delete2(id: number): Promise<void> {
+    deleteOrder(id: number): Promise<void> {
         let url_ = this.baseUrl + "/api/Orders/{id}";
         if (id === undefined || id === null)
             throw new Error("The parameter 'id' must be defined.");
@@ -163,11 +163,11 @@ export class OrdersClient {
         };
 
         return this.http.fetch(url_, options_).then((_response: Response) => {
-            return this.processDelete2(_response);
+            return this.processDeleteOrder(_response);
         });
     }
 
-    protected processDelete2(response: Response): Promise<void> {
+    protected processDeleteOrder(response: Response): Promise<void> {
         followIfLoginRedirect(response);
         const status = response.status;
         let _headers: any = {}; if (response.headers && response.headers.forEach) { response.headers.forEach((v: any, k: any) => _headers[k] = v); };
@@ -183,7 +183,7 @@ export class OrdersClient {
         return Promise.resolve<void>(null as any);
     }
 
-    create(command: CreateOrderCommand): Promise<number> {
+    createOrder(command: CreateOrderCommand): Promise<number> {
         let url_ = this.baseUrl + "/api/Orders";
         url_ = url_.replace(/[?&]$/, "");
 
@@ -199,11 +199,11 @@ export class OrdersClient {
         };
 
         return this.http.fetch(url_, options_).then((_response: Response) => {
-            return this.processCreate(_response);
+            return this.processCreateOrder(_response);
         });
     }
 
-    protected processCreate(response: Response): Promise<number> {
+    protected processCreateOrder(response: Response): Promise<number> {
         followIfLoginRedirect(response);
         const status = response.status;
         let _headers: any = {}; if (response.headers && response.headers.forEach) { response.headers.forEach((v: any, k: any) => _headers[k] = v); };
@@ -223,7 +223,7 @@ export class OrdersClient {
         return Promise.resolve<number>(null as any);
     }
 
-    updateStatus(id: number, command: UpdateOrderStatusCommand): Promise<void> {
+    updateOrderStatus(id: number, command: UpdateOrderStatusCommand): Promise<void> {
         let url_ = this.baseUrl + "/api/Orders/UpdateStatus/{id}";
         if (id === undefined || id === null)
             throw new Error("The parameter 'id' must be defined.");
@@ -241,11 +241,11 @@ export class OrdersClient {
         };
 
         return this.http.fetch(url_, options_).then((_response: Response) => {
-            return this.processUpdateStatus(_response);
+            return this.processUpdateOrderStatus(_response);
         });
     }
 
-    protected processUpdateStatus(response: Response): Promise<void> {
+    protected processUpdateOrderStatus(response: Response): Promise<void> {
         followIfLoginRedirect(response);
         const status = response.status;
         let _headers: any = {}; if (response.headers && response.headers.forEach) { response.headers.forEach((v: any, k: any) => _headers[k] = v); };
@@ -276,7 +276,7 @@ export class ProductsClient {
         this.baseUrl = baseUrl !== undefined && baseUrl !== null ? baseUrl : "";
     }
 
-    get(): Promise<ProductDto[]> {
+    getProducts(): Promise<ProductDto[]> {
         let url_ = this.baseUrl + "/api/Products";
         url_ = url_.replace(/[?&]$/, "");
 
@@ -288,11 +288,11 @@ export class ProductsClient {
         };
 
         return this.http.fetch(url_, options_).then((_response: Response) => {
-            return this.processGet(_response);
+            return this.processGetProducts(_response);
         });
     }
 
-    protected processGet(response: Response): Promise<ProductDto[]> {
+    protected processGetProducts(response: Response): Promise<ProductDto[]> {
         followIfLoginRedirect(response);
         const status = response.status;
         let _headers: any = {}; if (response.headers && response.headers.forEach) { response.headers.forEach((v: any, k: any) => _headers[k] = v); };

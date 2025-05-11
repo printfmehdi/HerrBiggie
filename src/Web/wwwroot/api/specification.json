@@ -11,7 +11,7 @@
         "tags": [
           "OrderItems"
         ],
-        "operationId": "UpdateQuantity",
+        "operationId": "UpdateOrderItemQuantity",
         "parameters": [
           {
             "name": "id",
@@ -51,7 +51,7 @@
         "tags": [
           "OrderItems"
         ],
-        "operationId": "Delete",
+        "operationId": "DeleteOrderItem",
         "parameters": [
           {
             "name": "id",
@@ -79,7 +79,7 @@
         "tags": [
           "Orders"
         ],
-        "operationId": "GetById",
+        "operationId": "GetOrderDetails",
         "parameters": [
           {
             "name": "id",
@@ -109,7 +109,7 @@
         "tags": [
           "Orders"
         ],
-        "operationId": "Delete2",
+        "operationId": "DeleteOrder",
         "parameters": [
           {
             "name": "id",
@@ -134,7 +134,7 @@
         "tags": [
           "Orders"
         ],
-        "operationId": "Create",
+        "operationId": "CreateOrder",
         "requestBody": {
           "x-name": "command",
           "content": {
@@ -167,7 +167,7 @@
         "tags": [
           "Orders"
         ],
-        "operationId": "UpdateStatus",
+        "operationId": "UpdateOrderStatus",
         "parameters": [
           {
             "name": "id",
@@ -207,7 +207,7 @@
         "tags": [
           "Products"
         ],
-        "operationId": "Get",
+        "operationId": "GetProducts",
         "responses": {
           "200": {
             "description": "",
