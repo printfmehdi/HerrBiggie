@@ -3,9 +3,9 @@ using HerrBiggie.Application.Orders.Dtos;
 
 namespace HerrBiggie.Application.Orders.Queries.GetOrdersBySessionId;
 
-public record GetOrdersBySessionIdQuery(string SessionId) : IRequest<List<OrderDetailsDto>>;
+public record GetOrdersBySessionIdQuery(string SessionId) : IRequest<GetOrdersBySessionIdDto>;
 
-public class GetOrdersBySessionIdQueryHandler : IRequestHandler<GetOrdersBySessionIdQuery, List<OrderDetailsDto>>
+public class GetOrdersBySessionIdQueryHandler : IRequestHandler<GetOrdersBySessionIdQuery, GetOrdersBySessionIdDto>
 {
     private readonly IApplicationDbContext _context;
     public GetOrdersBySessionIdQueryHandler(IApplicationDbContext context)
@@ -13,7 +13,7 @@ public class GetOrdersBySessionIdQueryHandler : IRequestHandler<GetOrdersBySessi
         _context = context;
     }
 
-    public async Task<List<OrderDetailsDto>> Handle(GetOrdersBySessionIdQuery request, CancellationToken cancellationToken)
+    public async Task<GetOrdersBySessionIdDto> Handle(GetOrdersBySessionIdQuery request, CancellationToken cancellationToken)
     {
         var customer = await _context.Customers
             .FirstOrDefaultAsync(c => c.SessionId == request.SessionId, cancellationToken);
@@ -39,6 +39,11 @@ public class GetOrdersBySessionIdQueryHandler : IRequestHandler<GetOrdersBySessi
             )).ToList()
         )).ToList();
 
-        return orderDetails;
+        var totalPrice = orderDetails.Sum(o => o.TotalPrice);
+
+        return new GetOrdersBySessionIdDto(
+           orderDetails,
+           totalPrice
+       );
     }
 }

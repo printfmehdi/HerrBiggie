@@ -74,6 +74,61 @@
         }
       }
     },
+    "/api/Orders/{id}": {
+      "get": {
+        "tags": [
+          "Orders"
+        ],
+        "operationId": "GetOrderDetails",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            },
+            "x-position": 1
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrderDetailsDto"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Orders"
+        ],
+        "operationId": "DeleteOrder",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            },
+            "x-position": 1
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        }
+      }
+    },
     "/api/Orders/Session/{sessionId}": {
       "get": {
         "tags": [
@@ -97,10 +152,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/components/schemas/OrderDetailsDto"
-                  }
+                  "$ref": "#/components/schemas/GetOrdersBySessionIdDto"
                 }
               }
             }
@@ -176,31 +228,6 @@
             "description": ""
           },
           "400": {
-            "description": ""
-          }
-        }
-      }
-    },
-    "/api/Orders/{id}": {
-      "delete": {
-        "tags": [
-          "Orders"
-        ],
-        "operationId": "DeleteOrder",
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "integer",
-              "format": "int32"
-            },
-            "x-position": 1
-          }
-        ],
-        "responses": {
-          "204": {
             "description": ""
           }
         }
@@ -630,6 +657,22 @@
             "format": "int32"
           },
           "unitPrice": {
+            "type": "number",
+            "format": "decimal"
+          }
+        }
+      },
+      "GetOrdersBySessionIdDto": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "orderItems": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OrderDetailsDto"
+            }
+          },
+          "totalPriceOfAllOrders": {
             "type": "number",
             "format": "decimal"
           }

@@ -20,19 +20,20 @@ public class Orders : EndpointGroupBase
             .MapDelete(DeleteOrder, "{id}");
     }
 
-    public async Task<Ok<List<OrderDetailsDto>>> GetOrdersBySessionId(ISender sender, string sessionId)
-    {
-        var result = await sender.Send(new GetOrdersBySessionIdQuery(sessionId));
-
-        return TypedResults.Ok(result);
-    }
-
     public async Task<Ok<OrderDetailsDto>> GetOrderDetails(ISender sender, int id)
     {
         var result = await sender.Send(new GetOrderDetailsQuery(id));
 
         return TypedResults.Ok(result);
     }
+
+    public async Task<Ok<GetOrdersBySessionIdDto>> GetOrdersBySessionId(ISender sender, string sessionId)
+    {
+        var result = await sender.Send(new GetOrdersBySessionIdQuery(sessionId));
+
+        return TypedResults.Ok(result);
+    }
+
 
     public async Task<Created<int>> CreateOrder(ISender sender, CreateOrderCommand command)
     {
