@@ -666,7 +666,7 @@
         "type": "object",
         "additionalProperties": false,
         "properties": {
-          "orders": {
+          "orderItems": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/OrderDetailsDto"
