@@ -1,0 +1,44 @@
+﻿using HerrBiggie.Application.Common.Interfaces;
+using HerrBiggie.Application.Orders.Dtos;
+
+namespace HerrBiggie.Application.Orders.Queries.GetOrdersBySessionId;
+
+public record GetOrdersBySessionIdQuery(string SessionId) : IRequest<List<OrderDetailsDto>>;
+
+public class GetOrdersBySessionIdQueryHandler : IRequestHandler<GetOrdersBySessionIdQuery, List<OrderDetailsDto>>
+{
+    private readonly IApplicationDbContext _context;
+    public GetOrdersBySessionIdQueryHandler(IApplicationDbContext context)
+    {
+        _context = context;
+    }
+
+    public async Task<List<OrderDetailsDto>> Handle(GetOrdersBySessionIdQuery request, CancellationToken cancellationToken)
+    {
+        var customer = await _context.Customers
+            .FirstOrDefaultAsync(c => c.SessionId == request.SessionId, cancellationToken);
+
+        Guard.Against.NotFound(request.SessionId, customer);
+
+        var orders = await _context.Orders
+            .Where(o => o.CustomerId == customer.Id)
+            .Include(o => o.OrderItems)
+            .ThenInclude(oi => oi.Product)
+            .ToListAsync(cancellationToken);
+
+        var orderDetails = orders.Select(o => new OrderDetailsDto(
+            o.Id,
+            o.CustomerId,
+            o.TotalPrice,
+            o.Status,
+            o.OrderItems.Select(oi => new OrderItemDto(
+                oi.ProductId,
+                oi.Product.Name,
+                oi.Quantity,
+                oi.UnitPrice
+            )).ToList()
+        )).ToList();
+
+        return orderDetails;
+    }
+}

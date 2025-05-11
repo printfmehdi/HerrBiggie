@@ -3,6 +3,7 @@ using HerrBiggie.Application.Orders.Commands.DeleteOrder;
 using HerrBiggie.Application.Orders.Commands.UpdateStatus;
 using HerrBiggie.Application.Orders.Dtos;
 using HerrBiggie.Application.Orders.Queries.GetOrderDetails;
+using HerrBiggie.Application.Orders.Queries.GetOrdersBySessionId;
 using Microsoft.AspNetCore.Http.HttpResults;
 
 namespace HerrBiggie.Web.Endpoints;
@@ -13,9 +14,17 @@ public class Orders : EndpointGroupBase
     {
         app.MapGroup(this)
             .MapGet(GetOrderDetails, "{id}")
+            .MapGet(GetOrdersBySessionId, "Session/{sessionId}")
             .MapPost(CreateOrder)
             .MapPut(UpdateOrderStatus, "UpdateStatus/{id}")
             .MapDelete(DeleteOrder, "{id}");
+    }
+
+    public async Task<Ok<List<OrderDetailsDto>>> GetOrdersBySessionId(ISender sender, string sessionId)
+    {
+        var result = await sender.Send(new GetOrdersBySessionIdQuery(sessionId));
+
+        return TypedResults.Ok(result);
     }
 
     public async Task<Ok<OrderDetailsDto>> GetOrderDetails(ISender sender, int id)
