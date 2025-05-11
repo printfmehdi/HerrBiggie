@@ -8,11 +8,11 @@ public class OrderItems : EndpointGroupBase
     public override void Map(WebApplication app)
     {
         app.MapGroup(this)
-            .MapPut(UpdateQuantity, "UpdateQuantity/{id}")
-            .MapDelete(Delete, "{id}");
+            .MapPut(UpdateOrderItemQuantity, "UpdateQuantity/{id}")
+            .MapDelete(DeleteOrderItem, "{id}");
     }
 
-    public async Task<Results<NoContent, BadRequest>> UpdateQuantity(
+    public async Task<Results<NoContent, BadRequest>> UpdateOrderItemQuantity(
         ISender sender,
         int id,
         UpdateOrderItemQuantityCommand command)
@@ -22,7 +22,7 @@ public class OrderItems : EndpointGroupBase
         return TypedResults.NoContent();
     }
 
-    public async Task<Results<NoContent, BadRequest>> Delete(
+    public async Task<Results<NoContent, BadRequest>> DeleteOrderItem(
         ISender sender,
         int id)
     {

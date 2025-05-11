@@ -12,27 +12,27 @@ public class Orders : EndpointGroupBase
     public override void Map(WebApplication app)
     {
         app.MapGroup(this)
-            .MapGet(GetById, "{id}")
-            .MapPost(Create)
-            .MapPut(UpdateStatus, "UpdateStatus/{id}")
-            .MapDelete(Delete, "{id}");
+            .MapGet(GetOrderDetails, "{id}")
+            .MapPost(CreateOrder)
+            .MapPut(UpdateOrderStatus, "UpdateStatus/{id}")
+            .MapDelete(DeleteOrder, "{id}");
     }
 
-    public async Task<Ok<OrderDetailsDto>> GetById(ISender sender, int id)
+    public async Task<Ok<OrderDetailsDto>> GetOrderDetails(ISender sender, int id)
     {
         var result = await sender.Send(new GetOrderDetailsQuery(id));
 
         return TypedResults.Ok(result);
     }
 
-    public async Task<Created<int>> Create(ISender sender, CreateOrderCommand command)
+    public async Task<Created<int>> CreateOrder(ISender sender, CreateOrderCommand command)
     {
         var id = await sender.Send(command);
 
         return TypedResults.Created($"/{nameof(Orders)}/{id}", id);
     }
 
-    public async Task<Results<NoContent, BadRequest>> UpdateStatus(
+    public async Task<Results<NoContent, BadRequest>> UpdateOrderStatus(
        ISender sender,
        int id,
        UpdateOrderStatusCommand command)
@@ -45,7 +45,7 @@ public class Orders : EndpointGroupBase
         return TypedResults.NoContent();
     }
 
-    public async Task<NoContent> Delete(ISender sender, int id)
+    public async Task<NoContent> DeleteOrder(ISender sender, int id)
     {
         await sender.Send(new DeleteOrderCommand(id));
 

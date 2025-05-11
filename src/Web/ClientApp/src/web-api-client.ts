@@ -20,7 +20,7 @@ export class OrderItemsClient {
         this.baseUrl = baseUrl !== undefined && baseUrl !== null ? baseUrl : "";
     }
 
-    updateOrderItemQuantity(id: number, command: UpdateOrderItemCommand): Promise<void> {
+    updateQuantity(id: number, command: UpdateOrderItemQuantityCommand): Promise<void> {
         let url_ = this.baseUrl + "/api/OrderItems/UpdateQuantity/{id}";
         if (id === undefined || id === null)
             throw new Error("The parameter 'id' must be defined.");
@@ -38,11 +38,49 @@ export class OrderItemsClient {
         };
 
         return this.http.fetch(url_, options_).then((_response: Response) => {
-            return this.processUpdateOrderItemQuantity(_response);
+            return this.processUpdateQuantity(_response);
         });
     }
 
-    protected processUpdateOrderItemQuantity(response: Response): Promise<void> {
+    protected processUpdateQuantity(response: Response): Promise<void> {
+        followIfLoginRedirect(response);
+        const status = response.status;
+        let _headers: any = {}; if (response.headers && response.headers.forEach) { response.headers.forEach((v: any, k: any) => _headers[k] = v); };
+        if (status === 204) {
+            return response.text().then((_responseText) => {
+            return;
+            });
+        } else if (status === 400) {
+            return response.text().then((_responseText) => {
+            return throwException("A server side error occurred.", status, _responseText, _headers);
+            });
+        } else if (status !== 200 && status !== 204) {
+            return response.text().then((_responseText) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            });
+        }
+        return Promise.resolve<void>(null as any);
+    }
+
+    delete(id: number): Promise<void> {
+        let url_ = this.baseUrl + "/api/OrderItems/{id}";
+        if (id === undefined || id === null)
+            throw new Error("The parameter 'id' must be defined.");
+        url_ = url_.replace("{id}", encodeURIComponent("" + id));
+        url_ = url_.replace(/[?&]$/, "");
+
+        let options_: RequestInit = {
+            method: "DELETE",
+            headers: {
+            }
+        };
+
+        return this.http.fetch(url_, options_).then((_response: Response) => {
+            return this.processDelete(_response);
+        });
+    }
+
+    protected processDelete(response: Response): Promise<void> {
         followIfLoginRedirect(response);
         const status = response.status;
         let _headers: any = {}; if (response.headers && response.headers.forEach) { response.headers.forEach((v: any, k: any) => _headers[k] = v); };
@@ -73,7 +111,7 @@ export class OrdersClient {
         this.baseUrl = baseUrl !== undefined && baseUrl !== null ? baseUrl : "";
     }
 
-    getOrderDetails(id: number): Promise<OrderDetailsDto> {
+    getById(id: number): Promise<OrderDetailsDto> {
         let url_ = this.baseUrl + "/api/Orders/{id}";
         if (id === undefined || id === null)
             throw new Error("The parameter 'id' must be defined.");
@@ -88,11 +126,11 @@ export class OrdersClient {
         };
 
         return this.http.fetch(url_, options_).then((_response: Response) => {
-            return this.processGetOrderDetails(_response);
+            return this.processGetById(_response);
         });
     }
 
-    protected processGetOrderDetails(response: Response): Promise<OrderDetailsDto> {
+    protected processGetById(response: Response): Promise<OrderDetailsDto> {
         followIfLoginRedirect(response);
         const status = response.status;
         let _headers: any = {}; if (response.headers && response.headers.forEach) { response.headers.forEach((v: any, k: any) => _headers[k] = v); };
@@ -111,7 +149,7 @@ export class OrdersClient {
         return Promise.resolve<OrderDetailsDto>(null as any);
     }
 
-    deleteOrder(id: number): Promise<void> {
+    delete2(id: number): Promise<void> {
         let url_ = this.baseUrl + "/api/Orders/{id}";
         if (id === undefined || id === null)
             throw new Error("The parameter 'id' must be defined.");
@@ -125,11 +163,11 @@ export class OrdersClient {
         };
 
         return this.http.fetch(url_, options_).then((_response: Response) => {
-            return this.processDeleteOrder(_response);
+            return this.processDelete2(_response);
         });
     }
 
-    protected processDeleteOrder(response: Response): Promise<void> {
+    protected processDelete2(response: Response): Promise<void> {
         followIfLoginRedirect(response);
         const status = response.status;
         let _headers: any = {}; if (response.headers && response.headers.forEach) { response.headers.forEach((v: any, k: any) => _headers[k] = v); };
@@ -145,7 +183,7 @@ export class OrdersClient {
         return Promise.resolve<void>(null as any);
     }
 
-    createOrder(command: CreateOrderCommand): Promise<number> {
+    create(command: CreateOrderCommand): Promise<number> {
         let url_ = this.baseUrl + "/api/Orders";
         url_ = url_.replace(/[?&]$/, "");
 
@@ -161,11 +199,11 @@ export class OrdersClient {
         };
 
         return this.http.fetch(url_, options_).then((_response: Response) => {
-            return this.processCreateOrder(_response);
+            return this.processCreate(_response);
         });
     }
 
-    protected processCreateOrder(response: Response): Promise<number> {
+    protected processCreate(response: Response): Promise<number> {
         followIfLoginRedirect(response);
         const status = response.status;
         let _headers: any = {}; if (response.headers && response.headers.forEach) { response.headers.forEach((v: any, k: any) => _headers[k] = v); };
@@ -185,7 +223,7 @@ export class OrdersClient {
         return Promise.resolve<number>(null as any);
     }
 
-    updateOrderStatus(id: number, command: UpdateOrderStatusCommand): Promise<void> {
+    updateStatus(id: number, command: UpdateOrderStatusCommand): Promise<void> {
         let url_ = this.baseUrl + "/api/Orders/UpdateStatus/{id}";
         if (id === undefined || id === null)
             throw new Error("The parameter 'id' must be defined.");
@@ -203,11 +241,11 @@ export class OrdersClient {
         };
 
         return this.http.fetch(url_, options_).then((_response: Response) => {
-            return this.processUpdateOrderStatus(_response);
+            return this.processUpdateStatus(_response);
         });
     }
 
-    protected processUpdateOrderStatus(response: Response): Promise<void> {
+    protected processUpdateStatus(response: Response): Promise<void> {
         followIfLoginRedirect(response);
         const status = response.status;
         let _headers: any = {}; if (response.headers && response.headers.forEach) { response.headers.forEach((v: any, k: any) => _headers[k] = v); };
@@ -238,7 +276,7 @@ export class ProductsClient {
         this.baseUrl = baseUrl !== undefined && baseUrl !== null ? baseUrl : "";
     }
 
-    getProducts(): Promise<ProductDto[]> {
+    get(): Promise<ProductDto[]> {
         let url_ = this.baseUrl + "/api/Products";
         url_ = url_.replace(/[?&]$/, "");
 
@@ -250,11 +288,11 @@ export class ProductsClient {
         };
 
         return this.http.fetch(url_, options_).then((_response: Response) => {
-            return this.processGetProducts(_response);
+            return this.processGet(_response);
         });
     }
 
-    protected processGetProducts(response: Response): Promise<ProductDto[]> {
+    protected processGet(response: Response): Promise<ProductDto[]> {
         followIfLoginRedirect(response);
         const status = response.status;
         let _headers: any = {}; if (response.headers && response.headers.forEach) { response.headers.forEach((v: any, k: any) => _headers[k] = v); };
@@ -712,11 +750,11 @@ export class WeatherForecastsClient {
     }
 }
 
-export class UpdateOrderItemCommand implements IUpdateOrderItemCommand {
+export class UpdateOrderItemQuantityCommand implements IUpdateOrderItemQuantityCommand {
     orderItemId?: number;
     newQuantity?: number;
 
-    constructor(data?: IUpdateOrderItemCommand) {
+    constructor(data?: IUpdateOrderItemQuantityCommand) {
         if (data) {
             for (var property in data) {
                 if (data.hasOwnProperty(property))
@@ -732,9 +770,9 @@ export class UpdateOrderItemCommand implements IUpdateOrderItemCommand {
         }
     }
 
-    static fromJS(data: any): UpdateOrderItemCommand {
+    static fromJS(data: any): UpdateOrderItemQuantityCommand {
         data = typeof data === 'object' ? data : {};
-        let result = new UpdateOrderItemCommand();
+        let result = new UpdateOrderItemQuantityCommand();
         result.init(data);
         return result;
     }
@@ -747,7 +785,7 @@ export class UpdateOrderItemCommand implements IUpdateOrderItemCommand {
     }
 }
 
-export interface IUpdateOrderItemCommand {
+export interface IUpdateOrderItemQuantityCommand {
     orderItemId?: number;
     newQuantity?: number;
 }

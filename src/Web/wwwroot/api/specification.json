@@ -11,7 +11,7 @@
         "tags": [
           "OrderItems"
         ],
-        "operationId": "UpdateOrderItemQuantity",
+        "operationId": "UpdateQuantity",
         "parameters": [
           {
             "name": "id",
@@ -29,7 +29,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/UpdateOrderItemCommand"
+                "$ref": "#/components/schemas/UpdateOrderItemQuantityCommand"
               }
             }
           },
@@ -46,12 +46,40 @@
         }
       }
     },
+    "/api/OrderItems/{id}": {
+      "delete": {
+        "tags": [
+          "OrderItems"
+        ],
+        "operationId": "Delete",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            },
+            "x-position": 1
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          },
+          "400": {
+            "description": ""
+          }
+        }
+      }
+    },
     "/api/Orders/{id}": {
       "get": {
         "tags": [
           "Orders"
         ],
-        "operationId": "GetOrderDetails",
+        "operationId": "GetById",
         "parameters": [
           {
             "name": "id",
@@ -81,7 +109,7 @@
         "tags": [
           "Orders"
         ],
-        "operationId": "DeleteOrder",
+        "operationId": "Delete2",
         "parameters": [
           {
             "name": "id",
@@ -106,7 +134,7 @@
         "tags": [
           "Orders"
         ],
-        "operationId": "CreateOrder",
+        "operationId": "Create",
         "requestBody": {
           "x-name": "command",
           "content": {
@@ -139,7 +167,7 @@
         "tags": [
           "Orders"
         ],
-        "operationId": "UpdateOrderStatus",
+        "operationId": "UpdateStatus",
         "parameters": [
           {
             "name": "id",
@@ -179,7 +207,7 @@
         "tags": [
           "Products"
         ],
-        "operationId": "GetProducts",
+        "operationId": "Get",
         "responses": {
           "200": {
             "description": "",
@@ -523,7 +551,7 @@
   },
   "components": {
     "schemas": {
-      "UpdateOrderItemCommand": {
+      "UpdateOrderItemQuantityCommand": {
         "type": "object",
         "additionalProperties": false,
         "properties": {
