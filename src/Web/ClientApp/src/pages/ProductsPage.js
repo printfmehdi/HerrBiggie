@@ -4,6 +4,10 @@ import { addToCart } from '../services/cartService';
 
 export default function ProductsPage() {
   const [products, setProducts] = useState([]);
+  const [showModal, setShowModal] = useState(false);
+  const [selectedProduct, setSelectedProduct] = useState(null);
+  const [ingredients, setIngredients] = useState([]);
+  const [modifications, setModifications] = useState([]);
 
   useEffect(() => {
     const fetchProducts = async () => {
@@ -18,6 +22,47 @@ export default function ProductsPage() {
 
     fetchProducts();
   }, []);
+
+  const openIngredientModal = async (product) => {
+    setSelectedProduct(product);
+    setModifications([]);
+    setShowModal(true);
+
+    try {
+      const response = await fetch(`/api/products/${product.id}/ingredients`);
+      const data = await response.json();
+      setIngredients(data);
+    } catch (error) {
+      console.error('Fehler beim Laden der Zutaten:', error);
+    }
+  };
+
+  const handleToggle = (ingredient) => {
+    const existing = modifications.find(m => m.ingredientId === ingredient.ingredientId);
+
+    if (existing) {
+      setModifications(modifications.filter(m => m.ingredientId !== ingredient.ingredientId));
+    } else {
+      setModifications([
+        ...modifications,
+        {
+          ingredientId: ingredient.ingredientId,
+          modificationType: ingredient.isDefault ? 'Removed' : 'Added'
+        }
+      ]);
+    }
+  };
+
+  const isChecked = (ingredient) => {
+    const mod = modifications.find(m => m.ingredientId === ingredient.ingredientId);
+    if (mod) return mod.modificationType === 'Added';
+    return ingredient.isDefault;
+  };
+
+  const confirmAddToCart = () => {
+    addToCart({ ...selectedProduct, ingredientModifications: modifications });
+    setShowModal(false);
+  };
 
   return (
     <div className="container mt-4">
@@ -37,17 +82,63 @@ export default function ProductsPage() {
                 <h5 className="card-title">{product.name}</h5>
                 <p className="card-text">{product.description}</p>
                 <p className="card-text fw-bold">{product.price.toFixed(2)} €</p>
+
                 <button
-                  className="btn btn-primary"
+                  className="btn btn-primary me-2"
                   onClick={() => addToCart(product)}
                 >
-                  Zum Warenkorb hinzufügen
-              </button>
+                  Direkt zum Warenkorb
+                </button>
+
+                <button
+                  className="btn btn-outline-secondary"
+                  onClick={() => openIngredientModal(product)}
+                >
+                  Zutaten bearbeiten
+                </button>
               </div>
             </div>
           </div>
         ))}
       </div>
+
+      {/* Modal */}
+      {showModal && selectedProduct && (
+        <div className="modal show d-block" tabIndex="-1">
+          <div className="modal-dialog">
+            <div className="modal-content">
+              <div className="modal-header">
+                <h5 className="modal-title">Zutaten für {selectedProduct.name} bearbeiten</h5>
+                <button type="button" className="btn-close" onClick={() => setShowModal(false)}></button>
+              </div>
+              <div className="modal-body">
+                <ul className="list-unstyled">
+                  {ingredients.map(ingredient => (
+                    <li key={ingredient.ingredientId}>
+                      <label>
+                        <input
+                          type="checkbox"
+                          checked={isChecked(ingredient)}
+                          onChange={() => handleToggle(ingredient)}
+                        />
+                        {" "}
+                        {ingredient.name}
+                        {ingredient.extraPrice ? ` (+${ingredient.extraPrice.toFixed(2)} €)` : ""}
+                      </label>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+              <div className="modal-footer">
+                <button className="btn btn-secondary" onClick={() => setShowModal(false)}>Abbrechen</button>
+                <button className="btn btn-success" onClick={confirmAddToCart}>
+                  Mit Auswahl zum Warenkorb
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

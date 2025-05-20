@@ -256,6 +256,41 @@
         }
       }
     },
+    "/api/Products/ingredients": {
+      "get": {
+        "tags": [
+          "Products"
+        ],
+        "operationId": "GetIngredientsForProduct",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            },
+            "x-position": 1
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ProductIngredientDto"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/TodoItems": {
       "get": {
         "tags": [
@@ -749,19 +784,17 @@
           },
           "categoryName": {
             "type": "string"
-          },
-          "ingredients": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/IngredientDto"
-            }
           }
         }
       },
-      "IngredientDto": {
+      "ProductIngredientDto": {
         "type": "object",
         "additionalProperties": false,
         "properties": {
+          "ingredientId": {
+            "type": "integer",
+            "format": "int32"
+          },
           "name": {
             "type": "string"
           },
@@ -769,6 +802,9 @@
             "type": "number",
             "format": "decimal",
             "nullable": true
+          },
+          "isDefault": {
+            "type": "boolean"
           }
         }
       },

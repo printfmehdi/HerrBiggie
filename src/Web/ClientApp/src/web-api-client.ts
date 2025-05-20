@@ -355,6 +355,52 @@ export class ProductsClient {
         }
         return Promise.resolve<ProductDto[]>(null as any);
     }
+
+    getIngredientsForProduct(id: number): Promise<ProductIngredientDto[]> {
+        let url_ = this.baseUrl + "/api/Products/ingredients?";
+        if (id === undefined || id === null)
+            throw new Error("The parameter 'id' must be defined and cannot be null.");
+        else
+            url_ += "id=" + encodeURIComponent("" + id) + "&";
+        url_ = url_.replace(/[?&]$/, "");
+
+        let options_: RequestInit = {
+            method: "GET",
+            headers: {
+                "Accept": "application/json"
+            }
+        };
+
+        return this.http.fetch(url_, options_).then((_response: Response) => {
+            return this.processGetIngredientsForProduct(_response);
+        });
+    }
+
+    protected processGetIngredientsForProduct(response: Response): Promise<ProductIngredientDto[]> {
+        followIfLoginRedirect(response);
+        const status = response.status;
+        let _headers: any = {}; if (response.headers && response.headers.forEach) { response.headers.forEach((v: any, k: any) => _headers[k] = v); };
+        if (status === 200) {
+            return response.text().then((_responseText) => {
+            let result200: any = null;
+            let resultData200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            if (Array.isArray(resultData200)) {
+                result200 = [] as any;
+                for (let item of resultData200)
+                    result200!.push(ProductIngredientDto.fromJS(item));
+            }
+            else {
+                result200 = <any>null;
+            }
+            return result200;
+            });
+        } else if (status !== 200 && status !== 204) {
+            return response.text().then((_responseText) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            });
+        }
+        return Promise.resolve<ProductIngredientDto[]>(null as any);
+    }
 }
 
 export class TodoItemsClient {
@@ -1131,7 +1177,6 @@ export class ProductDto implements IProductDto {
     price?: number;
     imageUrl?: string | undefined;
     categoryName?: string;
-    ingredients?: IngredientDto[];
 
     constructor(data?: IProductDto) {
         if (data) {
@@ -1150,11 +1195,6 @@ export class ProductDto implements IProductDto {
             this.price = _data["price"];
             this.imageUrl = _data["imageUrl"];
             this.categoryName = _data["categoryName"];
-            if (Array.isArray(_data["ingredients"])) {
-                this.ingredients = [] as any;
-                for (let item of _data["ingredients"])
-                    this.ingredients!.push(IngredientDto.fromJS(item));
-            }
         }
     }
 
@@ -1173,11 +1213,6 @@ export class ProductDto implements IProductDto {
         data["price"] = this.price;
         data["imageUrl"] = this.imageUrl;
         data["categoryName"] = this.categoryName;
-        if (Array.isArray(this.ingredients)) {
-            data["ingredients"] = [];
-            for (let item of this.ingredients)
-                data["ingredients"].push(item.toJSON());
-        }
         return data;
     }
 }
@@ -1189,14 +1224,15 @@ export interface IProductDto {
     price?: number;
     imageUrl?: string | undefined;
     categoryName?: string;
-    ingredients?: IngredientDto[];
 }
 
-export class IngredientDto implements IIngredientDto {
+export class ProductIngredientDto implements IProductIngredientDto {
+    ingredientId?: number;
     name?: string;
     extraPrice?: number | undefined;
+    isDefault?: boolean;
 
-    constructor(data?: IIngredientDto) {
+    constructor(data?: IProductIngredientDto) {
         if (data) {
             for (var property in data) {
                 if (data.hasOwnProperty(property))
@@ -1207,29 +1243,35 @@ export class IngredientDto implements IIngredientDto {
 
     init(_data?: any) {
         if (_data) {
+            this.ingredientId = _data["ingredientId"];
             this.name = _data["name"];
             this.extraPrice = _data["extraPrice"];
+            this.isDefault = _data["isDefault"];
         }
     }
 
-    static fromJS(data: any): IngredientDto {
+    static fromJS(data: any): ProductIngredientDto {
         data = typeof data === 'object' ? data : {};
-        let result = new IngredientDto();
+        let result = new ProductIngredientDto();
         result.init(data);
         return result;
     }
 
     toJSON(data?: any) {
         data = typeof data === 'object' ? data : {};
+        data["ingredientId"] = this.ingredientId;
         data["name"] = this.name;
         data["extraPrice"] = this.extraPrice;
+        data["isDefault"] = this.isDefault;
         return data;
     }
 }
 
-export interface IIngredientDto {
+export interface IProductIngredientDto {
+    ingredientId?: number;
     name?: string;
     extraPrice?: number | undefined;
+    isDefault?: boolean;
 }
 
 export class PaginatedListOfTodoItemBriefDto implements IPaginatedListOfTodoItemBriefDto {

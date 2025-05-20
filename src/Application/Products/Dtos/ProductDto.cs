@@ -1,5 +1,4 @@
-﻿using HerrBiggie.Application.Products.Dtos;
-using HerrBiggie.Domain.Entities.Products;
+﻿using HerrBiggie.Domain.Entities.Products;
 
 namespace HerrBiggie.Application.Products.Dto;
 
@@ -9,8 +8,7 @@ public record ProductDto(
     string? Description,
     decimal Price,
     string? ImageUrl,
-    string CategoryName,
-    List<IngredientDto> Ingredients)
+    string CategoryName)
 {
     private class Mapping : Profile
     {
@@ -22,13 +20,7 @@ public record ProductDto(
                 .ForCtorParam(nameof(Description), opt => opt.MapFrom(src => src.Description))
                 .ForCtorParam(nameof(Price), opt => opt.MapFrom(src => src.Price))
                 .ForCtorParam(nameof(ImageUrl), opt => opt.MapFrom(src => src.ImageUrl))
-                .ForCtorParam(nameof(CategoryName), opt => opt.MapFrom(src => src.Category.Name))
-                .ForCtorParam(nameof(Ingredients), opt => opt.MapFrom(src =>
-                    src.ProductIngredients.Select(pi => new IngredientDto(
-                        pi.Ingredient.Name,
-                        pi.Ingredient.ExtraPrice
-                    )).ToList()
-                ));
+                .ForCtorParam(nameof(CategoryName), opt => opt.MapFrom(src => src.Category.Name));
         }
     }
 }
