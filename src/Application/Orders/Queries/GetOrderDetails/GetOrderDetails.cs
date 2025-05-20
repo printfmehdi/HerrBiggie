@@ -34,6 +34,7 @@ public class GetOrderDetailsQueryHandler : IRequestHandler<GetOrderDetailsQuery,
             TotalPrice: order.TotalPrice,
             Status: order.Status,
             Items: order.OrderItems.Select(oi => new OrderItemDto(
+                Id: oi.Id,
                 ProductId: oi.ProductId,
                 ProductName: oi.Product.Name,
                 Quantity: oi.Quantity,

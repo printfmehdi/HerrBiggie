@@ -32,6 +32,7 @@ public class GetOrdersBySessionIdQueryHandler : IRequestHandler<GetOrdersBySessi
             o.TotalPrice,
             o.Status,
             o.OrderItems.Select(oi => new OrderItemDto(
+                oi.Id,
                 oi.ProductId,
                 oi.Product.Name,
                 oi.Quantity,

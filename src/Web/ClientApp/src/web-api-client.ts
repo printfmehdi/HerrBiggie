@@ -897,6 +897,7 @@ export enum OrderStatus {
 }
 
 export class OrderItemDto implements IOrderItemDto {
+    id?: number;
     productId?: number;
     productName?: string;
     quantity?: number;
@@ -913,6 +914,7 @@ export class OrderItemDto implements IOrderItemDto {
 
     init(_data?: any) {
         if (_data) {
+            this.id = _data["id"];
             this.productId = _data["productId"];
             this.productName = _data["productName"];
             this.quantity = _data["quantity"];
@@ -929,6 +931,7 @@ export class OrderItemDto implements IOrderItemDto {
 
     toJSON(data?: any) {
         data = typeof data === 'object' ? data : {};
+        data["id"] = this.id;
         data["productId"] = this.productId;
         data["productName"] = this.productName;
         data["quantity"] = this.quantity;
@@ -938,6 +941,7 @@ export class OrderItemDto implements IOrderItemDto {
 }
 
 export interface IOrderItemDto {
+    id?: number;
     productId?: number;
     productName?: string;
     quantity?: number;

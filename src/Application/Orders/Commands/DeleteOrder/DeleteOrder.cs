@@ -1,4 +1,5 @@
 ﻿using HerrBiggie.Application.Common.Interfaces;
+using HerrBiggie.Domain.Enums;
 
 namespace HerrBiggie.Application.Orders.Commands.DeleteOrder;
 
@@ -15,12 +16,17 @@ public class DeleteOrderCommandHandler : IRequestHandler<DeleteOrderCommand>
 
     public async Task Handle(DeleteOrderCommand request, CancellationToken cancellationToken)
     {
-        var entity = await _context.Orders
+        var order = await _context.Orders
             .FindAsync([request.Id], cancellationToken);
 
-        Guard.Against.NotFound(request.Id, entity);
+        Guard.Against.NotFound(request.Id, order);
 
-        _context.Orders.Remove(entity);
+        if (order.Status != OrderStatus.Pending)
+        {
+            return;
+        }
+
+        _context.Orders.Remove(order);
 
         await _context.SaveChangesAsync(cancellationToken);
     }
