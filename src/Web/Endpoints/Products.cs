@@ -12,7 +12,7 @@ public class Products : EndpointGroupBase
     {
         app.MapGroup(this)
             .MapGet(GetProducts)
-            .MapGet(GetIngredientsForProduct, "ingredients");
+            .MapGet(GetIngredientsForProduct, "{id}/ingredients");
     }
 
     public async Task<Ok<List<ProductDto>>> GetProducts(ISender sender)

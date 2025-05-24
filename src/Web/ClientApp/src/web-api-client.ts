@@ -357,11 +357,10 @@ export class ProductsClient {
     }
 
     getIngredientsForProduct(id: number): Promise<ProductIngredientDto[]> {
-        let url_ = this.baseUrl + "/api/Products/ingredients?";
+        let url_ = this.baseUrl + "/api/Products/{id}/ingredients";
         if (id === undefined || id === null)
-            throw new Error("The parameter 'id' must be defined and cannot be null.");
-        else
-            url_ += "id=" + encodeURIComponent("" + id) + "&";
+            throw new Error("The parameter 'id' must be defined.");
+        url_ = url_.replace("{id}", encodeURIComponent("" + id));
         url_ = url_.replace(/[?&]$/, "");
 
         let options_: RequestInit = {

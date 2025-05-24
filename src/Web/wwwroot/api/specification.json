@@ -256,7 +256,7 @@
         }
       }
     },
-    "/api/Products/ingredients": {
+    "/api/Products/{id}/ingredients": {
       "get": {
         "tags": [
           "Products"
@@ -265,7 +265,7 @@
         "parameters": [
           {
             "name": "id",
-            "in": "query",
+            "in": "path",
             "required": true,
             "schema": {
               "type": "integer",
