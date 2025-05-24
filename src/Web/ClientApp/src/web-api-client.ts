@@ -1043,7 +1043,7 @@ export interface IGetOrdersBySessionIdDto {
 
 export class CreateOrderCommand implements ICreateOrderCommand {
     sessionId?: string;
-    items?: CreateOrderItemDto[];
+    orderItems?: CreateOrderItemDto[];
 
     constructor(data?: ICreateOrderCommand) {
         if (data) {
@@ -1057,10 +1057,10 @@ export class CreateOrderCommand implements ICreateOrderCommand {
     init(_data?: any) {
         if (_data) {
             this.sessionId = _data["sessionId"];
-            if (Array.isArray(_data["items"])) {
-                this.items = [] as any;
-                for (let item of _data["items"])
-                    this.items!.push(CreateOrderItemDto.fromJS(item));
+            if (Array.isArray(_data["orderItems"])) {
+                this.orderItems = [] as any;
+                for (let item of _data["orderItems"])
+                    this.orderItems!.push(CreateOrderItemDto.fromJS(item));
             }
         }
     }
@@ -1075,10 +1075,10 @@ export class CreateOrderCommand implements ICreateOrderCommand {
     toJSON(data?: any) {
         data = typeof data === 'object' ? data : {};
         data["sessionId"] = this.sessionId;
-        if (Array.isArray(this.items)) {
-            data["items"] = [];
-            for (let item of this.items)
-                data["items"].push(item.toJSON());
+        if (Array.isArray(this.orderItems)) {
+            data["orderItems"] = [];
+            for (let item of this.orderItems)
+                data["orderItems"].push(item.toJSON());
         }
         return data;
     }
@@ -1086,12 +1086,13 @@ export class CreateOrderCommand implements ICreateOrderCommand {
 
 export interface ICreateOrderCommand {
     sessionId?: string;
-    items?: CreateOrderItemDto[];
+    orderItems?: CreateOrderItemDto[];
 }
 
 export class CreateOrderItemDto implements ICreateOrderItemDto {
     productId?: number;
     quantity?: number;
+    ingredientModifications?: IngredientModificationDto[];
 
     constructor(data?: ICreateOrderItemDto) {
         if (data) {
@@ -1106,6 +1107,11 @@ export class CreateOrderItemDto implements ICreateOrderItemDto {
         if (_data) {
             this.productId = _data["productId"];
             this.quantity = _data["quantity"];
+            if (Array.isArray(_data["ingredientModifications"])) {
+                this.ingredientModifications = [] as any;
+                for (let item of _data["ingredientModifications"])
+                    this.ingredientModifications!.push(IngredientModificationDto.fromJS(item));
+            }
         }
     }
 
@@ -1120,6 +1126,11 @@ export class CreateOrderItemDto implements ICreateOrderItemDto {
         data = typeof data === 'object' ? data : {};
         data["productId"] = this.productId;
         data["quantity"] = this.quantity;
+        if (Array.isArray(this.ingredientModifications)) {
+            data["ingredientModifications"] = [];
+            for (let item of this.ingredientModifications)
+                data["ingredientModifications"].push(item.toJSON());
+        }
         return data;
     }
 }
@@ -1127,6 +1138,52 @@ export class CreateOrderItemDto implements ICreateOrderItemDto {
 export interface ICreateOrderItemDto {
     productId?: number;
     quantity?: number;
+    ingredientModifications?: IngredientModificationDto[];
+}
+
+export class IngredientModificationDto implements IIngredientModificationDto {
+    ingredientId?: number;
+    modificationType?: ModificationType;
+
+    constructor(data?: IIngredientModificationDto) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (<any>this)[property] = (<any>data)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            this.ingredientId = _data["ingredientId"];
+            this.modificationType = _data["modificationType"];
+        }
+    }
+
+    static fromJS(data: any): IngredientModificationDto {
+        data = typeof data === 'object' ? data : {};
+        let result = new IngredientModificationDto();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        data["ingredientId"] = this.ingredientId;
+        data["modificationType"] = this.modificationType;
+        return data;
+    }
+}
+
+export interface IIngredientModificationDto {
+    ingredientId?: number;
+    modificationType?: ModificationType;
+}
+
+export enum ModificationType {
+    Removed = 0,
+    Added = 1,
 }
 
 export class UpdateOrderStatusCommand implements IUpdateOrderStatusCommand {

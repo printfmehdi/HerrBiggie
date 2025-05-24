@@ -1,10 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-
-namespace HerrBiggie.Domain.Entities.Products;
+﻿namespace HerrBiggie.Domain.Entities.Products;
 
 public class Category : BaseAuditableEntity
 {

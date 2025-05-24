@@ -2,6 +2,7 @@
 
 public record CreateOrderItemDto (
     int ProductId,
-    int Quantity
+    int Quantity,
+    List<IngredientModificationDto> IngredientModifications
 );
 

@@ -8,6 +8,7 @@ export default function ProductsPage() {
   const [selectedProduct, setSelectedProduct] = useState(null);
   const [ingredients, setIngredients] = useState([]);
   const [modifications, setModifications] = useState([]);
+  const [toastMessage, setToastMessage] = useState(null);
 
   useEffect(() => {
     const fetchProducts = async () => {
@@ -35,6 +36,16 @@ export default function ProductsPage() {
     } catch (error) {
       console.error('Fehler beim Laden der Zutaten:', error);
     }
+  };
+
+  const handleAddToCart = (product) => {
+    addToCart(product);
+    showToast(`${product.name} wurde hinzugefügt!`);
+  };
+
+  const showToast = (message) => {
+    setToastMessage(message);
+    setTimeout(() => setToastMessage(null), 3000);
   };
 
   const handleToggle = (ingredient) => {
@@ -85,17 +96,19 @@ export default function ProductsPage() {
 
                 <button
                   className="btn btn-primary me-2"
-                  onClick={() => addToCart(product)}
+                  onClick={() => handleAddToCart(product)}
                 >
-                  Direkt zum Warenkorb
+                  Auswählen
                 </button>
 
-                <button
-                  className="btn btn-outline-secondary"
-                  onClick={() => openIngredientModal(product)}
-                >
-                  Zutaten bearbeiten
-                </button>
+                {product.categoryName !== "Getränke" && (
+                  <button
+                    className="btn btn-outline-secondary"
+                    onClick={() => openIngredientModal(product)}
+                  >
+                    Zutaten bearbeiten
+                  </button>
+                )}
               </div>
             </div>
           </div>
@@ -139,6 +152,16 @@ export default function ProductsPage() {
           </div>
         </div>
       )}
+      {/* Toast Notification */}
+      {toastMessage && (
+      <div className="toast-container position-fixed top-0 end-0 p-3" style={{ zIndex: 9999 }}>
+        <div className="toast show bg-success text-white">
+          <div className="toast-body">
+            {toastMessage}
+          </div>
+        </div>
+      </div>
+    )}
     </div>
   );
 }

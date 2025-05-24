@@ -724,7 +724,7 @@
           "sessionId": {
             "type": "string"
           },
-          "items": {
+          "orderItems": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/CreateOrderItemDto"
@@ -743,8 +743,39 @@
           "quantity": {
             "type": "integer",
             "format": "int32"
+          },
+          "ingredientModifications": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/IngredientModificationDto"
+            }
           }
         }
+      },
+      "IngredientModificationDto": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "ingredientId": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "modificationType": {
+            "$ref": "#/components/schemas/ModificationType"
+          }
+        }
+      },
+      "ModificationType": {
+        "type": "integer",
+        "description": "",
+        "x-enumNames": [
+          "Removed",
+          "Added"
+        ],
+        "enum": [
+          0,
+          1
+        ]
       },
       "UpdateOrderStatusCommand": {
         "type": "object",

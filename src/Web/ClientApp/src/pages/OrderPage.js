@@ -46,7 +46,11 @@ export default function OrderPage() {
   
       const items = cart.map(item => ({
         productId: item.id,
-        quantity: item.quantity
+        quantity: item.quantity,
+        ingredientModifications: (item.ingredientModifications ?? []).map(mod => ({
+          ingredientId: mod.ingredientId,
+          modificationType: mod.modificationType
+        }))
       }));
   
       const command = CreateOrderCommand.fromJS({
@@ -78,7 +82,7 @@ export default function OrderPage() {
                   <th>Produkt</th>
                   <th>Menge</th>
                   <th>Preis</th>
-                  <th>Aktionen</th> {/* ✨ Neue Spalte */}
+                  <th>Aktionen</th> {}
                 </tr>
               </thead>
               <tbody>
