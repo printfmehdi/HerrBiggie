@@ -3,7 +3,9 @@ import './HomePage.css';
 import ProductCard from '../components/ProductCard';
 import Header from '../components/Header';
 import BottomNavbar from '../components/BottomNavbar';
-import { getCart } from '../services/cartService';
+import { getCart, addToCart } from '../services/cartService';
+import { toast } from 'react-toastify';
+import 'react-toastify/dist/ReactToastify.css';
 
 const HomePage = () => {
   const [products, setProducts] = useState([]);
@@ -103,8 +105,10 @@ const HomePage = () => {
 
   // Handle add to cart
   const handleAddToCart = (product) => {
-    // This would be handled by the cartService
-    console.log('Add to cart:', product);
+      addToCart(product);
+      setCartItems(getCart()); // UI aktualisieren
+      toast.success(`${product.name} wurde zum Warenkorb hinzugefügt!`);
+      console.log('Zum Warenkorb hinzugefügt:', product);
   };
 
   // Handle customize

@@ -1,9 +1,10 @@
-import React from 'react';
 import { Routes, Route } from 'react-router-dom';
 import HomePage from './pages/HomePage';
 import ProductDetailPage from './pages/ProductDetailPage';
 import CartPage from './pages/CartPage';
 import SuccessPage from './pages/SuccessPage';
+import { ToastContainer } from 'react-toastify';
+import 'react-toastify/dist/ReactToastify.css';
 
 function App() {
   return (
@@ -17,6 +18,7 @@ function App() {
         <Route path="/order" element={<CartPage />} />
         <Route path="/success" element={<SuccessPage />} />
       </Routes>
+      <ToastContainer position="bottom-center" autoClose={2000} hideProgressBar />
     </>
   );
 }

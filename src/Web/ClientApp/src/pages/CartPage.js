@@ -6,6 +6,7 @@ import BottomNavbar from '../components/BottomNavbar';
 import ShoppingCartItem from '../components/ShoppingCartItem';
 import TotalPriceSummary from '../components/TotalPriceSummary';
 import { getCart, saveCart, clearCart } from '../services/cartService';
+import { OrdersClient, CreateOrderCommand } from "../web-api-client.ts";
 
 const CartPage = () => {
   const navigate = useNavigate();
@@ -45,26 +46,51 @@ const CartPage = () => {
   };
 
   // Handle checkout
-  const handleCheckout = async () => {
-    if (cartItems.length === 0) {
-      return;
-    }
+const handleCheckout = async () => {
+  if (cartItems.length === 0) return;
 
-    setIsCheckingOut(true);
+  setIsCheckingOut(true);
 
-    try {
-      // Simulate API call with timeout
-      setTimeout(() => {
-        // Clear cart and navigate to success page
-        clearCart();
-        navigate('/success');
-      }, 1500);
-    } catch (error) {
-      console.error('Fehler beim Checkout:', error);
-      setIsCheckingOut(false);
-      alert('Es gab ein Problem bei der Bestellung. Bitte versuchen Sie es erneut.');
-    }
-  };
+  const client = new OrdersClient();
+  const sessionId = localStorage.getItem('sessionId') ?? crypto.randomUUID();
+  localStorage.setItem('sessionId', sessionId);
+
+  const items = cartItems.map(item => ({
+    productId: item.id,
+    quantity: item.quantity,
+    ingredientModifications: (item.ingredientModifications ?? []).map(mod => ({
+      ingredientId: mod.ingredientId,
+      modificationType: mod.modificationType
+    }))
+  }));
+
+  const command = CreateOrderCommand.fromJS({
+    sessionId: sessionId,
+    items: items
+  });
+
+  // 👉 Timeout: Max. 5 Sekunden warten
+  const timeoutPromise = new Promise((_, reject) =>
+    setTimeout(() => reject(new Error('Timeout: Server antwortet nicht')), 5000)
+  );
+
+  try {
+    const orderId = await Promise.race([
+      client.createOrder(command),
+      timeoutPromise
+    ]);
+
+    console.log('✅ Bestellung erfolgreich! Order ID:', orderId);
+    clearCart();
+    navigate('/success');
+  } catch (error) {
+    console.error('❌ Fehler beim Bestellen:', error.message);
+
+    alert('Leider ist ein Fehler aufgetreten oder der Server antwortet nicht.');
+  } finally {
+    setIsCheckingOut(false);
+  }
+};
 
   return (
     <div className="cart-page">
