@@ -1,22 +1,24 @@
-import React, { Component } from 'react';
-import { Route, Routes } from 'react-router-dom';
-import AppRoutes from './AppRoutes';
-import { Layout } from './components/Layout';
-import './custom.css';
+import React from 'react';
+import { Routes, Route } from 'react-router-dom';
+import HomePage from './pages/HomePage';
+import ProductDetailPage from './pages/ProductDetailPage';
+import CartPage from './pages/CartPage';
+import SuccessPage from './pages/SuccessPage';
 
-export default class App extends Component {
-  static displayName = App.name;
-
-  render() {
-    return (
-      <Layout>
-        <Routes>
-          {AppRoutes.map((route, index) => {
-            const { element, ...rest } = route;
-            return <Route key={index} {...rest} element={element} />;
-          })}
-        </Routes>
-      </Layout>
-    );
-  }
+function App() {
+  return (
+    <>
+      <a href="#main-content" className="skip-to-content">
+        Zum Hauptinhalt springen
+      </a>
+      <Routes>
+        <Route path="/" element={<HomePage />} />
+        <Route path="/product/:productId" element={<ProductDetailPage />} />
+        <Route path="/order" element={<CartPage />} />
+        <Route path="/success" element={<SuccessPage />} />
+      </Routes>
+    </>
+  );
 }
+
+export default App;
