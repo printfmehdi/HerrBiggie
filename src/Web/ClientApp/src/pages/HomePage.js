@@ -7,13 +7,18 @@ import { getCart, addToCart } from '../services/cartService';
 import { toast } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
 import { ProductsClient } from "../web-api-client.ts";
+import IngredientToggleList from '../components/IngredientToggleList';
+import { useNavigate } from 'react-router-dom';
 
 const HomePage = () => {
   const [products, setProducts] = useState([]);
   const [activeCategory, setActiveCategory] = useState('all');
   const [cartItems, setCartItems] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
-
+  const [customizeProduct, setCustomizeProduct] = useState(null);
+  const [productIngredients, setProductIngredients] = useState([]);
+  const [selectedIngredients, setSelectedIngredients] = useState([]);
+  
   const productsClient = new ProductsClient();
 
   const categories = [
@@ -56,9 +61,21 @@ const HomePage = () => {
     toast.success(`${product.name} wurde zum Warenkorb hinzugefügt!`);
   };
 
+  const navigate = useNavigate();
+
   const handleCustomize = (product) => {
-    console.log('Customize:', product);
-    // Navigate to customization page if implemented
+    navigate(`/product/${product.id}`);
+  };
+
+  const toggleIngredient = (ingredient) => {
+    setSelectedIngredients(prev => {
+      const exists = prev.find(i => i.ingredientId === ingredient.ingredientId);
+      if (exists) {
+        return prev.filter(i => i.ingredientId !== ingredient.ingredientId);
+      } else {
+        return [...prev, ingredient];
+      }
+    });
   };
 
   return (
@@ -114,7 +131,32 @@ const HomePage = () => {
           )}
         </div>
       </main>
+        {customizeProduct && (
+    <div className="modal-overlay">
+      <div className="modal-content">
+        <h2>{customizeProduct.name} – Zutaten</h2>
 
+        <IngredientToggleList
+          ingredients={productIngredients}
+          selectedIngredients={selectedIngredients}
+          onToggle={toggleIngredient}
+        />
+
+        <button
+          onClick={() => {
+            addToCart({ ...customizeProduct, ingredients: selectedIngredients });
+            setCartItems(getCart());
+            toast.success(`${customizeProduct.name} mit Zutaten hinzugefügt!`);
+            setCustomizeProduct(null);
+          }}
+        >
+          Hinzufügen & Schließen
+        </button>
+
+        <button onClick={() => setCustomizeProduct(null)}>Abbrechen</button>
+      </div>
+    </div>
+  )}
       <BottomNavbar cartItemCount={cartItems.length} />
     </div>
   );

@@ -5,6 +5,8 @@ import Header from '../components/Header';
 import BottomNavbar from '../components/BottomNavbar';
 import IngredientToggleList from '../components/IngredientToggleList';
 import { getCart, addToCart } from '../services/cartService';
+import { ProductsClient } from "../web-api-client.ts";
+import { toast } from 'react-toastify';
 
 const ProductDetailPage = () => {
   const { productId } = useParams();
@@ -15,79 +17,59 @@ const ProductDetailPage = () => {
   const [cartItems, setCartItems] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
 
-  // Fetch product details
+  const productsClient = new ProductsClient();
+
   useEffect(() => {
     const fetchProductDetails = async () => {
       setIsLoading(true);
       try {
-        // Simulate API call with timeout
-        setTimeout(() => {
-          // Mock data
-          const mockProduct = {
-            id: 1,
-            name: 'Klassischer Döner',
-            description: 'Unser traditioneller Döner mit frischem Gemüse und hausgemachter Sauce. Hergestellt aus hochwertigem Fleisch und frisch gebackenem Brot.',
-            price: 6.50,
-            category: 'doner',
-            imageUrl: 'https://images.unsplash.com/photo-1633896949673-1eb9d131a9b4?q=80&w=2574&auto=format&fit=crop'
-          };
-          
-          const mockIngredients = [
-            { ingredientId: 1, name: 'Fleisch', isDefault: true, extraPrice: 0 },
-            { ingredientId: 2, name: 'Salat', isDefault: true, extraPrice: 0 },
-            { ingredientId: 3, name: 'Tomaten', isDefault: true, extraPrice: 0 },
-            { ingredientId: 4, name: 'Zwiebeln', isDefault: true, extraPrice: 0 },
-            { ingredientId: 5, name: 'Knoblauchsauce', isDefault: true, extraPrice: 0 },
-            { ingredientId: 6, name: 'Kräutersauce', isDefault: false, extraPrice: 0 },
-            { ingredientId: 7, name: 'Scharfe Sauce', isDefault: false, extraPrice: 0 },
-            { ingredientId: 8, name: 'Extra Käse', isDefault: false, extraPrice: 1.00 },
-            { ingredientId: 9, name: 'Extra Fleisch', isDefault: false, extraPrice: 2.00 }
-          ];
-          
-          setProduct(mockProduct);
-          setIngredients(mockIngredients);
-          
-          // Initialize selected ingredients with defaults
-          const defaultIngredients = mockIngredients
-            .filter(ingredient => ingredient.isDefault)
-            .map(ingredient => ({
-              ingredientId: ingredient.ingredientId,
-              name: ingredient.name,
-              modificationType: 'Default'
-            }));
-          
-          setSelectedIngredients(defaultIngredients);
-          setIsLoading(false);
-        }, 1000);
+        const id = parseInt(productId);
+
+        // ✅ Neue API: getProduct(id)
+        const foundProduct = await productsClient.getProduct(id);
+        const fetchedIngredients = await productsClient.getIngredientsForProduct(id);
+
+        setProduct(foundProduct);
+        setIngredients(fetchedIngredients);
+
+        const defaults = fetchedIngredients
+          .filter(i => i.isDefault)
+          .map(i => ({
+            ingredientId: i.ingredientId,
+            name: i.name,
+            modificationType: 'Default',
+            extraPrice: i.extraPrice
+          }));
+
+        setSelectedIngredients(defaults);
       } catch (error) {
-        console.error('Fehler beim Laden der Produktdetails:', error);
+        console.error('Fehler beim Laden:', error);
+        toast.error('Produkt nicht gefunden oder konnte nicht geladen werden');
+        navigate('/');
+      } finally {
         setIsLoading(false);
       }
     };
 
     fetchProductDetails();
-  }, [productId]);
+  }, [productId, navigate]);
 
-  // Get cart items
   useEffect(() => {
     setCartItems(getCart());
   }, []);
 
-  // Handle ingredient toggle
   const handleIngredientToggle = (ingredient) => {
     const isSelected = selectedIngredients.some(
       item => item.ingredientId === ingredient.ingredientId
     );
-    
+
     if (isSelected) {
-      // Remove ingredient
-      setSelectedIngredients(selectedIngredients.filter(
-        item => item.ingredientId !== ingredient.ingredientId
-      ));
+      setSelectedIngredients(prev =>
+        prev.filter(item => item.ingredientId !== ingredient.ingredientId)
+      );
     } else {
-      // Add ingredient
-      setSelectedIngredients([
-        ...selectedIngredients,
+      setSelectedIngredients(prev => [
+        ...prev,
         {
           ingredientId: ingredient.ingredientId,
           name: ingredient.name,
@@ -98,22 +80,19 @@ const ProductDetailPage = () => {
     }
   };
 
-  // Calculate total price
   const calculateTotalPrice = () => {
     if (!product) return 0;
-    
-    const extraIngredientsCost = selectedIngredients
-      .filter(item => item.modificationType === 'Added')
-      .reduce((sum, item) => sum + (item.extraPrice || 0), 0);
-    
-    return product.price + extraIngredientsCost;
+
+    const extraCost = selectedIngredients
+      .filter(i => i.modificationType === 'Added')
+      .reduce((sum, i) => sum + (i.extraPrice || 0), 0);
+
+    return product.price + extraCost;
   };
 
-  // Handle add to cart
   const handleAddToCart = () => {
     if (!product) return;
-    
-    // Format ingredient modifications for cart
+
     const ingredientModifications = selectedIngredients
       .filter(item => item.modificationType !== 'Default')
       .map(item => ({
@@ -121,22 +100,21 @@ const ProductDetailPage = () => {
         ingredientName: item.name,
         modificationType: item.modificationType
       }));
-    
-    // Add to cart with modifications
+
     addToCart({
       ...product,
       ingredientModifications,
       price: calculateTotalPrice()
     });
-    
-    // Navigate to cart page
+
+    toast.success(`${product.name} mit Zutaten wurde zum Warenkorb hinzugefügt`);
     navigate('/order');
   };
 
   return (
     <div className="product-detail-page">
       <Header cartItemCount={cartItems.length} />
-      
+
       <main className="product-detail__main">
         {isLoading ? (
           <div className="product-detail__loading">
@@ -147,17 +125,17 @@ const ProductDetailPage = () => {
           <>
             <div className="product-detail__image-container">
               {product.imageUrl ? (
-                <img 
-                  src={product.imageUrl} 
-                  alt={product.name} 
-                  className="product-detail__image" 
+                <img
+                  src={product.imageUrl}
+                  alt={product.name}
+                  className="product-detail__image"
                 />
               ) : (
                 <div className="product-detail__image-placeholder">
                   <span>🍽️</span>
                 </div>
               )}
-              <button 
+              <button
                 className="product-detail__back-btn"
                 onClick={() => navigate(-1)}
                 aria-label="Zurück"
@@ -165,26 +143,28 @@ const ProductDetailPage = () => {
                 ←
               </button>
             </div>
-            
+
             <div className="product-detail__content">
               <div className="product-detail__header">
                 <h1 className="product-detail__title">{product.name}</h1>
-                <p className="product-detail__price">{calculateTotalPrice().toFixed(2)} €</p>
+                <p className="product-detail__price">
+                  {calculateTotalPrice().toFixed(2)} €
+                </p>
               </div>
-              
+
               <p className="product-detail__description">{product.description}</p>
-              
+
               <div className="product-detail__ingredients">
-                <IngredientToggleList 
+                <IngredientToggleList
                   ingredients={ingredients}
                   selectedIngredients={selectedIngredients}
                   onToggle={handleIngredientToggle}
                 />
               </div>
             </div>
-            
+
             <div className="product-detail__footer">
-              <button 
+              <button
                 className="product-detail__add-btn"
                 onClick={handleAddToCart}
               >
@@ -195,7 +175,7 @@ const ProductDetailPage = () => {
         ) : (
           <div className="product-detail__not-found">
             <p>Produkt nicht gefunden.</p>
-            <button 
+            <button
               className="product-detail__back-btn-large"
               onClick={() => navigate('/')}
             >
@@ -204,7 +184,7 @@ const ProductDetailPage = () => {
           </div>
         )}
       </main>
-      
+
       <BottomNavbar cartItemCount={cartItems.length} />
     </div>
   );

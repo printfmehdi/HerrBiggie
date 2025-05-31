@@ -37,6 +37,7 @@ const ProductCard = ({ product, onAddToCart, onCustomize }) => {
         <div className="product-card__price">{product.price.toFixed(2)} €</div>
         
         <div className="product-card__actions">
+        {product.categoryName !== 'getranke' && (
           <button 
             className="product-card__button product-card__button--customize"
             onClick={() => onCustomize(product)}
@@ -44,7 +45,7 @@ const ProductCard = ({ product, onAddToCart, onCustomize }) => {
           >
             Zutaten anpassen
           </button>
-          
+        )}
           <button 
             className="product-card__button product-card__button--add"
             onClick={() => onAddToCart(product)}

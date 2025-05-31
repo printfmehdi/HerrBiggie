@@ -24,8 +24,6 @@ const IngredientToggleList = ({ ingredients, selectedIngredients, onToggle }) =>
 
   return (
     <div className="ingredient-list">
-      <h4 className="ingredient-list__title">Zutaten anpassen</h4>
-      
       <div className="ingredient-list__items">
         {ingredients.map((ingredient) => (
           <div 

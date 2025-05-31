@@ -12,6 +12,11 @@
   overflow-y: auto;
 }
 
+.order-card--done {
+  opacity: 0.6;
+  background-color: #e9ecef;
+}
+
 .orders-title {
   font-size: 1.8rem;
   font-weight: 600;

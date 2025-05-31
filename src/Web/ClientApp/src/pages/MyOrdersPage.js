@@ -21,7 +21,7 @@ const MyOrdersPage = () => {
       }
 
       const client = new OrdersClient();
-      const result = await client.getOrdersBySessionId(sessionId);
+      const result = await client.getOrdersBySGetessionId(sessionId);
       setOrders(result.orderItems || []);
       setTotalPrice(result.totalPriceOfAllOrders || 0);
     } catch (error) {
@@ -51,15 +51,15 @@ const MyOrdersPage = () => {
         ) : (
           <div className="orders-list">
             {[...orders].reverse().map((order) => (
-              <div key={order.id} className="order-card">
+              <div
+                key={order.id}
+                className={`order-card ${
+                  [3, 4].includes(order.status) ? 'order-card--done' : ''
+                }`}
+              >
                 <div className="order-header">
                   <div>
                     <span className="order-id">Bestellnr: {order.id}</span>
-                    <span className="order-date">
-                      {order.createdAt
-                        ? new Date(order.createdAt).toLocaleDateString()
-                        : 'Datum unbekannt'}
-                    </span>
                   </div>
                   <span
                     className={`order-status ${getStatusText(order.status)
