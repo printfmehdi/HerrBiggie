@@ -6,8 +6,10 @@
 
 .orders-main {
   padding: 1.5rem;
+  padding-bottom: 6rem;
   flex: 1;
   background-color: #f8f9fa;
+  overflow-y: auto;
 }
 
 .orders-title {
