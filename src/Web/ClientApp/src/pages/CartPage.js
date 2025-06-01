@@ -52,8 +52,6 @@ const handleCheckout = async () => {
   setIsCheckingOut(true);
 
   const client = new OrdersClient();
-  const sessionId = localStorage.getItem('sessionId') ?? crypto.randomUUID();
-  localStorage.setItem('sessionId', sessionId);
 
   const items = cartItems.map(item => ({
     productId: item.id,
@@ -65,7 +63,6 @@ const handleCheckout = async () => {
   }));
 
   const command = CreateOrderCommand.fromJS({
-    sessionId: sessionId,
     items: items
   });
 

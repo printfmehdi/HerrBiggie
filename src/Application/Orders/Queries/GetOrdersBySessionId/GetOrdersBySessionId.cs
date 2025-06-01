@@ -20,7 +20,12 @@ public class GetOrdersBySessionIdQueryHandler : IRequestHandler<GetOrdersBySessi
         var customer = await _context.Customers
             .FirstOrDefaultAsync(c => c.SessionId == request.SessionId, cancellationToken);
 
-        Guard.Against.NotFound(request.SessionId, customer);
+        if (customer == null)
+        {
+            return new GetOrdersBySessionIdDto(
+                [],
+                0);
+        }
 
         var orders = await _context.Orders
             .Where(o => o.CustomerId == customer.Id)

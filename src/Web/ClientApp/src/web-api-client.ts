@@ -1077,7 +1077,7 @@ export interface IGetOrdersBySessionIdDto {
 }
 
 export class CreateOrderCommand implements ICreateOrderCommand {
-    sessionId?: string;
+    sessionId?: string | undefined;
     items?: CreateOrderItemDto[];
 
     constructor(data?: ICreateOrderCommand) {
@@ -1120,7 +1120,7 @@ export class CreateOrderCommand implements ICreateOrderCommand {
 }
 
 export interface ICreateOrderCommand {
-    sessionId?: string;
+    sessionId?: string | undefined;
     items?: CreateOrderItemDto[];
 }
 

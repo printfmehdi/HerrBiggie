@@ -44,8 +44,11 @@ public class Orders : EndpointGroupBase
 
     public async Task<Created<int>> CreateOrder(
         ISender sender,
-        CreateOrderCommand command)
+        CreateOrderCommand command,
+        [FromServices] IUser currentUser)
     {
+        command.SessionId = currentUser.SessionId;
+
         var id = await sender.Send(command);
 
         return TypedResults.Created($"/{nameof(Orders)}/{id}", id);

@@ -14,12 +14,6 @@ const MyOrdersPage = () => {
 
   const fetchOrders = async () => {
     try {
-      const sessionId = localStorage.getItem('sessionId');
-      if (!sessionId) {
-        console.error('SessionId not found.');
-        return;
-      }
-
       const client = new OrdersClient();
       const result = await client.getOrdersBySessionId();
       setOrders(result.orderItems || []);
