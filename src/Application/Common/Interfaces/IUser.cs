@@ -3,4 +3,6 @@
 public interface IUser
 {
     string? Id { get; }
+
+    string? SessionId { get; }
 }

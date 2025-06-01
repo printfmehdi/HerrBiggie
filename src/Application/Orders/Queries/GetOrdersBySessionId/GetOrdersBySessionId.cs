@@ -3,7 +3,7 @@ using HerrBiggie.Application.Orders.Dtos;
 
 namespace HerrBiggie.Application.Orders.Queries.GetOrdersBySessionId;
 
-public record GetOrdersBySessionIdQuery(string SessionId) : IRequest<GetOrdersBySessionIdDto>;
+public record GetOrdersBySessionIdQuery(string? SessionId) : IRequest<GetOrdersBySessionIdDto>;
 
 public class GetOrdersBySessionIdQueryHandler : IRequestHandler<GetOrdersBySessionIdQuery, GetOrdersBySessionIdDto>
 {
@@ -15,6 +15,8 @@ public class GetOrdersBySessionIdQueryHandler : IRequestHandler<GetOrdersBySessi
 
     public async Task<GetOrdersBySessionIdDto> Handle(GetOrdersBySessionIdQuery request, CancellationToken cancellationToken)
     {
+        Guard.Against.Null(request.SessionId, nameof(request.SessionId));
+
         var customer = await _context.Customers
             .FirstOrDefaultAsync(c => c.SessionId == request.SessionId, cancellationToken);
 

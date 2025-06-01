@@ -129,23 +129,12 @@
         }
       }
     },
-    "/api/Orders/Session/{sessionId}": {
+    "/api/Orders": {
       "get": {
         "tags": [
           "Orders"
         ],
         "operationId": "GetOrdersBySessionId",
-        "parameters": [
-          {
-            "name": "sessionId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string"
-            },
-            "x-position": 1
-          }
-        ],
         "responses": {
           "200": {
             "description": "",
@@ -158,9 +147,7 @@
             }
           }
         }
-      }
-    },
-    "/api/Orders": {
+      },
       "post": {
         "tags": [
           "Orders"

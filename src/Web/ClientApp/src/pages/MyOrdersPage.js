@@ -21,7 +21,7 @@ const MyOrdersPage = () => {
       }
 
       const client = new OrdersClient();
-      const result = await client.getOrdersBySGetessionId(sessionId);
+      const result = await client.getOrdersBySessionId();
       setOrders(result.orderItems || []);
       setTotalPrice(result.totalPriceOfAllOrders || 0);
     } catch (error) {

@@ -183,11 +183,8 @@ export class OrdersClient {
         return Promise.resolve<void>(null as any);
     }
 
-    getOrdersBySessionId(sessionId: string): Promise<GetOrdersBySessionIdDto> {
-        let url_ = this.baseUrl + "/api/Orders/Session/{sessionId}";
-        if (sessionId === undefined || sessionId === null)
-            throw new Error("The parameter 'sessionId' must be defined.");
-        url_ = url_.replace("{sessionId}", encodeURIComponent("" + sessionId));
+    getOrdersBySessionId(): Promise<GetOrdersBySessionIdDto> {
+        let url_ = this.baseUrl + "/api/Orders";
         url_ = url_.replace(/[?&]$/, "");
 
         let options_: RequestInit = {
