@@ -58,7 +58,7 @@ const ShoppingCartItem = ({ item, onIncrease, onDecrease, onRemove }) => {
         <div className="cart-item__quantity-controls">
           <button 
             className="cart-item__quantity-btn cart-item__quantity-btn--decrease"
-            onClick={() => onDecrease(item.id)}
+            onClick={() => onDecrease(item.cartItemId)}
             aria-label="Menge verringern"
           >
             −
@@ -68,7 +68,7 @@ const ShoppingCartItem = ({ item, onIncrease, onDecrease, onRemove }) => {
           
           <button 
             className="cart-item__quantity-btn cart-item__quantity-btn--increase"
-            onClick={() => onIncrease(item.id)}
+            onClick={() => onIncrease(item.cartItemId)}
             aria-label="Menge erhöhen"
           >
             +
@@ -77,7 +77,7 @@ const ShoppingCartItem = ({ item, onIncrease, onDecrease, onRemove }) => {
         
         <button 
           className="cart-item__remove-btn"
-          onClick={() => onRemove(item.id)}
+          onClick={() => onRemove(item.cartItemId)}
           aria-label="Artikel entfernen"
         >
           🗑️

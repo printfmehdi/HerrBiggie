@@ -19,19 +19,19 @@ const CartPage = () => {
   }, []);
 
   // Handle increase quantity
-  const handleIncrease = (id) => {
+  const handleIncrease = (cartItemId) => {
     const updatedCart = cartItems.map(item =>
-      item.id === id ? { ...item, quantity: item.quantity + 1 } : item
+      item.cartItemId === cartItemId ? { ...item, quantity: item.quantity + 1 } : item
     );
     saveCart(updatedCart);
     setCartItems(updatedCart);
   };
 
   // Handle decrease quantity
-  const handleDecrease = (id) => {
+  const handleDecrease = (cartItemId) => {
     const updatedCart = cartItems
       .map(item =>
-        item.id === id ? { ...item, quantity: item.quantity - 1 } : item
+        item.cartItemId === cartItemId ? { ...item, quantity: item.quantity - 1 } : item
       )
       .filter(item => item.quantity > 0);
     saveCart(updatedCart);
@@ -39,8 +39,8 @@ const CartPage = () => {
   };
 
   // Handle remove item
-  const handleRemove = (id) => {
-    const updatedCart = cartItems.filter(item => item.id !== id);
+  const handleRemove = (cartItemId) => {
+    const updatedCart = cartItems.filter(item => item.cartItemId !== cartItemId);
     saveCart(updatedCart);
     setCartItems(updatedCart);
   };
@@ -115,8 +115,8 @@ const handleCheckout = async () => {
             <div className="cart-page__layout">
               <div className="cart-page__items">
                 {cartItems.map(item => (
-                  <ShoppingCartItem 
-                    key={item.id}
+                  <ShoppingCartItem
+                    key={item.cartItemId}
                     item={item}
                     onIncrease={handleIncrease}
                     onDecrease={handleDecrease}
