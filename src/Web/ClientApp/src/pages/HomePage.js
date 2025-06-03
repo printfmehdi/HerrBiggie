@@ -1,0 +1,201 @@
+import { useState, useEffect } from 'react';
+import './HomePage.css';
+import ProductCard from '../components/ProductCard';
+import Header from '../components/Header';
+import BottomNavbar from '../components/BottomNavbar';
+import { getCart, addToCart } from '../services/cartService';
+import { toast } from 'react-toastify';
+import 'react-toastify/dist/ReactToastify.css';
+import { ProductsClient } from "../web-api-client.ts";
+import IngredientToggleList from '../components/IngredientToggleList';
+import { useNavigate } from 'react-router-dom';
+
+const HomePage = () => {
+  const [products, setProducts] = useState([]);
+  const [activeCategory, setActiveCategory] = useState('all');
+  const [cartItems, setCartItems] = useState([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [customizeProduct, setCustomizeProduct] = useState(null);
+  const [productIngredients, setProductIngredients] = useState([]);
+  const [selectedIngredients, setSelectedIngredients] = useState([]);
+  
+  const productsClient = new ProductsClient();
+
+  const categories = [
+    { id: 'all', name: 'Alle' },
+    { id: 'doner', name: 'Döner' },
+    { id: 'getranke', name: 'Getränke' }
+  ];
+
+  // Fetch products from backend
+  useEffect(() => {
+    const fetchProducts = async () => {
+      setIsLoading(true);
+      try {
+        const result = await productsClient.getProducts();
+        setProducts(result || []);
+      } catch (error) {
+        console.error('Fehler beim Laden der Produkte:', error);
+        toast.error('Produkte konnten nicht geladen werden.');
+      } finally {
+        setIsLoading(false);
+      }
+    };
+
+    fetchProducts();
+  }, []);
+
+  // Load cart from local storage
+  useEffect(() => {
+    setCartItems(getCart());
+  }, []);
+
+  // Filter products by selected category
+  const filteredProducts = activeCategory === 'all'
+    ? products
+    : products.filter(product => product.categoryName === activeCategory);
+
+  const handleAddToCart = (product) => {
+    addToCart(product);
+    setCartItems(getCart());
+    toast.success(`${product.name} wurde zum Warenkorb hinzugefügt!`);
+  };
+
+  const navigate = useNavigate();
+
+  const handleCustomize = (product) => {
+    navigate(`/product/${product.id}`);
+  };
+
+  const toggleIngredient = (ingredient) => {
+    setSelectedIngredients(prev => {
+      const existing = prev.find(i => i.ingredientId === ingredient.ingredientId);
+
+      if (existing) {
+        if (existing.modificationType === 'Default') {
+          return prev.map(i =>
+            i.ingredientId === ingredient.ingredientId
+              ? { ...i, modificationType: 'Removed' }
+              : i
+          );
+        }
+
+        if (existing.modificationType === 'Removed') {
+          return prev.map(i =>
+            i.ingredientId === ingredient.ingredientId
+              ? { ...i, modificationType: 'Default' }
+              : i
+          );
+        }
+
+        return prev.filter(i => i.ingredientId !== ingredient.ingredientId);
+      }
+
+      return [
+        ...prev,
+        {
+          ingredientId: ingredient.ingredientId,
+          name: ingredient.name,
+          modificationType: ingredient.isDefault ? 'Default' : 'Added',
+          extraPrice: ingredient.extraPrice
+        }
+      ];
+    });
+  };
+
+  return (
+    <div className="home-page">
+      <Header cartItemCount={cartItems.length} />
+
+      <main className="home-page__main">
+        <div className="home-page__hero">
+          <h1 className="home-page__title">HerrBeggie Menü</h1>
+          <p className="home-page__subtitle">Frisch zubereitet, schnell geliefert</p>
+        </div>
+
+        <div className="home-page__category-filter">
+          <div className="home-page__category-scroll">
+            {categories.map(category => (
+              <button
+                key={category.id}
+                className={`home-page__category-btn ${activeCategory === category.id ? 'home-page__category-btn--active' : ''}`}
+                onClick={() => setActiveCategory(category.id)}
+              >
+                {category.name}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div className="home-page__content">
+          {isLoading ? (
+            <div className="home-page__loading">
+              <div className="home-page__loading-spinner"></div>
+              <p>Produkte werden geladen...</p>
+            </div>
+          ) : (
+            <>
+              {filteredProducts.length === 0 ? (
+                <div className="home-page__empty">
+                  <p>Keine Produkte in dieser Kategorie gefunden.</p>
+                </div>
+              ) : (
+                <div className="home-page__products">
+                  {filteredProducts.map(product => (
+                    <div key={product.id} className="home-page__product-item">
+                      <ProductCard
+                        product={product}
+                        onAddToCart={handleAddToCart}
+                        onCustomize={handleCustomize}
+                      />
+                    </div>
+                  ))}
+                </div>
+              )}
+            </>
+          )}
+        </div>
+      </main>
+        {customizeProduct && (
+    <div className="modal-overlay">
+      <div className="modal-content">
+        <h2>{customizeProduct.name} – Zutaten</h2>
+
+        <IngredientToggleList
+          ingredients={productIngredients}
+          selectedIngredients={selectedIngredients}
+          onToggle={toggleIngredient}
+        />
+
+        <button
+          onClick={() => {
+            const ingredientModifications = selectedIngredients
+              .filter(i => i.modificationType !== 'Default')
+              .map(i => ({
+                ingredientId: i.ingredientId,
+                ingredientName: i.name,
+                modificationType: i.modificationType
+              }));
+
+            addToCart({
+              ...customizeProduct,
+              ingredientModifications
+            });
+            setCartItems(getCart());
+            toast.success(`${customizeProduct.name} mit Zutaten hinzugefügt!`);
+            setCustomizeProduct(null);
+          }}
+        >
+          Hinzufügen & Schließen
+        </button>
+
+        <button onClick={() => setCustomizeProduct(null)}>Abbrechen</button>
+      </div>
+    </div>
+  )}
+      <BottomNavbar cartItemCount={cartItems.length} />
+    </div>
+  );
+};
+
+export default HomePage;

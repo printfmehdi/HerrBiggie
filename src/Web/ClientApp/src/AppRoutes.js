@@ -1,11 +1,14 @@
 import { Counter } from "./components/Counter";
 import { FetchData } from "./components/FetchData";
-import { Home } from "./components/Home";
+import ProductsPage from './pages/ProductsPage';
+import OrderPage from "./pages/OrderPage";
+import SuccessPage from "./pages/SuccessPage";
+import MyOrdersPage from "./pages/MyOrdersPage";
 
 const AppRoutes = [
   {
     index: true,
-    element: <Home />
+    element: <ProductsPage />
   },
   {
     path: '/counter',
@@ -14,7 +17,23 @@ const AppRoutes = [
   {
     path: '/fetch-data',
     element: <FetchData />
-  }
+  },
+  {
+    path: '/products',
+    element: <ProductsPage />
+  },
+  {
+    path : '/order',
+    element: <OrderPage />
+  },
+  { 
+    path: '/success',
+     element: <SuccessPage/> 
+  },
+  { path: '/my-orders',
+
+     element: <MyOrdersPage /> 
+  },
 ];
 
 export default AppRoutes;

@@ -1,0 +1,81 @@
+.accessibility-checklist {
+  max-width: 800px;
+  margin: 0 auto;
+  padding: 2rem 1.5rem;
+}
+
+.accessibility-checklist__title {
+  font-size: 2rem;
+  margin-bottom: 2rem;
+  color: var(--color-text-dark);
+}
+
+.accessibility-checklist__section {
+  margin-bottom: 2rem;
+}
+
+.accessibility-checklist__section-title {
+  font-size: 1.5rem;
+  margin-bottom: 1rem;
+  color: var(--color-text-dark);
+  border-bottom: 2px solid var(--color-bg-beige);
+  padding-bottom: 0.5rem;
+}
+
+.accessibility-checklist__list {
+  list-style: none;
+  padding: 0;
+}
+
+.accessibility-checklist__item {
+  display: flex;
+  align-items: flex-start;
+  margin-bottom: 0.75rem;
+  padding: 0.75rem;
+  border-radius: var(--radius-md);
+}
+
+.accessibility-checklist__item--passed {
+  background-color: rgba(42, 157, 143, 0.1);
+}
+
+.accessibility-checklist__item--failed {
+  background-color: rgba(230, 57, 70, 0.1);
+}
+
+.accessibility-checklist__status {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  border-radius: 50%;
+  margin-right: 1rem;
+  flex-shrink: 0;
+}
+
+.accessibility-checklist__item--passed .accessibility-checklist__status {
+  background-color: var(--color-secondary);
+  color: white;
+  font-weight: bold;
+}
+
+.accessibility-checklist__item--failed .accessibility-checklist__status {
+  background-color: var(--color-primary);
+  color: white;
+  font-weight: bold;
+}
+
+.accessibility-checklist__text {
+  flex: 1;
+}
+
+@media (max-width: 576px) {
+  .accessibility-checklist__title {
+    font-size: 1.75rem;
+  }
+  
+  .accessibility-checklist__section-title {
+    font-size: 1.25rem;
+  }
+}

@@ -8,6 +8,8 @@ builder.AddApplicationServices();
 builder.AddInfrastructureServices();
 builder.AddWebServices();
 
+builder.Services.AddHttpContextAccessor();
+
 var app = builder.Build();
 
 // Configure the HTTP request pipeline.
@@ -20,6 +22,28 @@ else
     // The default HSTS value is 30 days. You may want to change this for production scenarios, see https://aka.ms/aspnetcore-hsts.
     app.UseHsts();
 }
+
+app.Use(async (context, next) =>
+{
+    const string cookieName = "sessionId";
+
+    if (!context.Request.Cookies.ContainsKey(cookieName))
+    {
+        var newSessionId = Guid.NewGuid().ToString();
+        context.Response.Cookies.Append(
+            cookieName,
+            newSessionId,
+            new CookieOptions
+            {
+                HttpOnly = true,
+                SameSite = SameSiteMode.Lax,
+                MaxAge = TimeSpan.FromDays(30)
+            });
+    }
+
+    context.Items["SessionId"] = context.Request.Cookies[cookieName];
+    await next();
+});
 
 app.UseHealthChecks("/health");
 app.UseHttpsRedirection();

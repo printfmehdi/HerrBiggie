@@ -1,0 +1,139 @@
+.price-summary {
+  border-radius: 1rem;
+  background-color: #F8F9FA;
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+  overflow: hidden;
+}
+
+.price-summary__header {
+  padding: 1.25rem;
+  border-bottom: 1px solid #F5F2EB;
+}
+
+.price-summary__title {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 600;
+  color: #212529;
+}
+
+.price-summary__content {
+  padding: 1.25rem;
+}
+
+.price-summary__row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 0.75rem;
+}
+
+.price-summary__row--total {
+  margin-top: 0.75rem;
+  margin-bottom: 0;
+}
+
+.price-summary__label {
+  font-size: 1rem;
+  color: #6C757D;
+}
+
+.price-summary__value {
+  font-size: 1rem;
+  font-weight: 500;
+  color: #212529;
+}
+
+.price-summary__value--total {
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: #E63946;
+}
+
+.price-summary__free {
+  color: #2A9D8F;
+  font-weight: 600;
+}
+
+.price-summary__divider {
+  height: 1px;
+  background-color: #F5F2EB;
+  margin: 1rem 0;
+}
+
+.price-summary__free-delivery-notice {
+  font-size: 0.875rem;
+  color: #6C757D;
+  margin: 1rem 0;
+}
+
+.price-summary__progress-bar {
+  height: 0.5rem;
+  background-color: #F5F2EB;
+  border-radius: 9999px;
+  margin-top: 0.5rem;
+  overflow: hidden;
+}
+
+.price-summary__progress {
+  height: 100%;
+  background-color: #2A9D8F;
+  border-radius: 9999px;
+  transition: width 350ms ease-in-out;
+}
+
+.price-summary__checkout-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  padding: 1rem;
+  background-color: #E63946;
+  color: white;
+  border: none;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 150ms ease-in-out, transform 150ms ease-in-out;
+}
+
+.price-summary__checkout-btn:hover {
+  background-color: #d62f3c;
+}
+
+.price-summary__checkout-btn:active {
+  transform: scale(0.98);
+}
+
+.price-summary__checkout-btn--disabled {
+  background-color: #6C757D;
+  cursor: not-allowed;
+}
+
+.price-summary__checkout-btn--disabled:hover {
+  background-color: #6C757D;
+}
+
+.price-summary__loading-spinner {
+  display: inline-block;
+  width: 1.25rem;
+  height: 1.25rem;
+  border: 2px solid rgba(255, 255, 255, 0.3);
+  border-radius: 50%;
+  border-top-color: white;
+  animation: spin 1s ease-in-out infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Responsive adjustments */
+@media (min-width: 768px) {
+  .price-summary {
+    position: sticky;
+    top: 2rem;
+  }
+}
