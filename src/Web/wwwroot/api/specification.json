@@ -129,23 +129,12 @@
         }
       }
     },
-    "/api/Orders/Session/{sessionId}": {
+    "/api/Orders": {
       "get": {
         "tags": [
           "Orders"
         ],
         "operationId": "GetOrdersBySessionId",
-        "parameters": [
-          {
-            "name": "sessionId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string"
-            },
-            "x-position": 1
-          }
-        ],
         "responses": {
           "200": {
             "description": "",
@@ -158,9 +147,7 @@
             }
           }
         }
-      }
-    },
-    "/api/Orders": {
+      },
       "post": {
         "tags": [
           "Orders"
@@ -229,6 +216,38 @@
           },
           "400": {
             "description": ""
+          }
+        }
+      }
+    },
+    "/api/Products/{id}": {
+      "get": {
+        "tags": [
+          "Products"
+        ],
+        "operationId": "GetProduct",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            },
+            "x-position": 1
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProductDto"
+                }
+              }
+            }
           }
         }
       }
@@ -722,7 +741,8 @@
         "additionalProperties": false,
         "properties": {
           "sessionId": {
-            "type": "string"
+            "type": "string",
+            "nullable": true
           },
           "orderItems": {
             "type": "array",

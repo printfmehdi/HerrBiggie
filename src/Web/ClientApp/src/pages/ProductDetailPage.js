@@ -1,0 +1,193 @@
+import React, { useState, useEffect } from 'react';
+import { useParams, useNavigate } from 'react-router-dom';
+import './ProductDetailPage.css';
+import Header from '../components/Header';
+import BottomNavbar from '../components/BottomNavbar';
+import IngredientToggleList from '../components/IngredientToggleList';
+import { getCart, addToCart } from '../services/cartService';
+import { ProductsClient } from "../web-api-client.ts";
+import { toast } from 'react-toastify';
+
+const ProductDetailPage = () => {
+  const { productId } = useParams();
+  const navigate = useNavigate();
+  const [product, setProduct] = useState(null);
+  const [ingredients, setIngredients] = useState([]);
+  const [selectedIngredients, setSelectedIngredients] = useState([]);
+  const [cartItems, setCartItems] = useState([]);
+  const [isLoading, setIsLoading] = useState(true);
+
+  const productsClient = new ProductsClient();
+
+  useEffect(() => {
+    const fetchProductDetails = async () => {
+      setIsLoading(true);
+      try {
+        const id = parseInt(productId);
+
+        // ✅ Neue API: getProduct(id)
+        const foundProduct = await productsClient.getProduct(id);
+        const fetchedIngredients = await productsClient.getIngredientsForProduct(id);
+
+        setProduct(foundProduct);
+        setIngredients(fetchedIngredients);
+
+        const defaults = fetchedIngredients
+          .filter(i => i.isDefault)
+          .map(i => ({
+            ingredientId: i.ingredientId,
+            name: i.name,
+            modificationType: 'Default',
+            extraPrice: i.extraPrice
+          }));
+
+        setSelectedIngredients(defaults);
+      } catch (error) {
+        console.error('Fehler beim Laden:', error);
+        toast.error('Produkt nicht gefunden oder konnte nicht geladen werden');
+        navigate('/');
+      } finally {
+        setIsLoading(false);
+      }
+    };
+
+    fetchProductDetails();
+  }, [productId, navigate]);
+
+  useEffect(() => {
+    setCartItems(getCart());
+  }, []);
+
+  const handleIngredientToggle = (ingredient) => {
+    const isSelected = selectedIngredients.some(
+      item => item.ingredientId === ingredient.ingredientId
+    );
+
+    if (isSelected) {
+      setSelectedIngredients(prev =>
+        prev.filter(item => item.ingredientId !== ingredient.ingredientId)
+      );
+    } else {
+      setSelectedIngredients(prev => [
+        ...prev,
+        {
+          ingredientId: ingredient.ingredientId,
+          name: ingredient.name,
+          modificationType: ingredient.isDefault ? 'Default' : 'Added',
+          extraPrice: ingredient.extraPrice
+        }
+      ]);
+    }
+  };
+
+  const calculateTotalPrice = () => {
+    if (!product) return 0;
+
+    const extraCost = selectedIngredients
+      .filter(i => i.modificationType === 'Added')
+      .reduce((sum, i) => sum + (i.extraPrice || 0), 0);
+
+    return product.price + extraCost;
+  };
+
+  const handleAddToCart = () => {
+    if (!product) return;
+
+    const ingredientModifications = selectedIngredients
+      .filter(item => item.modificationType !== 'Default')
+      .map(item => ({
+        ingredientId: item.ingredientId,
+        ingredientName: item.name,
+        modificationType: item.modificationType
+      }));
+
+    addToCart({
+      ...product,
+      ingredientModifications,
+      price: calculateTotalPrice()
+    });
+
+    toast.success(`${product.name} mit Zutaten wurde zum Warenkorb hinzugefügt`);
+    navigate('/order');
+  };
+
+  return (
+    <div className="product-detail-page">
+      <Header cartItemCount={cartItems.length} />
+
+      <main className="product-detail__main">
+        {isLoading ? (
+          <div className="product-detail__loading">
+            <div className="product-detail__loading-spinner"></div>
+            <p>Produkt wird geladen...</p>
+          </div>
+        ) : product ? (
+          <>
+            <div className="product-detail__image-container">
+              {product.imageUrl ? (
+                <img
+                  src={product.imageUrl}
+                  alt={product.name}
+                  className="product-detail__image"
+                />
+              ) : (
+                <div className="product-detail__image-placeholder">
+                  <span>🍽️</span>
+                </div>
+              )}
+              <button
+                className="product-detail__back-btn"
+                onClick={() => navigate(-1)}
+                aria-label="Zurück"
+              >
+                ←
+              </button>
+            </div>
+
+            <div className="product-detail__content">
+              <div className="product-detail__header">
+                <h1 className="product-detail__title">{product.name}</h1>
+                <p className="product-detail__price">
+                  {calculateTotalPrice().toFixed(2)} €
+                </p>
+              </div>
+
+              <p className="product-detail__description">{product.description}</p>
+
+              <div className="product-detail__ingredients">
+                <IngredientToggleList
+                  ingredients={ingredients}
+                  selectedIngredients={selectedIngredients}
+                  onToggle={handleIngredientToggle}
+                />
+              </div>
+            </div>
+
+            <div className="product-detail__footer">
+              <button
+                className="product-detail__add-btn"
+                onClick={handleAddToCart}
+              >
+                Zum Warenkorb hinzufügen
+              </button>
+            </div>
+          </>
+        ) : (
+          <div className="product-detail__not-found">
+            <p>Produkt nicht gefunden.</p>
+            <button
+              className="product-detail__back-btn-large"
+              onClick={() => navigate('/')}
+            >
+              Zurück zum Menü
+            </button>
+          </div>
+        )}
+      </main>
+
+      <BottomNavbar cartItemCount={cartItems.length} />
+    </div>
+  );
+};
+
+export default ProductDetailPage;

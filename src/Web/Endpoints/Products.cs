@@ -1,6 +1,7 @@
 ﻿using HerrBiggie.Application.Products.Dto;
 using HerrBiggie.Application.Products.Dtos;
 using HerrBiggie.Application.Products.Queries.GetIngredientsForProduct;
+using HerrBiggie.Application.Products.Queries.GetProduct;
 using HerrBiggie.Application.Products.Queries.GetProducts;
 using Microsoft.AspNetCore.Http.HttpResults;
 
@@ -11,8 +12,18 @@ public class Products : EndpointGroupBase
     public override void Map(WebApplication app)
     {
         app.MapGroup(this)
+            .MapGet(GetProduct, "{id}")
             .MapGet(GetProducts)
             .MapGet(GetIngredientsForProduct, "{id}/ingredients");
+    }
+
+    public async Task<Ok<ProductDto>> GetProduct(
+        ISender sender,
+        int id)
+    {
+        var result = await sender.Send(new GetProductQuery(id));
+
+        return TypedResults.Ok(result);
     }
 
     public async Task<Ok<List<ProductDto>>> GetProducts(ISender sender)

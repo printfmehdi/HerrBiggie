@@ -1,6 +1,5 @@
 ﻿using HerrBiggie.Application.Common.Interfaces;
 using HerrBiggie.Application.Orders.Dtos;
-using HerrBiggie.Domain.Entities.Orders;
 
 namespace HerrBiggie.Application.Orders.Queries.GetOrderDetails;
 

@@ -8,7 +8,7 @@ namespace HerrBiggie.Application.Orders.Commands.CreateOrder;
 
 public record CreateOrderCommand : IRequest<int>
 {
-    public string SessionId { get; init; } = default!;
+    public string? SessionId { get; set; }
 
     public List<CreateOrderItemDto> OrderItems { get; init; } = new();
 }
@@ -30,18 +30,9 @@ public class CreateOrderCommandHandler : IRequestHandler<CreateOrderCommand, int
         CreateOrderCommand request,
         CancellationToken cancellationToken)
     {
-        _logger.LogInformation(
-            "Creating order for session {SessionId}",
-            request.SessionId);
+        Guard.Against.NullOrEmpty(request.SessionId, nameof(request.SessionId));
 
-        if (request.OrderItems.Count == 0)
-        {
-            _logger.LogWarning(
-                "No order items provided for session {SessionId}",
-                request.SessionId);
-
-            return 0;
-        }
+        _logger.LogInformation("Creating order for session {SessionId}", request.SessionId);
 
         var customer = await _context.Customers
             .FirstOrDefaultAsync(c =>
