@@ -59,16 +59,38 @@ const ProductDetailPage = () => {
   }, []);
 
   const handleIngredientToggle = (ingredient) => {
-    const isSelected = selectedIngredients.some(
-      item => item.ingredientId === ingredient.ingredientId
-    );
+    setSelectedIngredients(prev => {
+      const existing = prev.find(i => i.ingredientId === ingredient.ingredientId);
 
-    if (isSelected) {
-      setSelectedIngredients(prev =>
-        prev.filter(item => item.ingredientId !== ingredient.ingredientId)
-      );
-    } else {
-      setSelectedIngredients(prev => [
+      if (existing) {
+        // Wenn ein Standard-Zutat abgewählt wird, merken wir uns das als
+        // "Removed" anstatt den Eintrag komplett zu entfernen. Dadurch kann
+        // die Bestellung korrekt an das Backend übermittelt werden.
+        if (existing.modificationType === 'Default') {
+          return prev.map(i =>
+            i.ingredientId === ingredient.ingredientId
+              ? { ...i, modificationType: 'Removed' }
+              : i
+          );
+        }
+
+        // Wird eine zuvor entfernte Standard-Zutat erneut ausgewählt,
+        // stellen wir den Status wieder auf "Default" her.
+        if (existing.modificationType === 'Removed') {
+          return prev.map(i =>
+            i.ingredientId === ingredient.ingredientId
+              ? { ...i, modificationType: 'Default' }
+              : i
+          );
+        }
+
+        // Zutaten, die zusätzlich gewählt wurden, werden bei erneutem Klick
+        // einfach entfernt.
+        return prev.filter(i => i.ingredientId !== ingredient.ingredientId);
+      }
+
+      // Neue Zutat hinzufügen
+      return [
         ...prev,
         {
           ingredientId: ingredient.ingredientId,
@@ -76,8 +98,8 @@ const ProductDetailPage = () => {
           modificationType: ingredient.isDefault ? 'Default' : 'Added',
           extraPrice: ingredient.extraPrice
         }
-      ]);
-    }
+      ];
+    });
   };
 
   const calculateTotalPrice = () => {

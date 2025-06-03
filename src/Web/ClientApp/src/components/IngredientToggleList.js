@@ -19,7 +19,8 @@ const IngredientToggleList = ({ ingredients, selectedIngredients, onToggle }) =>
   }
 
   const isSelected = (ingredient) => {
-    return selectedIngredients.some(item => item.ingredientId === ingredient.ingredientId);
+    const item = selectedIngredients.find(i => i.ingredientId === ingredient.ingredientId);
+    return item && item.modificationType !== 'Removed';
   };
 
   return (

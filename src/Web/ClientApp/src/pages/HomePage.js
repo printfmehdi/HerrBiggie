@@ -69,12 +69,37 @@ const HomePage = () => {
 
   const toggleIngredient = (ingredient) => {
     setSelectedIngredients(prev => {
-      const exists = prev.find(i => i.ingredientId === ingredient.ingredientId);
-      if (exists) {
+      const existing = prev.find(i => i.ingredientId === ingredient.ingredientId);
+
+      if (existing) {
+        if (existing.modificationType === 'Default') {
+          return prev.map(i =>
+            i.ingredientId === ingredient.ingredientId
+              ? { ...i, modificationType: 'Removed' }
+              : i
+          );
+        }
+
+        if (existing.modificationType === 'Removed') {
+          return prev.map(i =>
+            i.ingredientId === ingredient.ingredientId
+              ? { ...i, modificationType: 'Default' }
+              : i
+          );
+        }
+
         return prev.filter(i => i.ingredientId !== ingredient.ingredientId);
-      } else {
-        return [...prev, ingredient];
       }
+
+      return [
+        ...prev,
+        {
+          ingredientId: ingredient.ingredientId,
+          name: ingredient.name,
+          modificationType: ingredient.isDefault ? 'Default' : 'Added',
+          extraPrice: ingredient.extraPrice
+        }
+      ];
     });
   };
 
@@ -144,7 +169,18 @@ const HomePage = () => {
 
         <button
           onClick={() => {
-            addToCart({ ...customizeProduct, ingredients: selectedIngredients });
+            const ingredientModifications = selectedIngredients
+              .filter(i => i.modificationType !== 'Default')
+              .map(i => ({
+                ingredientId: i.ingredientId,
+                ingredientName: i.name,
+                modificationType: i.modificationType
+              }));
+
+            addToCart({
+              ...customizeProduct,
+              ingredientModifications
+            });
             setCartItems(getCart());
             toast.success(`${customizeProduct.name} mit Zutaten hinzugefügt!`);
             setCustomizeProduct(null);
