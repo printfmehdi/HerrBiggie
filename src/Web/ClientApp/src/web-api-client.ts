@@ -1217,8 +1217,8 @@ export interface IIngredientModificationDto {
 }
 
 export enum ModificationType {
-    Removed,
-    Added,
+    Removed = "Removed",
+    Added = "Added",
 }
 
 export class UpdateOrderStatusCommand implements IUpdateOrderStatusCommand {

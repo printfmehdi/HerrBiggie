@@ -59,8 +59,8 @@ const handleCheckout = async () => {
     ingredientModifications: (item.ingredientModifications ?? []).map(mod => ({
       ingredientId: mod.ingredientId,
       modificationType: mod.modificationType === 'Added'
-        ? ModificationType.Added
-        : ModificationType.Removed
+        ? 1
+        : 0
     }))
   }));
 
