@@ -66,10 +66,20 @@ const MyOrdersPage = () => {
                 <ul className="order-items">
                   {order.items.map((item, index) => (
                     <li key={index} className="order-item">
-                      <span>{item.quantity}× {item.productName}</span>
-                      <span>
-                        {(item.unitPrice * item.quantity).toFixed(2)} €
-                      </span>
+                      <div className="order-item-main">
+                        <span>{item.quantity}× {item.productName}</span>
+                        <span>{(item.unitPrice * item.quantity).toFixed(2)} €</span>
+                      </div>
+                      {item.ingredientModifications && item.ingredientModifications.length > 0 && (
+                        <ul className="order-item-mods">
+                          {item.ingredientModifications.map((mod, idx) => (
+                            <li key={idx} className="order-item-mod">
+                              {mod.modificationType === 'Added' ? 'Extra' : 'Ohne'} {mod.ingredientName}
+                              {mod.extraPrice ? ` (+${mod.extraPrice.toFixed(2)} €)` : ''}
+                            </li>
+                          ))}
+                        </ul>
+                      )}
                     </li>
                   ))}
                 </ul>

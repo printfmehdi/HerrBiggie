@@ -2,6 +2,7 @@
 using HerrBiggie.Application.Orders.Dtos;
 using HerrBiggie.Domain.Entities.Orders;
 using HerrBiggie.Domain.Entities.Users;
+using HerrBiggie.Domain.Enums;
 using Microsoft.Extensions.Logging;
 
 namespace HerrBiggie.Application.Orders.Commands.CreateOrder;
@@ -62,16 +63,42 @@ public class CreateOrderCommandHandler : IRequestHandler<CreateOrderCommand, int
                 item.ProductId,
                 product);
 
+            var ingredientModifications = new List<OrderItemIngredientModification>();
+
+            decimal extraCosts = 0m;
+
+            foreach (var mod in item.IngredientModifications)
+            {
+                decimal? extraPrice = null;
+
+                if (mod.ModificationType == ModificationType.Added)
+                {
+                    var ingredient = await _context.Ingredients
+                        .FirstOrDefaultAsync(i => i.Id == mod.IngredientId, cancellationToken);
+
+                    Guard.Against.NotFound(mod.IngredientId, ingredient);
+
+                    extraPrice = ingredient!.ExtraPrice;
+                    if (extraPrice.HasValue)
+                    {
+                        extraCosts += extraPrice.Value;
+                    }
+                }
+
+                ingredientModifications.Add(new OrderItemIngredientModification
+                {
+                    IngredientId = mod.IngredientId,
+                    ModificationType = mod.ModificationType,
+                    ExtraPrice = extraPrice
+                });
+            }
+
             var orderItem = new OrderItem
             {
                 ProductId = product.Id,
                 Quantity = item.Quantity,
-                UnitPrice = product.Price,
-                IngredientModifications = item.IngredientModifications.Select(mod => new OrderItemIngredientModification
-                {
-                    IngredientId = mod.IngredientId,
-                    ModificationType = mod.ModificationType
-                }).ToList()
+                UnitPrice = product.Price + extraCosts,
+                IngredientModifications = ingredientModifications
             };
 
             orderItems.Add(orderItem);

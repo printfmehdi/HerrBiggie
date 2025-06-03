@@ -125,6 +125,9 @@ namespace HerrBiggie.Infrastructure.Data.Migrations
                     b.Property<int>("ModificationType")
                         .HasColumnType("int");
 
+                    b.Property<decimal?>("ExtraPrice")
+                        .HasColumnType("decimal(18,2)");
+
                     b.Property<int>("OrderItemId")
                         .HasColumnType("int");
 
