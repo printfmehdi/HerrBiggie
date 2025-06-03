@@ -169,7 +169,18 @@ const HomePage = () => {
 
         <button
           onClick={() => {
-            addToCart({ ...customizeProduct, ingredients: selectedIngredients });
+            const ingredientModifications = selectedIngredients
+              .filter(i => i.modificationType !== 'Default')
+              .map(i => ({
+                ingredientId: i.ingredientId,
+                ingredientName: i.name,
+                modificationType: i.modificationType
+              }));
+
+            addToCart({
+              ...customizeProduct,
+              ingredientModifications
+            });
             setCartItems(getCart());
             toast.success(`${customizeProduct.name} mit Zutaten hinzugefügt!`);
             setCustomizeProduct(null);

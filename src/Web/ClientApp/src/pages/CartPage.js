@@ -53,7 +53,7 @@ const handleCheckout = async () => {
 
   const client = new OrdersClient();
 
-  const items = cartItems.map(item => ({
+  const orderItems = cartItems.map(item => ({
     productId: item.id,
     quantity: item.quantity,
     ingredientModifications: (item.ingredientModifications ?? []).map(mod => ({
@@ -63,7 +63,7 @@ const handleCheckout = async () => {
   }));
 
   const command = CreateOrderCommand.fromJS({
-    items: items
+    orderItems: orderItems
   });
 
   // 👉 Timeout: Max. 5 Sekunden warten
