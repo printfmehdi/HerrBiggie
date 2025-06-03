@@ -63,7 +63,7 @@ const handleCheckout = async () => {
   }));
 
   const command = CreateOrderCommand.fromJS({
-    orderItems: orderItems
+    OrderItems: orderItems
   });
 
   // 👉 Timeout: Max. 5 Sekunden warten
