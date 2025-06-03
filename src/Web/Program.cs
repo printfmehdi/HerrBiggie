@@ -41,7 +41,6 @@ app.Use(async (context, next) =>
             });
     }
 
-    // Lege die sessionId im HttpContext ab, damit Controller darauf zugreifen können
     context.Items["SessionId"] = context.Request.Cookies[cookieName];
     await next();
 });

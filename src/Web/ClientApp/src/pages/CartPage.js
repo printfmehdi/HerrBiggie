@@ -6,7 +6,7 @@ import BottomNavbar from '../components/BottomNavbar';
 import ShoppingCartItem from '../components/ShoppingCartItem';
 import TotalPriceSummary from '../components/TotalPriceSummary';
 import { getCart, saveCart, clearCart } from '../services/cartService';
-import { OrdersClient, CreateOrderCommand } from "../web-api-client.ts";
+import { OrdersClient, CreateOrderCommand, ModificationType } from "../web-api-client.ts";
 
 const CartPage = () => {
   const navigate = useNavigate();
@@ -58,12 +58,14 @@ const handleCheckout = async () => {
     quantity: item.quantity,
     ingredientModifications: (item.ingredientModifications ?? []).map(mod => ({
       ingredientId: mod.ingredientId,
-      modificationType: mod.modificationType
+      modificationType: mod.modificationType === 'Added'
+        ? ModificationType.Added
+        : ModificationType.Removed
     }))
   }));
 
   const command = CreateOrderCommand.fromJS({
-    OrderItems: orderItems
+    orderItems: orderItems
   });
 
   // 👉 Timeout: Max. 5 Sekunden warten

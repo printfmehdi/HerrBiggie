@@ -678,7 +678,7 @@
         }
       },
       "OrderStatus": {
-        "type": "integer",
+        "type": "string",
         "description": "",
         "x-enumNames": [
           "Pending",
@@ -688,11 +688,11 @@
           "Cancelled"
         ],
         "enum": [
-          0,
-          1,
-          2,
-          3,
-          4
+          "Pending",
+          "Preparing",
+          "Ready",
+          "PickedUp",
+          "Cancelled"
         ]
       },
       "OrderItemDto": {
@@ -786,15 +786,15 @@
         }
       },
       "ModificationType": {
-        "type": "integer",
+        "type": "string",
         "description": "",
         "x-enumNames": [
           "Removed",
           "Added"
         ],
         "enum": [
-          0,
-          1
+          "Removed",
+          "Added"
         ]
       },
       "UpdateOrderStatusCommand": {
@@ -963,7 +963,7 @@
         }
       },
       "PriorityLevel": {
-        "type": "integer",
+        "type": "string",
         "description": "",
         "x-enumNames": [
           "None",
@@ -972,10 +972,10 @@
           "High"
         ],
         "enum": [
-          0,
-          1,
-          2,
-          3
+          "None",
+          "Low",
+          "Medium",
+          "High"
         ]
       },
       "TodosVm": {

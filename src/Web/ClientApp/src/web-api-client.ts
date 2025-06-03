@@ -969,11 +969,11 @@ export interface IOrderDetailsDto {
 }
 
 export enum OrderStatus {
-    Pending = 0,
-    Preparing = 1,
-    Ready = 2,
-    PickedUp = 3,
-    Cancelled = 4,
+    Pending = "Pending",
+    Preparing = "Preparing",
+    Ready = "Ready",
+    PickedUp = "PickedUp",
+    Cancelled = "Cancelled",
 }
 
 export class OrderItemDto implements IOrderItemDto {
@@ -1217,8 +1217,8 @@ export interface IIngredientModificationDto {
 }
 
 export enum ModificationType {
-    Removed = 0,
-    Added = 1,
+    Removed,
+    Added,
 }
 
 export class UpdateOrderStatusCommand implements IUpdateOrderStatusCommand {
@@ -1610,10 +1610,10 @@ export interface IUpdateTodoItemDetailCommand {
 }
 
 export enum PriorityLevel {
-    None = 0,
-    Low = 1,
-    Medium = 2,
-    High = 3,
+    None = "None",
+    Low = "Low",
+    Medium = "Medium",
+    High = "High",
 }
 
 export class TodosVm implements ITodosVm {
