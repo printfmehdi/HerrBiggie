@@ -67,5 +67,9 @@ cd .\src\Web\
 dotnet test
 ```
 
+## Design System
+
+The React client uses Tailwind CSS with a set of design tokens defined in `src/Web/ClientApp/src/styles/tokens.css`. Run `npm start` inside `src/Web/ClientApp` to develop the UI. A theme toggle persists the selected mode in `localStorage`.
+
 ## Help
 To learn more about the template go to the [project website](https://github.com/jasontaylordev/CleanArchitecture). Here you can find additional guidance, request new features, report a bug, and discuss the template with other users.

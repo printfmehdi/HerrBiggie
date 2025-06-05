@@ -1,5 +1,7 @@
 import React from 'react';
 import './ProductCard.css';
+import { useSound } from '../hooks/useSound';
+import dingSound from '../sounds/add-to-cart.mp3';
 
 /**
  * ProductCard component for displaying food items in the menu
@@ -10,6 +12,7 @@ import './ProductCard.css';
  * @param {Function} props.onCustomize - Function to handle customizing product ingredients
  */
 const ProductCard = ({ product, onAddToCart, onCustomize }) => {
+  const playDing = useSound(dingSound);
   if (!product) return null;
 
   return (
@@ -46,9 +49,12 @@ const ProductCard = ({ product, onAddToCart, onCustomize }) => {
             Zutaten anpassen
           </button>
         )}
-          <button 
+          <button
             className="product-card__button product-card__button--add"
-            onClick={() => onAddToCart(product)}
+            onClick={() => {
+              playDing();
+              onAddToCart(product);
+            }}
             aria-label={`${product.name} zum Warenkorb hinzufügen`}
           >
             <span className="product-card__button-icon">+</span>

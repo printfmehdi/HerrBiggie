@@ -44,6 +44,7 @@ const Header = ({ cartItemCount = 0 }) => {
             <span className="header__menu-toggle-line"></span>
             <span className="header__menu-toggle-line"></span>
           </button>
+          <ToggleTheme />
         </div>
       </div>
       

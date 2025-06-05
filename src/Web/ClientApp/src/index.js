@@ -1,9 +1,14 @@
 import React from 'react';
-import './styles/globals.css';
+import './styles/index.css';
 import App from './App';
 import { BrowserRouter } from 'react-router-dom';
-import './styles/globals.css';
 import ReactDOM from 'react-dom/client';
+import { useDarkMode } from './hooks/useDarkMode';
+
+function AppWithTheme() {
+  useDarkMode();
+  return <App />;
+}
 
 const root = document.getElementById('root');
 const reactRoot = ReactDOM.createRoot(root);
@@ -11,7 +16,7 @@ const reactRoot = ReactDOM.createRoot(root);
 reactRoot.render(
   <React.StrictMode>
     <BrowserRouter>
-      <App />
+      <AppWithTheme />
     </BrowserRouter>
   </React.StrictMode>
 );

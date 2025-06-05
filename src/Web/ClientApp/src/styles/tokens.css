@@ -1,0 +1,15 @@
+:root {
+  --color-accent: #FF7F24;
+  --color-background: #F8F9FA;
+  --color-surface: #FFFFFF;
+  --color-muted: #6C757D;
+  --color-text: #212529;
+  --shadow-light: 0 4px 6px rgba(0,0,0,0.1);
+  --radius-lg: 1.5rem;
+}
+[data-theme='dark'] {
+  --color-background: #121212;
+  --color-surface: #1E1E1E;
+  --color-text: #FFFFFF;
+  --shadow-light: 0 4px 6px rgba(0,0,0,0.5);
+}
