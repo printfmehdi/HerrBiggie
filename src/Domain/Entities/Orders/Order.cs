@@ -17,4 +17,9 @@ public class Order : BaseAuditableEntity
     {
         AddDomainEvent(new OrderCreatedEvent(this));
     }
+
+    public void AddUpdatedEvent()
+    {
+        AddDomainEvent(new HerrBiggie.Domain.Events.Orders.OrderUpdatedEvent(this));
+    }
 }

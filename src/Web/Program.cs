@@ -8,6 +8,8 @@ builder.AddApplicationServices();
 builder.AddInfrastructureServices();
 builder.AddWebServices();
 
+builder.Services.AddSignalR();
+
 builder.Services.AddHttpContextAccessor();
 
 var app = builder.Build();
@@ -61,6 +63,8 @@ app.MapFallbackToFile("index.html");
 
 app.UseExceptionHandler(options => { });
 
+
+app.MapHub< HerrBiggie.Web.Endpoints.OrderHub>("/hubs/order");
 
 app.MapEndpoints();
 
