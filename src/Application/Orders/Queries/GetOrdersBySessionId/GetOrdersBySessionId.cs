@@ -30,7 +30,10 @@ public class GetOrdersBySessionIdQueryHandler : IRequestHandler<GetOrdersBySessi
         var orders = await _context.Orders
             .Where(o => o.CustomerId == customer.Id)
             .Include(o => o.OrderItems)
-            .ThenInclude(oi => oi.Product)
+                .ThenInclude(oi => oi.Product)
+            .Include(o => o.OrderItems)
+                .ThenInclude(oi => oi.IngredientModifications)
+                    .ThenInclude(im => im.Ingredient)
             .ToListAsync(cancellationToken);
 
         var orderDetails = orders.Select(o => new OrderDetailsDto(
@@ -43,7 +46,13 @@ public class GetOrdersBySessionIdQueryHandler : IRequestHandler<GetOrdersBySessi
                 oi.ProductId,
                 oi.Product.Name,
                 oi.Quantity,
-                oi.UnitPrice
+                oi.UnitPrice,
+                oi.IngredientModifications.Select(im => new OrderItemIngredientModificationDto(
+                    im.IngredientId,
+                    im.Ingredient.Name,
+                    im.ModificationType,
+                    im.ExtraPrice
+                )).ToList()
             )).ToList()
         )).ToList();
 

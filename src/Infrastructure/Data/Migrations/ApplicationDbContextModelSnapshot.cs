@@ -113,6 +113,9 @@ namespace HerrBiggie.Infrastructure.Data.Migrations
                     b.Property<string>("CreatedBy")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<decimal?>("ExtraPrice")
+                        .HasColumnType("decimal(18,2)");
+
                     b.Property<int>("IngredientId")
                         .HasColumnType("int");
 
@@ -664,7 +667,7 @@ namespace HerrBiggie.Infrastructure.Data.Migrations
                         .IsRequired();
 
                     b.HasOne("HerrBiggie.Domain.Entities.Products.Product", "Product")
-                        .WithMany()
+                        .WithMany("ProductIngredients")
                         .HasForeignKey("ProductId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
@@ -772,6 +775,11 @@ namespace HerrBiggie.Infrastructure.Data.Migrations
             modelBuilder.Entity("HerrBiggie.Domain.Entities.Products.Category", b =>
                 {
                     b.Navigation("Products");
+                });
+
+            modelBuilder.Entity("HerrBiggie.Domain.Entities.Products.Product", b =>
+                {
+                    b.Navigation("ProductIngredients");
                 });
 
             modelBuilder.Entity("HerrBiggie.Domain.Entities.TodoList", b =>

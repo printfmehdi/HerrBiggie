@@ -982,6 +982,7 @@ export class OrderItemDto implements IOrderItemDto {
     productName?: string;
     quantity?: number;
     unitPrice?: number;
+    ingredientModifications?: OrderItemIngredientModificationDto[];
 
     constructor(data?: IOrderItemDto) {
         if (data) {
@@ -999,6 +1000,11 @@ export class OrderItemDto implements IOrderItemDto {
             this.productName = _data["productName"];
             this.quantity = _data["quantity"];
             this.unitPrice = _data["unitPrice"];
+            if (Array.isArray(_data["ingredientModifications"])) {
+                this.ingredientModifications = [] as any;
+                for (let item of _data["ingredientModifications"])
+                    this.ingredientModifications!.push(OrderItemIngredientModificationDto.fromJS(item));
+            }
         }
     }
 
@@ -1016,6 +1022,11 @@ export class OrderItemDto implements IOrderItemDto {
         data["productName"] = this.productName;
         data["quantity"] = this.quantity;
         data["unitPrice"] = this.unitPrice;
+        if (Array.isArray(this.ingredientModifications)) {
+            data["ingredientModifications"] = [];
+            for (let item of this.ingredientModifications)
+                data["ingredientModifications"].push(item.toJSON());
+        }
         return data;
     }
 }
@@ -1026,6 +1037,60 @@ export interface IOrderItemDto {
     productName?: string;
     quantity?: number;
     unitPrice?: number;
+    ingredientModifications?: OrderItemIngredientModificationDto[];
+}
+
+export class OrderItemIngredientModificationDto implements IOrderItemIngredientModificationDto {
+    ingredientId?: number;
+    ingredientName?: string;
+    modificationType?: ModificationType;
+    extraPrice?: number | undefined;
+
+    constructor(data?: IOrderItemIngredientModificationDto) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (<any>this)[property] = (<any>data)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            this.ingredientId = _data["ingredientId"];
+            this.ingredientName = _data["ingredientName"];
+            this.modificationType = _data["modificationType"];
+            this.extraPrice = _data["extraPrice"];
+        }
+    }
+
+    static fromJS(data: any): OrderItemIngredientModificationDto {
+        data = typeof data === 'object' ? data : {};
+        let result = new OrderItemIngredientModificationDto();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        data["ingredientId"] = this.ingredientId;
+        data["ingredientName"] = this.ingredientName;
+        data["modificationType"] = this.modificationType;
+        data["extraPrice"] = this.extraPrice;
+        return data;
+    }
+}
+
+export interface IOrderItemIngredientModificationDto {
+    ingredientId?: number;
+    ingredientName?: string;
+    modificationType?: ModificationType;
+    extraPrice?: number | undefined;
+}
+
+export enum ModificationType {
+    Removed = "Removed",
+    Added = "Added",
 }
 
 export class GetOrdersBySessionIdDto implements IGetOrdersBySessionIdDto {
@@ -1214,11 +1279,6 @@ export class IngredientModificationDto implements IIngredientModificationDto {
 export interface IIngredientModificationDto {
     ingredientId?: number;
     modificationType?: ModificationType;
-}
-
-export enum ModificationType {
-    Removed = "Removed",
-    Added = "Added",
 }
 
 export class UpdateOrderStatusCommand implements IUpdateOrderStatusCommand {

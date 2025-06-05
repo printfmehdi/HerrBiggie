@@ -85,8 +85,24 @@
 
 .order-item {
   display: flex;
-  justify-content: space-between;
+  flex-direction: column;
   margin: 0.25rem 0;
+}
+
+.order-item-main {
+  display: flex;
+  justify-content: space-between;
+}
+
+.order-item-mods {
+  list-style: none;
+  padding-left: 1rem;
+  margin: 0.25rem 0 0;
+}
+
+.order-item-mod {
+  font-size: 0.85rem;
+  color: #555;
 }
 
 .order-total {
