@@ -74,7 +74,7 @@ const MyOrdersPage = () => {
                         <ul className="order-item-mods">
                           {item.ingredientModifications.map((mod, idx) => (
                             <li key={idx} className="order-item-mod">
-                              {mod.modificationType === 'Added' ? 'Extra' : 'Ohne'} {mod.ingredientName}
+                              {mod.modificationType === 1 ? 'Extra' : 'Ohne'} {mod.ingredientName}
                               {mod.extraPrice ? ` (+${mod.extraPrice.toFixed(2)} €)` : ''}
                             </li>
                           ))}

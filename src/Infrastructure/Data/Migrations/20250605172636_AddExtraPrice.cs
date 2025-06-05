@@ -1,11 +1,11 @@
-using Microsoft.EntityFrameworkCore.Migrations;
+﻿using Microsoft.EntityFrameworkCore.Migrations;
 
 #nullable disable
 
 namespace HerrBiggie.Infrastructure.Data.Migrations
 {
     /// <inheritdoc />
-    public partial class AddExtraPriceToOrderItemIngredientModification : Migration
+    public partial class AddExtraPrice : Migration
     {
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)

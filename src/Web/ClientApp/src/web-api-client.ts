@@ -1040,6 +1040,59 @@ export interface IOrderItemDto {
     ingredientModifications?: OrderItemIngredientModificationDto[];
 }
 
+export class OrderItemIngredientModificationDto implements IOrderItemIngredientModificationDto {
+    ingredientId?: number;
+    ingredientName?: string;
+    modificationType?: ModificationType;
+    extraPrice?: number | undefined;
+
+    constructor(data?: IOrderItemIngredientModificationDto) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (<any>this)[property] = (<any>data)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            this.ingredientId = _data["ingredientId"];
+            this.ingredientName = _data["ingredientName"];
+            this.modificationType = _data["modificationType"];
+            this.extraPrice = _data["extraPrice"];
+        }
+    }
+
+    static fromJS(data: any): OrderItemIngredientModificationDto {
+        data = typeof data === 'object' ? data : {};
+        let result = new OrderItemIngredientModificationDto();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        data["ingredientId"] = this.ingredientId;
+        data["ingredientName"] = this.ingredientName;
+        data["modificationType"] = this.modificationType;
+        data["extraPrice"] = this.extraPrice;
+        return data;
+    }
+}
+
+export interface IOrderItemIngredientModificationDto {
+    ingredientId?: number;
+    ingredientName?: string;
+    modificationType?: ModificationType;
+    extraPrice?: number | undefined;
+}
+
+export enum ModificationType {
+    Removed = "Removed",
+    Added = "Added",
+}
+
 export class GetOrdersBySessionIdDto implements IGetOrdersBySessionIdDto {
     orderItems?: OrderDetailsDto[];
     totalPriceOfAllOrders?: number;
@@ -1226,59 +1279,6 @@ export class IngredientModificationDto implements IIngredientModificationDto {
 export interface IIngredientModificationDto {
     ingredientId?: number;
     modificationType?: ModificationType;
-}
-
-export class OrderItemIngredientModificationDto implements IOrderItemIngredientModificationDto {
-    ingredientId?: number;
-    ingredientName?: string;
-    modificationType?: ModificationType;
-    extraPrice?: number | undefined;
-
-    constructor(data?: IOrderItemIngredientModificationDto) {
-        if (data) {
-            for (var property in data) {
-                if (data.hasOwnProperty(property))
-                    (<any>this)[property] = (<any>data)[property];
-            }
-        }
-    }
-
-    init(_data?: any) {
-        if (_data) {
-            this.ingredientId = _data["ingredientId"];
-            this.ingredientName = _data["ingredientName"];
-            this.modificationType = _data["modificationType"];
-            this.extraPrice = _data["extraPrice"];
-        }
-    }
-
-    static fromJS(data: any): OrderItemIngredientModificationDto {
-        data = typeof data === 'object' ? data : {};
-        let result = new OrderItemIngredientModificationDto();
-        result.init(data);
-        return result;
-    }
-
-    toJSON(data?: any) {
-        data = typeof data === 'object' ? data : {};
-        data["ingredientId"] = this.ingredientId;
-        data["ingredientName"] = this.ingredientName;
-        data["modificationType"] = this.modificationType;
-        data["extraPrice"] = this.extraPrice;
-        return data;
-    }
-}
-
-export interface IOrderItemIngredientModificationDto {
-    ingredientId?: number;
-    ingredientName?: string;
-    modificationType?: ModificationType;
-    extraPrice?: number | undefined;
-}
-
-export enum ModificationType {
-    Removed = "Removed",
-    Added = "Added",
 }
 
 export class UpdateOrderStatusCommand implements IUpdateOrderStatusCommand {
