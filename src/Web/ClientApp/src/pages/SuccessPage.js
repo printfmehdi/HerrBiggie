@@ -4,7 +4,7 @@ import './SuccessPage.css';
 import Header from '../components/Header';
 import Confetti from '../components/Confetti';
 import { useSound } from '../hooks/useSound';
-import successSound from '../sounds/order-success.mp3';
+import successSound from '../../sounds/order-success.mp3';
 
 const SuccessPage = () => {
   const playSuccess = useSound(successSound);
