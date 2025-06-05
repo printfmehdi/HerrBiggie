@@ -1,7 +1,7 @@
 import React from 'react';
 import './ProductCard.css';
 import { useSound } from '../hooks/useSound';
-import dingSound from '../sounds/add-to-cart.mp3';
+import dingSound from '../../sounds/add-to-cart.mp3';
 
 /**
  * ProductCard component for displaying food items in the menu
