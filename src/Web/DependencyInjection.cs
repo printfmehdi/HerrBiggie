@@ -15,6 +15,7 @@ public static class DependencyInjection
         builder.Services.AddDatabaseDeveloperPageExceptionFilter();
 
         builder.Services.AddScoped<IUser, CurrentUser>();
+        builder.Services.AddScoped<IOrderNotificationService, SignalROrderNotificationService>();
 
         builder.Services.AddHttpContextAccessor();
 
@@ -22,6 +23,7 @@ public static class DependencyInjection
             .AddDbContextCheck<ApplicationDbContext>();
 
         builder.Services.AddExceptionHandler<CustomExceptionHandler>();
+
 
         builder.Services.AddRazorPages();
 

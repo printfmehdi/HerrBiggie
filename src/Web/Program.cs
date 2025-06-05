@@ -1,4 +1,5 @@
 using HerrBiggie.Infrastructure.Data;
+using HerrBiggie.Web.Endpoints;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -64,7 +65,7 @@ app.MapFallbackToFile("index.html");
 app.UseExceptionHandler(options => { });
 
 
-app.MapHub< HerrBiggie.Web.Endpoints.OrderHub>("/hubs/order");
+app.MapHub<OrderHub>("/hubs/order");
 
 app.MapEndpoints();
 

@@ -28,7 +28,7 @@ public class UpdateOrderStatusCommandHandler : IRequestHandler<UpdateOrderStatus
 
         order.Status = request.NewStatus;
 
-        order.AddUpdatedEvent();
+        //order.AddUpdatedEvent();
 
         await _context.SaveChangesAsync(cancellationToken);
     }

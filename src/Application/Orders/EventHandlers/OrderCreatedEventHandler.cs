@@ -1,6 +1,5 @@
+using HerrBiggie.Application.Common.Interfaces;
 using HerrBiggie.Domain.Events.Orders;
-using Microsoft.AspNetCore.SignalR;
-using HerrBiggie.Web.Endpoints;
 using Microsoft.Extensions.Logging;
 
 namespace HerrBiggie.Application.Orders.EventHandlers;
@@ -8,22 +7,28 @@ namespace HerrBiggie.Application.Orders.EventHandlers;
 public class OrderCreatedEventHandler : INotificationHandler<OrderCreatedEvent>
 {
     private readonly ILogger<OrderCreatedEventHandler> _logger;
-    private readonly IHubContext<OrderHub> _hubContext;
+    private readonly IOrderNotificationService _notifier;
 
-    public OrderCreatedEventHandler(ILogger<OrderCreatedEventHandler> logger, IHubContext<OrderHub> hubContext)
+    public OrderCreatedEventHandler(
+        ILogger<OrderCreatedEventHandler> logger,
+        IOrderNotificationService notifier)
     {
         _logger = logger;
-        _hubContext = hubContext;
+        _notifier = notifier;
     }
 
-    public async Task Handle(OrderCreatedEvent notification, CancellationToken cancellationToken)
+    public async Task Handle(
+        OrderCreatedEvent notification,
+        CancellationToken ct)
     {
-        _logger.LogInformation("Order {OrderId} created", notification.Order.Id);
-        await _hubContext.Clients.All.SendAsync("OrderCreated", new
-        {
+        _logger.LogInformation(
+            "Order {OrderId} created",
+            notification.Order.Id);
+
+        await _notifier.NotifyOrderCreatedAsync(
             notification.Order.Id,
-            notification.Order.Status,
-            notification.Order.TotalPrice
-        }, cancellationToken);
+            (int)notification.Order.Status,
+            notification.Order.TotalPrice,
+            ct);
     }
 }
