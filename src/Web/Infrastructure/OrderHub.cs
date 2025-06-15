@@ -1,6 +1,6 @@
 using Microsoft.AspNetCore.SignalR;
 
-namespace HerrBiggie.Web.Endpoints;
+namespace HerrBiggie.Web.Infrastructure;
 
 public class OrderHub : Hub
 {

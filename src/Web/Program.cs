@@ -1,5 +1,4 @@
 using HerrBiggie.Infrastructure.Data;
-using HerrBiggie.Web.Endpoints;
 
 var builder = WebApplication.CreateBuilder(args);
 

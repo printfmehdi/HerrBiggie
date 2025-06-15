@@ -1,5 +1,4 @@
 ﻿using HerrBiggie.Application.Common.Interfaces;
-using HerrBiggie.Web.Endpoints;
 using Microsoft.AspNetCore.SignalR;
 
 public class SignalROrderNotificationService : IOrderNotificationService
