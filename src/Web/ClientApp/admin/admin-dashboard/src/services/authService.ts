@@ -83,11 +83,11 @@ export const mockLogin = async (credentials: LoginRequest): Promise<LoginRespons
   await new Promise(resolve => setTimeout(resolve, 500));
   
   // Mock authentication logic
-  if (credentials.email === 'kitchen@herrbeggie.com' && credentials.password === 'password') {
+  if (credentials.email === 'mehdi@herrbeggie.com' && credentials.password === 'changeme') {
     const response: LoginResponse = {
       token: 'mock-jwt-token',
       expiresAt: new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString(), // 24 hours from now
-      userName: 'Kitchen Staff',
+      userName: 'Hallo Mehdi',
       roles: ['Kitchen']
     };
     

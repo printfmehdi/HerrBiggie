@@ -89,6 +89,15 @@ export const mockGetOrders = async (status?: OrderStatus): Promise<OrdersRespons
     },
     {
       id: 2,
+      status: 'Pending',
+      items: [
+        { id: 1, name: 'Döner Kebab', quantity: 1, price: 7.50 },
+      ],
+      totalPrice: 7.00,
+      createdAt: new Date(Date.now() - 5 * 60000).toISOString(), // 15 minutes ago
+    },
+    {
+      id: 3,
       status: 'Preparing',
       items: [
         { id: 3, name: 'Veggie Döner', quantity: 1, price: 6.50, 
@@ -102,7 +111,7 @@ export const mockGetOrders = async (status?: OrderStatus): Promise<OrdersRespons
       createdAt: new Date(Date.now() - 10 * 60000).toISOString(), // 10 minutes ago
     },
     {
-      id: 3,
+      id: 4,
       status: 'Ready',
       items: [
         { id: 4, name: 'Döner Box', quantity: 2, price: 6.00 }

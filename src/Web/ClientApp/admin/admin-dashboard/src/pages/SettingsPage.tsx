@@ -1,7 +1,5 @@
 import { useState, useEffect } from 'react';
 import Layout from '../components/Layout';
-
-// Import notification sound
 import newOrderSound from '../assets/sounds/new-order.mp3';
 
 const SettingsPage = () => {
@@ -17,29 +15,38 @@ const SettingsPage = () => {
     const savedAutoRefresh = localStorage.getItem('autoRefresh');
     const savedRefreshInterval = localStorage.getItem('refreshInterval');
     const savedDarkMode = localStorage.getItem('darkMode');
-    
+
     if (savedSoundEnabled !== null) setSoundEnabled(savedSoundEnabled === 'true');
     if (savedAutoRefresh !== null) setAutoRefresh(savedAutoRefresh === 'true');
     if (savedRefreshInterval !== null) setRefreshInterval(parseInt(savedRefreshInterval));
-    if (savedDarkMode !== null) setDarkMode(savedDarkMode === 'true');
+    if (savedDarkMode === 'true') {
+      setDarkMode(true);
+      document.documentElement.classList.add('dark');
+    } else {
+      setDarkMode(false);
+      document.documentElement.classList.remove('dark');
+    }
   }, []);
 
-  // Save settings to localStorage when they change
+  // Save non-darkMode settings to localStorage
   useEffect(() => {
     localStorage.setItem('soundEnabled', String(soundEnabled));
     localStorage.setItem('autoRefresh', String(autoRefresh));
     localStorage.setItem('refreshInterval', String(refreshInterval));
-    localStorage.setItem('darkMode', String(darkMode));
-    
-    // Update dark mode class on document
-    if (darkMode) {
+  }, [soundEnabled, autoRefresh, refreshInterval]);
+
+  const toggleDarkMode = () => {
+    const newValue = !darkMode;
+    setDarkMode(newValue);
+    localStorage.setItem('darkMode', String(newValue));
+
+    if (newValue) {
       document.documentElement.classList.add('dark');
     } else {
       document.documentElement.classList.remove('dark');
     }
-  }, [soundEnabled, autoRefresh, refreshInterval, darkMode]);
+  };
 
-  // Function to play test sound
   const playTestSound = () => {
     const audio = new Audio(newOrderSound);
     audio.play();
@@ -55,7 +62,7 @@ const SettingsPage = () => {
       <div className="max-w-2xl">
         <div className="card mb-6">
           <h2 className="text-xl font-semibold mb-4">Notification Settings</h2>
-          
+
           {/* Sound notifications */}
           <div className="mb-6">
             <div className="flex items-center justify-between">
@@ -66,9 +73,9 @@ const SettingsPage = () => {
                 </p>
               </div>
               <label className="relative inline-flex items-center cursor-pointer">
-                <input 
-                  type="checkbox" 
-                  className="sr-only peer" 
+                <input
+                  type="checkbox"
+                  className="sr-only peer"
                   checked={soundEnabled}
                   onChange={() => setSoundEnabled(!soundEnabled)}
                 />
@@ -77,7 +84,7 @@ const SettingsPage = () => {
             </div>
             {soundEnabled && (
               <div className="mt-3">
-                <button 
+                <button
                   onClick={playTestSound}
                   className="btn bg-gray-200 text-text-dark hover:bg-gray-300 dark:bg-neutral-700 dark:text-white dark:hover:bg-neutral-600 py-1 px-3 text-sm"
                 >
@@ -86,7 +93,7 @@ const SettingsPage = () => {
               </div>
             )}
           </div>
-          
+
           {/* Auto-refresh */}
           <div className="mb-6">
             <div className="flex items-center justify-between">
@@ -97,9 +104,9 @@ const SettingsPage = () => {
                 </p>
               </div>
               <label className="relative inline-flex items-center cursor-pointer">
-                <input 
-                  type="checkbox" 
-                  className="sr-only peer" 
+                <input
+                  type="checkbox"
+                  className="sr-only peer"
                   checked={autoRefresh}
                   onChange={() => setAutoRefresh(!autoRefresh)}
                 />
@@ -112,10 +119,10 @@ const SettingsPage = () => {
                   Refresh Interval (seconds)
                 </label>
                 <div className="flex items-center">
-                  <input 
-                    type="range" 
-                    min="5" 
-                    max="60" 
+                  <input
+                    type="range"
+                    min="5"
+                    max="60"
                     step="5"
                     value={refreshInterval}
                     onChange={(e) => setRefreshInterval(parseInt(e.target.value))}
@@ -130,7 +137,7 @@ const SettingsPage = () => {
 
         <div className="card mb-6">
           <h2 className="text-xl font-semibold mb-4">Display Settings</h2>
-          
+
           {/* Dark Mode */}
           <div className="mb-6">
             <div className="flex items-center justify-between">
@@ -141,11 +148,11 @@ const SettingsPage = () => {
                 </p>
               </div>
               <label className="relative inline-flex items-center cursor-pointer">
-                <input 
-                  type="checkbox" 
-                  className="sr-only peer" 
+                <input
+                  type="checkbox"
+                  className="sr-only peer"
                   checked={darkMode}
-                  onChange={() => setDarkMode(!darkMode)}
+                  onChange={toggleDarkMode}
                 />
                 <div className="w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-primary/20 rounded-full peer dark:bg-gray-700 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all dark:border-gray-600 peer-checked:bg-primary"></div>
               </label>
@@ -170,4 +177,3 @@ const SettingsPage = () => {
 };
 
 export default SettingsPage;
-

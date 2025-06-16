@@ -140,7 +140,7 @@ const DashboardPage = () => {
       </div>
 
       {/* Kitchen Timer */}
-      <div className="mb-6 p-4 bg-white dark:bg-neutral-800 rounded-xl shadow-md">
+      {/* <div className="mb-6 p-4 bg-white dark:bg-neutral-800 rounded-xl shadow-md">
         <div className="text-center">
           <h2 className="text-lg font-semibold mb-2">Kitchen Timer</h2>
           <div className="text-3xl font-bold text-primary">{formatTime(Math.floor(timerValue / 60))}:{formatTime(timerValue % 60)}</div>
@@ -159,7 +159,7 @@ const DashboardPage = () => {
             </button>
           </div>
         </div>
-      </div>
+      </div> */}
 
       {isLoading ? (
         <div className="flex justify-center items-center h-64">

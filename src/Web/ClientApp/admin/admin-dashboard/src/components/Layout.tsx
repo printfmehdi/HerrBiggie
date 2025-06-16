@@ -55,36 +55,37 @@ const Layout = ({ children }: LayoutProps) => {
       {/* Main content */}
       <div className="flex flex-1">
         {/* Sidebar - only visible on larger screens */}
-        <aside className="hidden md:block w-64 bg-white dark:bg-neutral-800 shadow-md">
-          <nav className="p-4">
-            <ul className="space-y-2">
-              <li>
-                <Link 
-                  to="/admin/dashboard" 
-                  className={`block p-2 rounded-md ${
-                    location.pathname === '/admin/dashboard' 
-                      ? 'bg-primary text-white' 
-                      : 'hover:bg-gray-100 dark:hover:bg-neutral-700'
-                  }`}
-                >
-                  Dashboard
-                </Link>
-              </li>
-              <li>
-                <Link 
-                  to="/admin/settings" 
-                  className={`block p-2 rounded-md ${
-                    location.pathname === '/admin/settings' 
-                      ? 'bg-primary text-white' 
-                      : 'hover:bg-gray-100 dark:hover:bg-neutral-700'
-                  }`}
-                >
-                  Settings
-                </Link>
-              </li>
-            </ul>
-          </nav>
-        </aside>
+        <aside className="hidden md:flex flex-col items-center w-20 bg-white dark:bg-neutral-800 shadow-md py-4 space-y-6">
+        <Link 
+          to="/admin/dashboard" 
+          className={`p-2 rounded-md ${
+            location.pathname === '/admin/dashboard'
+              ? 'bg-primary text-white'
+              : 'text-text-gray hover:bg-gray-100 dark:hover:bg-neutral-700'
+          }`}
+          title="Dashboard"
+        >
+          <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
+          </svg>
+        </Link>
+
+  <Link 
+    to="/admin/settings" 
+    className={`p-2 rounded-md ${
+      location.pathname === '/admin/settings'
+        ? 'bg-primary text-white'
+        : 'text-text-gray hover:bg-gray-100 dark:hover:bg-neutral-700'
+    }`}
+    title="Settings"
+  >
+    <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+    </svg>
+  </Link>
+</aside>
+
 
         {/* Content area */}
         <main className="flex-1 p-4">
