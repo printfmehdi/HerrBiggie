@@ -14,13 +14,17 @@ public class SignalROrderNotificationService : IOrderNotificationService
 
     public Task NotifyOrderCreatedAsync(
         int id,
+        int customerId,
         int status,
-        decimal total,
+        decimal totalPrice,
+        int totalItems,
         CancellationToken ct)
         => _hub.Clients.All.SendAsync("OrderCreated", new
         {
             Id = id,
+            CustomerId = customerId,
             Status = status,
-            Total = total
+            TotalPrice = totalPrice,
+            TotalItems = totalItems,
         }, ct);
 }

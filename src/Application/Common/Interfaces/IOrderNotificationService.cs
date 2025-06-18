@@ -3,8 +3,10 @@
 public interface IOrderNotificationService
 {
     Task NotifyOrderCreatedAsync(
-        int orderId,
+        int id,
+        int customerId,
         int status,
-        decimal total,
+        decimal totalPrice,
+        int totalItems,
         CancellationToken ct);
 }

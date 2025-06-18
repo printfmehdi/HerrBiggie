@@ -1,3 +1,4 @@
+using HerrBeggie.WebUI.Endpoints;
 using HerrBiggie.Infrastructure.Data;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -7,6 +8,8 @@ builder.AddKeyVaultIfConfigured();
 builder.AddApplicationServices();
 builder.AddInfrastructureServices();
 builder.AddWebServices();
+
+builder.Services.AddSignalR();
 
 builder.Services.AddHttpContextAccessor();
 
@@ -61,6 +64,8 @@ app.MapFallbackToFile("index.html");
 
 app.UseExceptionHandler(options => { });
 
+app.MapAdminOrdersEndpoints();
+app.MapHub<OrderHub>("/hubs/order");
 
 app.MapEndpoints();
 
