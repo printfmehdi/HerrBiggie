@@ -20,18 +20,10 @@ export class AdminOrdersClient {
         this.baseUrl = baseUrl !== undefined && baseUrl !== null ? baseUrl : "";
     }
 
-    getApiAdminOrdersOrders(status: OrderStatus | null | undefined, page: number | undefined, pageSize: number | undefined): Promise<void> {
+    getApiAdminOrdersOrders(status: OrderStatus | null | undefined): Promise<void> {
         let url_ = this.baseUrl + "/api/AdminOrders/orders?";
         if (status !== undefined && status !== null)
             url_ += "status=" + encodeURIComponent("" + status) + "&";
-        if (page === null)
-            throw new Error("The parameter 'page' cannot be null.");
-        else if (page !== undefined)
-            url_ += "page=" + encodeURIComponent("" + page) + "&";
-        if (pageSize === null)
-            throw new Error("The parameter 'pageSize' cannot be null.");
-        else if (pageSize !== undefined)
-            url_ += "pageSize=" + encodeURIComponent("" + pageSize) + "&";
         url_ = url_.replace(/[?&]$/, "");
 
         let options_: RequestInit = {

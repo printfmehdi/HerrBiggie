@@ -18,9 +18,7 @@ public class AdminOrders : EndpointGroupBase
 
     public async Task<IResult> GetOrders(
         [FromServices] IApplicationDbContext context,
-        [FromQuery] OrderStatus? status,
-        [FromQuery] int page = 1,
-        [FromQuery] int pageSize = 20)
+        [FromQuery] OrderStatus? status)
     {
         var query = context.Orders
            .Include(o => o.OrderItems)
@@ -37,8 +35,6 @@ public class AdminOrders : EndpointGroupBase
 
         var orders = await query
             .OrderBy(o => o.Id)
-            .Skip((page - 1) * pageSize)
-            .Take(pageSize)
             .Select(o => new OrderDto
             {
                 Id = o.Id,
