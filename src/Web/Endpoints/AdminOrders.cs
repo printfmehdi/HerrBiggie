@@ -1,19 +1,21 @@
 ﻿using HerrBiggie.Application.Common.Interfaces;
-using HerrBiggie.Application.Common.Security;
+using HerrBiggie.Application.Orders.Commands.UpdateStatus;
 using HerrBiggie.Domain.Enums;
 using HerrBiggie.Web.Dtos.Order;
+using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
 namespace HerrBiggie.Web.Endpoints;
 
-[Authorize(Roles = "Kitchen")]
 public class AdminOrders : EndpointGroupBase
 {
     public override void Map(WebApplication app)
     {
-        app.MapGroup(this)
-            .MapGet("orders", GetOrders);
+        var group = app.MapGroup(this);
+
+        group.MapGet("orders", GetOrders);
+        group.MapPut(UpdateOrderStatus, "orders/{id}/status");
     }
 
     public async Task<IResult> GetOrders(
@@ -33,7 +35,10 @@ public class AdminOrders : EndpointGroupBase
             query = query.Where(o => o.Status == status);
         }
 
+        var today = DateTime.UtcNow.Date;
+
         var orders = await query
+            .Where(o => o.Created.Date == today)
             .OrderBy(o => o.Id)
             .Select(o => new OrderDto
             {
@@ -64,5 +69,18 @@ public class AdminOrders : EndpointGroupBase
             Orders = orders,
             TotalCount = orders.Count
         });
+    }
+
+    public async Task<Results<NoContent, BadRequest>> UpdateOrderStatus(
+        ISender sender,
+        int id,
+        UpdateOrderStatusCommand command)
+    {
+        if (id != command.OrderId)
+            return TypedResults.BadRequest();
+
+        await sender.Send(command);
+
+        return TypedResults.NoContent();
     }
 }

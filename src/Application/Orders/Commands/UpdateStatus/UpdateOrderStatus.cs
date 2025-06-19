@@ -19,7 +19,9 @@ public class UpdateOrderStatusCommandHandler : IRequestHandler<UpdateOrderStatus
         _context = context;
     }
 
-    public async Task Handle(UpdateOrderStatusCommand request, CancellationToken cancellationToken)
+    public async Task Handle(
+        UpdateOrderStatusCommand request,
+        CancellationToken cancellationToken)
     {
         var order = await _context.Orders
             .FirstOrDefaultAsync(o => o.Id == request.OrderId, cancellationToken);
@@ -27,6 +29,7 @@ public class UpdateOrderStatusCommandHandler : IRequestHandler<UpdateOrderStatus
         Guard.Against.NotFound(request.OrderId, order);
 
         order.Status = request.NewStatus;
+        order.LastModified = DateTime.UtcNow;
 
         await _context.SaveChangesAsync(cancellationToken);
     }

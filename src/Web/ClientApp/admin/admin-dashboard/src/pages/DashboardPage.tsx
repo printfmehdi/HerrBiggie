@@ -237,14 +237,9 @@ const DashboardPage = () => {
               </span>
             </h2>
             <div className="space-y-3">
-              {getOrdersByStatus('PickedUp').slice(0, 5).map(order => renderOrderCard(order))}
+              {getOrdersByStatus('PickedUp').map(order => renderOrderCard(order))}
               {getOrdersByStatus('PickedUp').length === 0 && (
                 <p className="text-text-gray dark:text-gray-400 text-center py-4">No PickedUp orders</p>
-              )}
-              {getOrdersByStatus('PickedUp').length > 5 && (
-                <p className="text-center text-sm text-text-gray dark:text-gray-400">
-                  + {getOrdersByStatus('PickedUp').length - 5} more PickedUp orders
-                </p>
               )}
             </div>
           </div>

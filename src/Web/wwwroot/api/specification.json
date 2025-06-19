@@ -34,6 +34,46 @@
         }
       }
     },
+    "/api/AdminOrders/orders/{id}/status": {
+      "put": {
+        "tags": [
+          "AdminOrders"
+        ],
+        "operationId": "UpdateOrderStatus",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            },
+            "x-position": 1
+          }
+        ],
+        "requestBody": {
+          "x-name": "command",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateOrderStatusCommand"
+              }
+            }
+          },
+          "required": true,
+          "x-position": 2
+        },
+        "responses": {
+          "204": {
+            "description": ""
+          },
+          "400": {
+            "description": ""
+          }
+        }
+      }
+    },
     "/api/OrderItems/UpdateQuantity/{id}": {
       "put": {
         "tags": [
@@ -213,7 +253,7 @@
         "tags": [
           "Orders"
         ],
-        "operationId": "UpdateOrderStatus",
+        "operationId": "UpdateOrderStatus2",
         "parameters": [
           {
             "name": "id",
@@ -682,6 +722,19 @@
           "Cancelled"
         ]
       },
+      "UpdateOrderStatusCommand": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "orderId": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "newStatus": {
+            "$ref": "#/components/schemas/OrderStatus"
+          }
+        }
+      },
       "UpdateOrderItemQuantityCommand": {
         "type": "object",
         "additionalProperties": false,
@@ -849,19 +902,6 @@
           },
           "modificationType": {
             "$ref": "#/components/schemas/ModificationType"
-          }
-        }
-      },
-      "UpdateOrderStatusCommand": {
-        "type": "object",
-        "additionalProperties": false,
-        "properties": {
-          "orderId": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "newStatus": {
-            "$ref": "#/components/schemas/OrderStatus"
           }
         }
       },
