@@ -10,6 +10,58 @@
 
 import followIfLoginRedirect from './components/api-authorization/followIfLoginRedirect';
 
+export class AdminOrdersEndpointsClient {
+    private http: { fetch(url: RequestInfo, init?: RequestInit): Promise<Response> };
+    private baseUrl: string;
+    protected jsonParseReviver: ((key: string, value: any) => any) | undefined = undefined;
+
+    constructor(baseUrl?: string, http?: { fetch(url: RequestInfo, init?: RequestInit): Promise<Response> }) {
+        this.http = http ? http : window as any;
+        this.baseUrl = baseUrl !== undefined && baseUrl !== null ? baseUrl : "";
+    }
+
+    getApiAdminOrdersEndpointsOrders(status: OrderStatus | null | undefined, page: number | undefined, pageSize: number | undefined): Promise<void> {
+        let url_ = this.baseUrl + "/api/AdminOrdersEndpoints/orders?";
+        if (status !== undefined && status !== null)
+            url_ += "status=" + encodeURIComponent("" + status) + "&";
+        if (page === null)
+            throw new Error("The parameter 'page' cannot be null.");
+        else if (page !== undefined)
+            url_ += "page=" + encodeURIComponent("" + page) + "&";
+        if (pageSize === null)
+            throw new Error("The parameter 'pageSize' cannot be null.");
+        else if (pageSize !== undefined)
+            url_ += "pageSize=" + encodeURIComponent("" + pageSize) + "&";
+        url_ = url_.replace(/[?&]$/, "");
+
+        let options_: RequestInit = {
+            method: "GET",
+            headers: {
+            }
+        };
+
+        return this.http.fetch(url_, options_).then((_response: Response) => {
+            return this.processGetApiAdminOrdersEndpointsOrders(_response);
+        });
+    }
+
+    protected processGetApiAdminOrdersEndpointsOrders(response: Response): Promise<void> {
+        followIfLoginRedirect(response);
+        const status = response.status;
+        let _headers: any = {}; if (response.headers && response.headers.forEach) { response.headers.forEach((v: any, k: any) => _headers[k] = v); };
+        if (status === 200) {
+            return response.text().then((_responseText) => {
+            return;
+            });
+        } else if (status !== 200 && status !== 204) {
+            return response.text().then((_responseText) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            });
+        }
+        return Promise.resolve<void>(null as any);
+    }
+}
+
 export class OrderItemsClient {
     private http: { fetch(url: RequestInfo, init?: RequestInit): Promise<Response> };
     private baseUrl: string;
@@ -868,6 +920,14 @@ export class WeatherForecastsClient {
     }
 }
 
+export enum OrderStatus {
+    Pending = "Pending",
+    Preparing = "Preparing",
+    Ready = "Ready",
+    PickedUp = "PickedUp",
+    Cancelled = "Cancelled",
+}
+
 export class UpdateOrderItemQuantityCommand implements IUpdateOrderItemQuantityCommand {
     orderItemId?: number;
     newQuantity?: number;
@@ -968,20 +1028,13 @@ export interface IOrderDetailsDto {
     items?: OrderItemDto[];
 }
 
-export enum OrderStatus {
-    Pending = "Pending",
-    Preparing = "Preparing",
-    Ready = "Ready",
-    PickedUp = "PickedUp",
-    Cancelled = "Cancelled",
-}
-
 export class OrderItemDto implements IOrderItemDto {
     id?: number;
     productId?: number;
     productName?: string;
     quantity?: number;
     unitPrice?: number;
+    ingredientModifications?: OrderItemIngredientModificationDto[];
 
     constructor(data?: IOrderItemDto) {
         if (data) {
@@ -999,6 +1052,11 @@ export class OrderItemDto implements IOrderItemDto {
             this.productName = _data["productName"];
             this.quantity = _data["quantity"];
             this.unitPrice = _data["unitPrice"];
+            if (Array.isArray(_data["ingredientModifications"])) {
+                this.ingredientModifications = [] as any;
+                for (let item of _data["ingredientModifications"])
+                    this.ingredientModifications!.push(OrderItemIngredientModificationDto.fromJS(item));
+            }
         }
     }
 
@@ -1016,6 +1074,11 @@ export class OrderItemDto implements IOrderItemDto {
         data["productName"] = this.productName;
         data["quantity"] = this.quantity;
         data["unitPrice"] = this.unitPrice;
+        if (Array.isArray(this.ingredientModifications)) {
+            data["ingredientModifications"] = [];
+            for (let item of this.ingredientModifications)
+                data["ingredientModifications"].push(item.toJSON());
+        }
         return data;
     }
 }
@@ -1026,6 +1089,60 @@ export interface IOrderItemDto {
     productName?: string;
     quantity?: number;
     unitPrice?: number;
+    ingredientModifications?: OrderItemIngredientModificationDto[];
+}
+
+export class OrderItemIngredientModificationDto implements IOrderItemIngredientModificationDto {
+    ingredientId?: number;
+    ingredientName?: string;
+    modificationType?: ModificationType;
+    extraPrice?: number | undefined;
+
+    constructor(data?: IOrderItemIngredientModificationDto) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (<any>this)[property] = (<any>data)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            this.ingredientId = _data["ingredientId"];
+            this.ingredientName = _data["ingredientName"];
+            this.modificationType = _data["modificationType"];
+            this.extraPrice = _data["extraPrice"];
+        }
+    }
+
+    static fromJS(data: any): OrderItemIngredientModificationDto {
+        data = typeof data === 'object' ? data : {};
+        let result = new OrderItemIngredientModificationDto();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        data["ingredientId"] = this.ingredientId;
+        data["ingredientName"] = this.ingredientName;
+        data["modificationType"] = this.modificationType;
+        data["extraPrice"] = this.extraPrice;
+        return data;
+    }
+}
+
+export interface IOrderItemIngredientModificationDto {
+    ingredientId?: number;
+    ingredientName?: string;
+    modificationType?: ModificationType;
+    extraPrice?: number | undefined;
+}
+
+export enum ModificationType {
+    Removed = "Removed",
+    Added = "Added",
 }
 
 export class GetOrdersBySessionIdDto implements IGetOrdersBySessionIdDto {
@@ -1214,11 +1331,6 @@ export class IngredientModificationDto implements IIngredientModificationDto {
 export interface IIngredientModificationDto {
     ingredientId?: number;
     modificationType?: ModificationType;
-}
-
-export enum ModificationType {
-    Removed = "Removed",
-    Added = "Added",
 }
 
 export class UpdateOrderStatusCommand implements IUpdateOrderStatusCommand {
