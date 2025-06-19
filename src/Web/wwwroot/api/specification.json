@@ -248,46 +248,6 @@
         }
       }
     },
-    "/api/Orders/UpdateStatus/{id}": {
-      "put": {
-        "tags": [
-          "Orders"
-        ],
-        "operationId": "UpdateOrderStatus2",
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "integer",
-              "format": "int32"
-            },
-            "x-position": 1
-          }
-        ],
-        "requestBody": {
-          "x-name": "command",
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/UpdateOrderStatusCommand"
-              }
-            }
-          },
-          "required": true,
-          "x-position": 2
-        },
-        "responses": {
-          "204": {
-            "description": ""
-          },
-          "400": {
-            "description": ""
-          }
-        }
-      }
-    },
     "/api/Products/{id}": {
       "get": {
         "tags": [
@@ -730,8 +690,8 @@
             "type": "integer",
             "format": "int32"
           },
-          "newStatus": {
-            "$ref": "#/components/schemas/OrderStatus"
+          "status": {
+            "type": "string"
           }
         }
       },

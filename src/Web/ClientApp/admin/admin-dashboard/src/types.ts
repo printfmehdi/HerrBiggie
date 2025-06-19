@@ -33,6 +33,7 @@ export interface Order {
 
 // API request/response types
 export interface UpdateOrderStatusCommand {
+  orderId: number;
   status: OrderStatus;
 }
 

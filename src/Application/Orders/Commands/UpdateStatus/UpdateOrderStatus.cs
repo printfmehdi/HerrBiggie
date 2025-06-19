@@ -1,5 +1,7 @@
 ﻿using HerrBiggie.Application.Common.Interfaces;
+using HerrBiggie.Application.Common.Models;
 using HerrBiggie.Domain.Enums;
+using static Microsoft.EntityFrameworkCore.DbLoggerCategory.Database;
 
 namespace HerrBiggie.Application.Orders.Commands.UpdateStatus;
 
@@ -7,7 +9,7 @@ public record UpdateOrderStatusCommand : IRequest
 {
     public int OrderId { get; init; }
 
-    public OrderStatus NewStatus { get; init; }
+    public required string Status { get; init; }
 }
 
 public class UpdateOrderStatusCommandHandler : IRequestHandler<UpdateOrderStatusCommand>
@@ -28,7 +30,15 @@ public class UpdateOrderStatusCommandHandler : IRequestHandler<UpdateOrderStatus
 
         Guard.Against.NotFound(request.OrderId, order);
 
-        order.Status = request.NewStatus;
+        if (!Enum.TryParse<OrderStatus>(
+            request.Status,
+            true,
+            out var newStatus))
+        {
+            return;
+        }
+
+        order.Status = newStatus;
         order.LastModified = DateTime.UtcNow;
 
         await _context.SaveChangesAsync(cancellationToken);
