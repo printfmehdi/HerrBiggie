@@ -1,7 +1,7 @@
 import { Order, OrderStatus, OrdersResponse, UpdateOrderStatusCommand } from '../types';
 
 // Base API URL
-const API_URL = '/api/AdminOrdersEndpoints';
+const API_URL = '/api/AdminOrders';
 
 /**
  * Get all orders with optional status filter

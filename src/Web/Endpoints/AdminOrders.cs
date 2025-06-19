@@ -8,7 +8,7 @@ using Microsoft.EntityFrameworkCore;
 namespace HerrBiggie.Web.Endpoints;
 
 [Authorize(Roles = "Kitchen")]
-public class AdminOrdersEndpoints : EndpointGroupBase
+public class AdminOrders : EndpointGroupBase
 {
     public override void Map(WebApplication app)
     {
@@ -63,7 +63,7 @@ public class AdminOrdersEndpoints : EndpointGroupBase
             })
             .ToListAsync();
 
-        return Results.Ok(new
+        return Results.Ok(new AdminOrdersDto
         {
             Orders = orders,
             TotalCount = orders.Count

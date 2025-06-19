@@ -6,12 +6,12 @@
     "version": "1.0.0"
   },
   "paths": {
-    "/api/AdminOrdersEndpoints/orders": {
+    "/api/AdminOrders/orders": {
       "get": {
         "tags": [
-          "AdminOrdersEndpoints"
+          "AdminOrders"
         ],
-        "operationId": "GetApiAdminOrdersEndpointsOrders",
+        "operationId": "GetApiAdminOrdersOrders",
         "parameters": [
           {
             "name": "status",

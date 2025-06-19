@@ -1,5 +1,5 @@
 // Order status types
-export type OrderStatus = 'Pending' | 'Preparing' | 'Ready' | 'PickedUp';
+export type OrderStatus = 'Pending' | 'Preparing' | 'Ready' | 'PickedUp' | 'Cancelled';
 
 // Ingredient modification types
 export interface Modification {

@@ -10,7 +10,7 @@
 
 import followIfLoginRedirect from './components/api-authorization/followIfLoginRedirect';
 
-export class AdminOrdersEndpointsClient {
+export class AdminOrdersClient {
     private http: { fetch(url: RequestInfo, init?: RequestInit): Promise<Response> };
     private baseUrl: string;
     protected jsonParseReviver: ((key: string, value: any) => any) | undefined = undefined;
@@ -20,8 +20,8 @@ export class AdminOrdersEndpointsClient {
         this.baseUrl = baseUrl !== undefined && baseUrl !== null ? baseUrl : "";
     }
 
-    getApiAdminOrdersEndpointsOrders(status: OrderStatus | null | undefined, page: number | undefined, pageSize: number | undefined): Promise<void> {
-        let url_ = this.baseUrl + "/api/AdminOrdersEndpoints/orders?";
+    getApiAdminOrdersOrders(status: OrderStatus | null | undefined, page: number | undefined, pageSize: number | undefined): Promise<void> {
+        let url_ = this.baseUrl + "/api/AdminOrders/orders?";
         if (status !== undefined && status !== null)
             url_ += "status=" + encodeURIComponent("" + status) + "&";
         if (page === null)
@@ -41,11 +41,11 @@ export class AdminOrdersEndpointsClient {
         };
 
         return this.http.fetch(url_, options_).then((_response: Response) => {
-            return this.processGetApiAdminOrdersEndpointsOrders(_response);
+            return this.processGetApiAdminOrdersOrders(_response);
         });
     }
 
-    protected processGetApiAdminOrdersEndpointsOrders(response: Response): Promise<void> {
+    protected processGetApiAdminOrdersOrders(response: Response): Promise<void> {
         followIfLoginRedirect(response);
         const status = response.status;
         let _headers: any = {}; if (response.headers && response.headers.forEach) { response.headers.forEach((v: any, k: any) => _headers[k] = v); };
