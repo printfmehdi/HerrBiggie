@@ -1,0 +1,111 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    /* Primary Colors */
+    --color-primary: 230 57 70; /* #E63946 */
+    --color-secondary: 42 157 143; /* #2A9D8F */
+    
+    /* Neutral Colors */
+    --color-bg-light: 248 249 250; /* #F8F9FA */
+    --color-bg-beige: 245 242 235; /* #F5F2EB */
+    --color-text-dark: 33 37 41; /* #212529 */
+    --color-text-gray: 108 117 125; /* #6C757D */
+    
+    /* Accent Colors */
+    --color-accent-yellow: 244 162 97; /* #F4A261 */
+    --color-accent-blue: 69 123 157; /* #457B9D */
+  }
+
+  html {
+    font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif;
+  }
+
+  body {
+    @apply bg-bg-light text-text-dark;
+  }
+
+  .dark body {
+    @apply bg-text-dark text-bg-light;
+  }
+}
+
+@layer components {
+  .btn {
+    @apply px-6 py-3 rounded-md font-medium transition-all duration-200;
+  }
+
+  .btn-primary {
+    @apply bg-primary text-white hover:bg-opacity-90 active:bg-opacity-100;
+  }
+
+  .btn-secondary {
+    @apply bg-secondary text-white hover:bg-opacity-90 active:bg-opacity-100;
+  }
+
+  .card {
+    @apply bg-white dark:bg-neutral-800 rounded-2xl shadow-xl p-4;
+  }
+
+  .badge {
+    @apply px-2 py-1 rounded-full text-xs font-medium;
+  }
+
+  .badge-added {
+    @apply bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-100;
+  }
+
+  .badge-removed {
+    @apply bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-100;
+  }
+}
+
+/* Accessibility */
+:focus {
+  @apply outline-2 outline-secondary outline-offset-2;
+}
+
+:focus:not(:focus-visible) {
+  @apply outline-none;
+}
+
+:focus-visible {
+  @apply outline-2 outline-secondary outline-offset-2;
+}
+
+/* Reduced Motion */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Visually Hidden (for screen readers) */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border-width: 0;
+}
+
+/* Skip to content link for keyboard users */
+.skip-to-content {
+  @apply absolute top-[-40px] left-0 bg-primary text-white p-2 z-50 transition-all;
+}
+
+.skip-to-content:focus {
+  @apply top-0;
+}
+

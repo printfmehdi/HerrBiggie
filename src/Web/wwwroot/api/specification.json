@@ -6,6 +6,54 @@
     "version": "1.0.0"
   },
   "paths": {
+    "/api/AdminOrdersEndpoints/orders": {
+      "get": {
+        "tags": [
+          "AdminOrdersEndpoints"
+        ],
+        "operationId": "GetApiAdminOrdersEndpointsOrders",
+        "parameters": [
+          {
+            "name": "status",
+            "in": "query",
+            "schema": {
+              "nullable": true,
+              "oneOf": [
+                {
+                  "$ref": "#/components/schemas/OrderStatus"
+                }
+              ]
+            },
+            "x-position": 1
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "default": 1
+            },
+            "x-position": 2
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "default": 20
+            },
+            "x-position": 3
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        }
+      }
+    },
     "/api/OrderItems/UpdateQuantity/{id}": {
       "put": {
         "tags": [
@@ -636,6 +684,24 @@
   },
   "components": {
     "schemas": {
+      "OrderStatus": {
+        "type": "string",
+        "description": "",
+        "x-enumNames": [
+          "Pending",
+          "Preparing",
+          "Ready",
+          "PickedUp",
+          "Cancelled"
+        ],
+        "enum": [
+          "Pending",
+          "Preparing",
+          "Ready",
+          "PickedUp",
+          "Cancelled"
+        ]
+      },
       "UpdateOrderItemQuantityCommand": {
         "type": "object",
         "additionalProperties": false,
@@ -676,24 +742,6 @@
             }
           }
         }
-      },
-      "OrderStatus": {
-        "type": "string",
-        "description": "",
-        "x-enumNames": [
-          "Pending",
-          "Preparing",
-          "Ready",
-          "PickedUp",
-          "Cancelled"
-        ],
-        "enum": [
-          "Pending",
-          "Preparing",
-          "Ready",
-          "PickedUp",
-          "Cancelled"
-        ]
       },
       "OrderItemDto": {
         "type": "object",
