@@ -1,4 +1,4 @@
-import { useQuery, useQueryClient, useMutation } from '@tanstack/react-query';
+import { useInfiniteQuery, useQueryClient, useMutation } from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
 import { Order, OrderStatus } from '../types';
 import { 
@@ -22,7 +22,7 @@ const USE_MOCK = false;
  * @param status - Optional status filter
  * @returns Object with orders data and functions
  */
-export const useOrders = (status?: OrderStatus) => {
+export const useOrders = (status?: OrderStatus, pageSize = 20) => {
   const queryClient = useQueryClient();
   const [isSignalREnabled, setIsSignalREnabled] = useState(false);
   
@@ -50,48 +50,17 @@ export const useOrders = (status?: OrderStatus) => {
         const audio = new Audio('/src/assets/sounds/new-order.mp3');
         audio.play().catch(err => console.error('Failed to play sound', err));
       }
-      
-      // Update cache
-      queryClient.setQueryData(['orders', status], (oldData: any) => {
-        if (!oldData) return oldData;
-        
-        // If status filter is set and order doesn't match, don't add it
-        if (status && order.status !== status) {
-          return oldData;
-        }
-        
-        return {
-          ...oldData,
-          orders: [order, ...oldData.orders],
-          totalCount: oldData.totalCount + 1
-        };
-      });
+
+      // Invalidate cached queries so new data is fetched
+      queryClient.invalidateQueries({ queryKey: ['orders'] });
+      queryClient.invalidateQueries({ queryKey: ['order', order.id] });
     };
-    
+
     // Handler for updated orders
     const handleOrderUpdated = (order: Order) => {
-      // Update cache
-      queryClient.setQueryData(['orders', status], (oldData: any) => {
-        if (!oldData) return oldData;
-        
-        // If status filter is set and order doesn't match, remove it
-        if (status && order.status !== status) {
-          return {
-            ...oldData,
-            orders: oldData.orders.filter((o: Order) => o.id !== order.id),
-            totalCount: oldData.totalCount - 1
-          };
-        }
-        
-        // Otherwise update it
-        return {
-          ...oldData,
-          orders: oldData.orders.map((o: Order) => o.id === order.id ? order : o)
-        };
-      });
-      
-      // Also update individual order cache if it exists
-      queryClient.setQueryData(['order', order.id], order);
+      // Invalidate cached queries so updated data is fetched
+      queryClient.invalidateQueries({ queryKey: ['orders'] });
+      queryClient.invalidateQueries({ queryKey: ['order', order.id] });
     };
     
     // Register handlers
@@ -105,13 +74,28 @@ export const useOrders = (status?: OrderStatus) => {
     };
   }, [queryClient, status]);
   
-  // Fetch orders
-  const { data, isLoading, error, refetch } = useQuery({
+  // Fetch orders with pagination
+  const {
+    data,
+    isLoading,
+    error,
+    refetch,
+    fetchNextPage,
+    hasNextPage,
+  } = useInfiniteQuery({
     queryKey: ['orders', status],
-    queryFn: () => USE_MOCK ? mockGetOrders(status) : getOrders(status),
-    refetchInterval: (!isSignalREnabled && localStorage.getItem('autoRefresh') === 'true') 
-      ? parseInt(localStorage.getItem('refreshInterval') || '30') * 1000 
-      : false,
+    queryFn: ({ pageParam = 1 }) =>
+      USE_MOCK
+        ? mockGetOrders(status, pageParam, pageSize)
+        : getOrders(status, pageParam, pageSize),
+    getNextPageParam: (lastPage, allPages) => {
+      const loaded = allPages.reduce((acc, p) => acc + p.orders.length, 0);
+      return loaded < lastPage.totalCount ? allPages.length + 1 : undefined;
+    },
+    refetchInterval:
+      !isSignalREnabled && localStorage.getItem('autoRefresh') === 'true'
+        ? parseInt(localStorage.getItem('refreshInterval') || '30') * 1000
+        : false,
   });
   
   // Mutation for updating order status
@@ -125,13 +109,18 @@ export const useOrders = (status?: OrderStatus) => {
     },
   });
   
+  const allOrders = data?.pages.flatMap(p => p.orders) || [];
+  const totalCount = data?.pages[0]?.totalCount ?? 0;
+
   return {
-    orders: data?.orders || [],
-    totalCount: data?.totalCount || 0,
+    orders: allOrders,
+    totalCount,
     isLoading,
     error,
     refetch,
-    updateOrderStatus: (id: number, status: OrderStatus) => 
+    fetchNextPage,
+    hasNextPage,
+    updateOrderStatus: (id: number, status: OrderStatus) =>
       updateStatusMutation.mutate({ id, status }),
     isUpdating: updateStatusMutation.isPending,
     isSignalRConnected: isSignalREnabled && isSignalRConnected(),

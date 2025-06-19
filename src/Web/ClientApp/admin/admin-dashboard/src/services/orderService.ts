@@ -8,10 +8,19 @@ const API_URL = '/api/AdminOrders';
  * @param status - Optional status filter
  * @returns Promise with orders response
  */
-export const getOrders = async (status?: OrderStatus): Promise<OrdersResponse> => {
-  const url = status 
-    ? `${API_URL}/orders?status=${status}` 
-    : `${API_URL}/orders`;
+export const getOrders = async (
+  status?: OrderStatus,
+  page = 1,
+  pageSize = 20
+): Promise<OrdersResponse> => {
+  const params = new URLSearchParams();
+  if (status) {
+    params.append('status', status);
+  }
+  params.append('page', page.toString());
+  params.append('pageSize', pageSize.toString());
+
+  const url = `${API_URL}/orders?${params.toString()}`;
   
   const response = await fetch(url, {
     headers: {
@@ -71,7 +80,11 @@ export const updateOrderStatus = async (id: number, status: OrderStatus): Promis
 /**
  * Mock implementation for development
  */
-export const mockGetOrders = async (status?: OrderStatus): Promise<OrdersResponse> => {
+export const mockGetOrders = async (
+  status?: OrderStatus,
+  page = 1,
+  pageSize = 20
+): Promise<OrdersResponse> => {
   // Simulate API delay
   await new Promise(resolve => setTimeout(resolve, 500));
   
@@ -122,12 +135,17 @@ export const mockGetOrders = async (status?: OrderStatus): Promise<OrdersRespons
   ];
   
   // Filter by status if provided
-  const filteredOrders = status 
+  const filteredOrders = status
     ? mockOrders.filter(order => order.status === status)
     : mockOrders;
-  
+
+  const paginatedOrders = filteredOrders.slice(
+    (page - 1) * pageSize,
+    page * pageSize
+  );
+
   return {
-    orders: filteredOrders,
+    orders: paginatedOrders,
     totalCount: filteredOrders.length
   };
 };

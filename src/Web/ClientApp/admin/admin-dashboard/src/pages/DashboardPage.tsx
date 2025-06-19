@@ -11,10 +11,12 @@ const DashboardPage = () => {
   const [timerValue, setTimerValue] = useState(900); // 15 minutes in seconds
   
   // Get orders data using custom hook
-  const { 
-    orders, 
-    isLoading, 
-    error, 
+  const {
+    orders,
+    isLoading,
+    error,
+    fetchNextPage,
+    hasNextPage,
     updateOrderStatus,
     isSignalRConnected
   } = useOrders();
@@ -249,6 +251,16 @@ const DashboardPage = () => {
             </div>
           </div>
         </div>
+        {hasNextPage && (
+          <div className="flex justify-center mt-4">
+            <button
+              onClick={() => fetchNextPage()}
+              className="btn btn-primary px-4 py-2"
+            >
+              Load More
+            </button>
+          </div>
+        )}
       )}
     </Layout>
   );
