@@ -6,7 +6,7 @@ A real-time admin dashboard for the HerrBeggie food-ordering web application tha
 
 - Real-time order updates via SignalR WebSockets
 - Kanban-style order board with drag-and-drop functionality
-- Order status management (Pending, Preparing, Ready, Delivered)
+- Order status management (Pending, Preparing, Ready, PickedUp)
 - Detailed order view with ingredient modifications
 - Kitchen timer for tracking preparation times
 - Dark mode support with localStorage persistence

@@ -17,7 +17,7 @@ const OrderDetailPage = () => {
       await updateStatus(newStatus);
       
       // Show success message or redirect
-      if (newStatus === 'Delivered') {
+      if (newStatus === 'PickedUp') {
         navigate('/admin/dashboard');
       }
     } catch (err) {
@@ -70,7 +70,7 @@ const OrderDetailPage = () => {
             ${order.status === 'Pending' ? 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-100' : ''}
             ${order.status === 'Preparing' ? 'bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-100' : ''}
             ${order.status === 'Ready' ? 'bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-100' : ''}
-            ${order.status === 'Delivered' ? 'bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-100' : ''}
+            ${order.status === 'PickedUp' ? 'bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-100' : ''}
           `}>
             {order.status}
           </div>
@@ -171,10 +171,10 @@ const OrderDetailPage = () => {
               )}
               {order.status === 'Ready' && (
                 <button 
-                  onClick={() => handleStatusUpdate('Delivered')}
+                  onClick={() => handleStatusUpdate('PickedUp')}
                   className="w-full btn btn-primary"
                 >
-                  Mark as Delivered
+                  Mark as PickedUp
                 </button>
               )}
               <button 

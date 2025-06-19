@@ -15,7 +15,7 @@ import {
 } from '../services/signalRService';
 
 // Use mock implementations for development
-const USE_MOCK = true;
+const USE_MOCK = false;
 
 /**
  * Custom hook for managing orders data

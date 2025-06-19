@@ -1,12 +1,10 @@
-﻿namespace HerrBiggie.Application.Common.Interfaces;
+﻿using HerrBiggie.Domain.Entities.Orders;
+
+namespace HerrBiggie.Application.Common.Interfaces;
 
 public interface IOrderNotificationService
 {
     Task NotifyOrderCreatedAsync(
-        int id,
-        int customerId,
-        int status,
-        decimal totalPrice,
-        int totalItems,
+        Order order,
         CancellationToken ct);
 }

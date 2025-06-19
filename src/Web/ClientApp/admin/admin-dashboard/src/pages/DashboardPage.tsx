@@ -21,7 +21,7 @@ const DashboardPage = () => {
 
   // Update active order count when orders change
   useEffect(() => {
-    const activeOrders = orders.filter(order => order.status !== 'Delivered');
+    const activeOrders = orders.filter(order => order.status !== 'PickedUp');
     setActiveOrderCount(activeOrders.length);
   }, [orders]);
 
@@ -104,10 +104,10 @@ const DashboardPage = () => {
         )}
         {order.status === 'Ready' && (
           <button 
-            onClick={() => updateOrderStatus(order.id, 'Delivered')}
+            onClick={() => updateOrderStatus(order.id, 'PickedUp')}
             className="btn btn-primary py-1 px-3 text-sm"
           >
-            Mark Delivered
+            Mark PickedUp
           </button>
         )}
       </div>
@@ -227,23 +227,23 @@ const DashboardPage = () => {
             </div>
           </div>
 
-          {/* Delivered Column */}
+          {/* PickedUp Column */}
           <div className="bg-white dark:bg-neutral-800 rounded-xl shadow-md p-4">
             <h2 className="text-lg font-semibold mb-3 flex items-center">
               <span className="w-3 h-3 bg-gray-400 rounded-full mr-2"></span>
-              Delivered
+              PickedUp
               <span className="ml-2 text-sm bg-gray-200 dark:bg-gray-700 px-2 py-0.5 rounded-full">
-                {getOrdersByStatus('Delivered').length}
+                {getOrdersByStatus('PickedUp').length}
               </span>
             </h2>
             <div className="space-y-3">
-              {getOrdersByStatus('Delivered').slice(0, 5).map(order => renderOrderCard(order))}
-              {getOrdersByStatus('Delivered').length === 0 && (
-                <p className="text-text-gray dark:text-gray-400 text-center py-4">No delivered orders</p>
+              {getOrdersByStatus('PickedUp').slice(0, 5).map(order => renderOrderCard(order))}
+              {getOrdersByStatus('PickedUp').length === 0 && (
+                <p className="text-text-gray dark:text-gray-400 text-center py-4">No PickedUp orders</p>
               )}
-              {getOrdersByStatus('Delivered').length > 5 && (
+              {getOrdersByStatus('PickedUp').length > 5 && (
                 <p className="text-center text-sm text-text-gray dark:text-gray-400">
-                  + {getOrdersByStatus('Delivered').length - 5} more delivered orders
+                  + {getOrdersByStatus('PickedUp').length - 5} more PickedUp orders
                 </p>
               )}
             </div>

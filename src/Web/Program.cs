@@ -1,7 +1,17 @@
-using HerrBeggie.WebUI.Endpoints;
 using HerrBiggie.Infrastructure.Data;
 
 var builder = WebApplication.CreateBuilder(args);
+
+builder.Services.AddCors(options =>
+{
+    options.AddPolicy("AllowLocalFrontend", policy =>
+    {
+        policy.WithOrigins("http://localhost:5173")
+              .AllowAnyHeader()
+              .AllowAnyMethod()
+              .AllowCredentials(); // wichtig für SignalR!
+    });
+});
 
 // Add services to the container.
 builder.AddKeyVaultIfConfigured();
@@ -14,6 +24,8 @@ builder.Services.AddSignalR();
 builder.Services.AddHttpContextAccessor();
 
 var app = builder.Build();
+
+app.UseCors("AllowLocalFrontend");
 
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
@@ -64,7 +76,6 @@ app.MapFallbackToFile("index.html");
 
 app.UseExceptionHandler(options => { });
 
-app.MapAdminOrdersEndpoints();
 app.MapHub<OrderHub>("/hubs/order");
 
 app.MapEndpoints();
