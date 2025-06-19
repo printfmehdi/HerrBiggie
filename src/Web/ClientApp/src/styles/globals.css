@@ -2,19 +2,23 @@
 
 :root {
   /* Primary Colors */
-  --color-primary: #E63946;
-  --color-secondary: #2A9D8F;
+  --color-primary: var(--color-primary);
+  --color-secondary: var(--color-secondary);
   
   /* Neutral Colors */
-  --color-bg-light: #F8F9FA;
-  --color-bg-beige: #F5F2EB;
-  --color-text-dark: #212529;
-  --color-text-gray: #6C757D;
+  --color-bg-light: var(--color-bg-light);
+  --color-bg-beige: var(--color-bg-beige);
+  --color-text-dark: var(--color-text-dark);
+  --color-text-gray: var(--color-text-gray);
   
   /* Accent Colors */
   --color-accent-yellow: #F4A261;
   --color-accent-blue: #457B9D;
   
+  /* Surfaces */
+  --color-surface: #ffffff;
+
+    
   /* Spacing */
   --space-xs: 0.25rem;
   --space-sm: 0.5rem;
@@ -44,10 +48,20 @@
   --font-size-xs: 0.75rem;
   --font-size-sm: 0.875rem;
   --font-size-md: 1rem;
+
   --font-size-lg: 1.25rem;
   --font-size-xl: 1.5rem;
   --font-size-2xl: 2rem;
 }
+/* Dark mode overrides */
+[data-theme="dark"] {
+  --color-bg-light: #121212;
+  --color-bg-beige: #1f1f1f;
+  --color-text-dark: #F8F9FA;
+  --color-text-gray: #CED4DA;
+  --color-surface: #2c2c2c;
+}
+
 
 /* Base Styles */
 * {

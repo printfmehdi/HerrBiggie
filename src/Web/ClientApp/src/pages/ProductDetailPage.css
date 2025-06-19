@@ -30,7 +30,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  background-color: #F5F2EB;
+  background-color: var(--color-bg-beige);
   font-size: 3rem;
 }
 
@@ -48,14 +48,14 @@
   justify-content: center;
   font-size: 1.25rem;
   font-weight: 600;
-  color: #212529;
+  color: var(--color-text-dark);
   cursor: pointer;
   box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
   transition: all 150ms ease-in-out;
 }
 
 .product-detail__back-btn:hover {
-  background-color: white;
+  background-color: var(--color-surface);
   transform: scale(1.05);
 }
 
@@ -74,13 +74,13 @@
   margin: 0;
   font-size: 1.75rem;
   font-weight: 700;
-  color: #212529;
+  color: var(--color-text-dark);
 }
 
 .product-detail__price {
   font-size: 1.5rem;
   font-weight: 700;
-  color: #E63946;
+  color: var(--color-primary);
   margin: 0;
 }
 
@@ -88,7 +88,7 @@
   margin: 0 0 1.5rem;
   font-size: 1rem;
   line-height: 1.5;
-  color: #6C757D;
+  color: var(--color-text-gray);
 }
 
 .product-detail__ingredients {
@@ -101,7 +101,7 @@
   left: 0;
   width: 100%;
   padding: 1rem 1.5rem;
-  background-color: white;
+  background-color: var(--color-surface);
   box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.05);
   z-index: 90;
 }
@@ -109,7 +109,7 @@
 .product-detail__add-btn {
   width: 100%;
   padding: 1rem;
-  background-color: #E63946;
+  background-color: var(--color-primary);
   color: white;
   border: none;
   border-radius: 0.75rem;
@@ -133,7 +133,7 @@
   align-items: center;
   justify-content: center;
   height: 50vh;
-  color: #6C757D;
+  color: var(--color-text-gray);
 }
 
 .product-detail__loading-spinner {
@@ -141,7 +141,7 @@
   height: 2.5rem;
   border: 3px solid rgba(42, 157, 143, 0.2);
   border-radius: 50%;
-  border-top-color: #2A9D8F;
+  border-top-color: var(--color-secondary);
   animation: spin 1s ease-in-out infinite;
   margin-bottom: 1rem;
 }
@@ -153,13 +153,13 @@
   justify-content: center;
   padding: 3rem 1.5rem;
   text-align: center;
-  color: #6C757D;
+  color: var(--color-text-gray);
 }
 
 .product-detail__back-btn-large {
   margin-top: 1rem;
   padding: 0.75rem 1.5rem;
-  background-color: #E63946;
+  background-color: var(--color-primary);
   color: white;
   border: none;
   border-radius: 0.75rem;

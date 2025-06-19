@@ -23,7 +23,7 @@
   margin: 0 auto 2rem;
   width: 6rem;
   height: 6rem;
-  background-color: #2A9D8F;
+  background-color: var(--color-secondary);
   border-radius: 50%;
   display: flex;
   align-items: center;
@@ -43,14 +43,14 @@
   margin: 0 0 1rem;
   font-size: 1.75rem;
   font-weight: 700;
-  color: #212529;
+  color: var(--color-text-dark);
   animation: slideUp 0.4s ease-in-out 0.3s both;
 }
 
 .success-page__message {
   margin: 0 0 2rem;
   font-size: 1rem;
-  color: #6C757D;
+  color: var(--color-text-gray);
   animation: slideUp 0.4s ease-in-out 0.4s both;
 }
 
@@ -71,7 +71,7 @@
 }
 
 .success-page__button--primary {
-  background-color: #E63946;
+  background-color: var(--color-primary);
   color: white;
 }
 
@@ -80,8 +80,8 @@
 }
 
 .success-page__button--secondary {
-  background-color: #F5F2EB;
-  color: #212529;
+  background-color: var(--color-bg-beige);
+  color: var(--color-text-dark);
 }
 
 .success-page__button--secondary:hover {

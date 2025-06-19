@@ -11,14 +11,14 @@
 
 .cart-page__header {
   padding: 1.5rem;
-  border-bottom: 1px solid #F5F2EB;
+  border-bottom: 1px solid var(--color-bg-beige);
 }
 
 .cart-page__title {
   margin: 0;
   font-size: 1.75rem;
   font-weight: 700;
-  color: #212529;
+  color: var(--color-text-dark);
 }
 
 .cart-page__content {
@@ -44,13 +44,13 @@
   justify-content: center;
   padding: 3rem 0;
   text-align: center;
-  color: #6C757D;
+  color: var(--color-text-gray);
 }
 
 .cart-page__continue-btn {
   margin-top: 1rem;
   padding: 0.75rem 1.5rem;
-  background-color: #E63946;
+  background-color: var(--color-primary);
   color: white;
   border: none;
   border-radius: 0.75rem;

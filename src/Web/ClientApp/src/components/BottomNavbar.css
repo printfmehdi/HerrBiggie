@@ -3,7 +3,7 @@
   bottom: 0;
   left: 0;
   width: 100%;
-  background-color: white;
+  background-color: var(--color-surface);
   box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.05);
   z-index: 100;
 }
@@ -23,13 +23,13 @@
   padding: 0.75rem 0;
   flex: 1;
   text-decoration: none;
-  color: #6C757D;
+  color: var(--color-text-gray);
   transition: color 150ms ease-in-out;
   position: relative;
 }
 
 .bottom-navbar__item--active {
-  color: #E63946;
+  color: var(--color-primary);
 }
 
 .bottom-navbar__icon {
@@ -52,7 +52,7 @@
   justify-content: center;
   width: 1.25rem;
   height: 1.25rem;
-  background-color: #E63946;
+  background-color: var(--color-primary);
   color: white;
   font-size: 0.75rem;
   font-weight: 600;
@@ -75,7 +75,7 @@
   transform: translateX(-50%) scaleX(0);
   width: 24px;
   height: 3px;
-  background-color: #E63946;
+  background-color: var(--color-primary);
   border-radius: 3px;
   transition: transform 250ms ease-in-out;
 }

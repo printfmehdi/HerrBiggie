@@ -1,20 +1,20 @@
 .price-summary {
   border-radius: 1rem;
-  background-color: #F8F9FA;
+  background-color: var(--color-bg-light);
   box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
   overflow: hidden;
 }
 
 .price-summary__header {
   padding: 1.25rem;
-  border-bottom: 1px solid #F5F2EB;
+  border-bottom: 1px solid var(--color-bg-beige);
 }
 
 .price-summary__title {
   margin: 0;
   font-size: 1.25rem;
   font-weight: 600;
-  color: #212529;
+  color: var(--color-text-dark);
 }
 
 .price-summary__content {
@@ -35,41 +35,41 @@
 
 .price-summary__label {
   font-size: 1rem;
-  color: #6C757D;
+  color: var(--color-text-gray);
 }
 
 .price-summary__value {
   font-size: 1rem;
   font-weight: 500;
-  color: #212529;
+  color: var(--color-text-dark);
 }
 
 .price-summary__value--total {
   font-size: 1.25rem;
   font-weight: 700;
-  color: #E63946;
+  color: var(--color-primary);
 }
 
 .price-summary__free {
-  color: #2A9D8F;
+  color: var(--color-secondary);
   font-weight: 600;
 }
 
 .price-summary__divider {
   height: 1px;
-  background-color: #F5F2EB;
+  background-color: var(--color-bg-beige);
   margin: 1rem 0;
 }
 
 .price-summary__free-delivery-notice {
   font-size: 0.875rem;
-  color: #6C757D;
+  color: var(--color-text-gray);
   margin: 1rem 0;
 }
 
 .price-summary__progress-bar {
   height: 0.5rem;
-  background-color: #F5F2EB;
+  background-color: var(--color-bg-beige);
   border-radius: 9999px;
   margin-top: 0.5rem;
   overflow: hidden;
@@ -77,7 +77,7 @@
 
 .price-summary__progress {
   height: 100%;
-  background-color: #2A9D8F;
+  background-color: var(--color-secondary);
   border-radius: 9999px;
   transition: width 350ms ease-in-out;
 }
@@ -88,7 +88,7 @@
   justify-content: center;
   width: 100%;
   padding: 1rem;
-  background-color: #E63946;
+  background-color: var(--color-primary);
   color: white;
   border: none;
   font-size: 1rem;
@@ -106,12 +106,12 @@
 }
 
 .price-summary__checkout-btn--disabled {
-  background-color: #6C757D;
+  background-color: var(--color-text-gray);
   cursor: not-allowed;
 }
 
 .price-summary__checkout-btn--disabled:hover {
-  background-color: #6C757D;
+  background-color: var(--color-text-gray);
 }
 
 .price-summary__loading-spinner {

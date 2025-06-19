@@ -10,6 +10,17 @@ import './Header.css';
  */
 const Header = ({ cartItemCount = 0 }) => {
   const [isMenuOpen, setIsMenuOpen] = React.useState(false);
+  const [isDarkMode, setIsDarkMode] = React.useState(() =>
+    localStorage.getItem('theme') === 'dark'
+  );
+
+  React.useEffect(() => {
+    document.documentElement.setAttribute(
+      'data-theme',
+      isDarkMode ? 'dark' : 'light'
+    );
+    localStorage.setItem('theme', isDarkMode ? 'dark' : 'light');
+  }, [isDarkMode]);
   
   const toggleMenu = () => {
     setIsMenuOpen(!isMenuOpen);
@@ -34,7 +45,7 @@ const Header = ({ cartItemCount = 0 }) => {
             </div>
           </Link>
           
-          <button 
+          <button
             className={`header__menu-toggle ${isMenuOpen ? 'header__menu-toggle--open' : ''}`}
             onClick={toggleMenu}
             aria-expanded={isMenuOpen}
@@ -43,6 +54,14 @@ const Header = ({ cartItemCount = 0 }) => {
             <span className="header__menu-toggle-line"></span>
             <span className="header__menu-toggle-line"></span>
             <span className="header__menu-toggle-line"></span>
+          </button>
+
+          <button
+            className="header__theme-toggle"
+            onClick={() => setIsDarkMode((v) => !v)}
+            aria-label="Theme wechseln"
+          >
+            {isDarkMode ? '🌞' : '🌙'}
           </button>
         </div>
       </div>

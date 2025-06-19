@@ -23,7 +23,7 @@
 }
 
 .modal-content {
-  background: white;
+  background: var(--color-surface);
   padding: 2rem;
   border-radius: 12px;
   width: 90%;
@@ -33,7 +33,7 @@
 }
 
 .home-page__hero {
-  background-color: #F5F2EB;
+  background-color: var(--color-bg-beige);
   padding: 2rem 1.5rem;
   text-align: center;
 }
@@ -42,21 +42,21 @@
   margin: 0 0 0.5rem;
   font-size: 2rem;
   font-weight: 700;
-  color: #212529;
+  color: var(--color-text-dark);
 }
 
 .home-page__subtitle {
   margin: 0;
   font-size: 1rem;
-  color: #6C757D;
+  color: var(--color-text-gray);
 }
 
 .home-page__category-filter {
   position: sticky;
   top: 4rem; /* Below header */
-  background-color: white;
+  background-color: var(--color-surface);
   padding: 1rem 0;
-  border-bottom: 1px solid #F5F2EB;
+  border-bottom: 1px solid var(--color-bg-beige);
   z-index: 10;
 }
 
@@ -76,19 +76,19 @@
 .home-page__category-btn {
   flex-shrink: 0;
   padding: 0.5rem 1rem;
-  background-color: #F5F2EB;
+  background-color: var(--color-bg-beige);
   border: none;
   border-radius: 9999px;
   font-size: 0.875rem;
   font-weight: 500;
-  color: #6C757D;
+  color: var(--color-text-gray);
   cursor: pointer;
   transition: all 150ms ease-in-out;
   white-space: nowrap;
 }
 
 .home-page__category-btn--active {
-  background-color: #E63946;
+  background-color: var(--color-primary);
   color: white;
 }
 
@@ -112,7 +112,7 @@
   align-items: center;
   justify-content: center;
   padding: 3rem 0;
-  color: #6C757D;
+  color: var(--color-text-gray);
 }
 
 .home-page__loading-spinner {
@@ -120,7 +120,7 @@
   height: 2.5rem;
   border: 3px solid rgba(42, 157, 143, 0.2);
   border-radius: 50%;
-  border-top-color: #2A9D8F;
+  border-top-color: var(--color-secondary);
   animation: spin 1s ease-in-out infinite;
   margin-bottom: 1rem;
 }
@@ -128,7 +128,7 @@
 .home-page__empty {
   text-align: center;
   padding: 3rem 0;
-  color: #6C757D;
+  color: var(--color-text-gray);
 }
 
 @keyframes spin {
