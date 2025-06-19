@@ -47,7 +47,7 @@ export const useOrders = (status?: OrderStatus) => {
     const handleOrderCreated = (order: Order) => {
       // Play sound if enabled
       if (localStorage.getItem('soundEnabled') === 'true') {
-        const audio = new Audio('/src/assets/sounds/new-order.mp3');
+        const audio = new Audio('/src/assets/sounds/newOrder.mp3');
         audio.play().catch(err => console.error('Failed to play sound', err));
       }
       
@@ -124,9 +124,13 @@ export const useOrders = (status?: OrderStatus) => {
       queryClient.invalidateQueries({ queryKey: ['order', variables.id] });
     },
   });
+
+  const sortedOrders = data?.orders
+  ? [...data.orders].sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())
+  : [];
   
   return {
-    orders: data?.orders || [],
+    orders: sortedOrders,
     totalCount: data?.totalCount || 0,
     isLoading,
     error,

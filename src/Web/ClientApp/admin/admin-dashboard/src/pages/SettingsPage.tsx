@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import Layout from '../components/Layout';
-import newOrderSound from '../assets/sounds/new-order.mp3';
+import newOrderSound from '../assets/sounds/newOrder.mp3';
 
 const SettingsPage = () => {
   // Settings state
@@ -48,6 +48,7 @@ const SettingsPage = () => {
   };
 
   const playTestSound = () => {
+    console.log("Audio Source:", newOrderSound);
     const audio = new Audio(newOrderSound);
     audio.play();
   };
