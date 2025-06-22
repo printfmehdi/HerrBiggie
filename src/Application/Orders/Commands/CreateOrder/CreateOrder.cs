@@ -1,6 +1,7 @@
 ﻿using HerrBiggie.Application.Common.Interfaces;
 using HerrBiggie.Application.Orders.Dtos;
 using HerrBiggie.Domain.Entities.Orders;
+using HerrBiggie.Domain.Entities.Products;
 using HerrBiggie.Domain.Entities.Users;
 using HerrBiggie.Domain.Enums;
 using Microsoft.Extensions.Logging;
@@ -36,7 +37,7 @@ public class CreateOrderCommandHandler : IRequestHandler<CreateOrderCommand, int
         _logger.LogInformation("Creating order for session {SessionId}", request.SessionId);
 
         var customer = await _context.Customers
-            .FirstOrDefaultAsync(c =>
+            .SingleOrDefaultAsync(c =>
                 c.SessionId == request.SessionId,
                 cancellationToken);
 
@@ -55,7 +56,7 @@ public class CreateOrderCommandHandler : IRequestHandler<CreateOrderCommand, int
         foreach (var item in request.OrderItems)
         {
             var product = await _context.Products
-                .FirstOrDefaultAsync(p =>
+                .SingleOrDefaultAsync(p =>
                     p.Id == item.ProductId,
                     cancellationToken);
 
@@ -67,18 +68,17 @@ public class CreateOrderCommandHandler : IRequestHandler<CreateOrderCommand, int
 
             decimal extraCosts = 0m;
 
-            foreach (var mod in item.IngredientModifications)
+            foreach (var modification in item.IngredientModifications)
             {
                 decimal? extraPrice = null;
 
-                if (mod.ModificationType == ModificationType.Added)
+                var ingredient = await _context.Ingredients
+                   .SingleOrDefaultAsync(i => i.Id == modification.IngredientId, cancellationToken);
+
+                if (modification.ModificationType == ModificationType.Added)
                 {
-                    var ingredient = await _context.Ingredients
-                        .FirstOrDefaultAsync(i => i.Id == mod.IngredientId, cancellationToken);
-
-                    Guard.Against.NotFound(mod.IngredientId, ingredient);
-
                     extraPrice = ingredient!.ExtraPrice;
+
                     if (extraPrice.HasValue)
                     {
                         extraCosts += extraPrice.Value;
@@ -87,8 +87,9 @@ public class CreateOrderCommandHandler : IRequestHandler<CreateOrderCommand, int
 
                 ingredientModifications.Add(new OrderItemIngredientModification
                 {
-                    IngredientId = mod.IngredientId,
-                    ModificationType = mod.ModificationType,
+                    IngredientId = modification.IngredientId,
+                    ModificationType = modification.ModificationType,
+                    Ingredient = ingredient!,
                     ExtraPrice = extraPrice
                 });
             }
@@ -111,11 +112,10 @@ public class CreateOrderCommandHandler : IRequestHandler<CreateOrderCommand, int
             TotalPrice = orderItems.Sum(i => i.UnitPrice * i.Quantity),
         };
 
-        order.AddCreatedEvent();
-
         _context.Orders.Add(order);
-
         await _context.SaveChangesAsync(cancellationToken);
+
+        order.AddCreatedEvent();
 
         _logger.LogInformation("Order {OrderId} created for session {SessionId} abd customer {CustomerId}",
             order.Id,
