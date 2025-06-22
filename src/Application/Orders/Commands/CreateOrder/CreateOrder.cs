@@ -112,10 +112,10 @@ public class CreateOrderCommandHandler : IRequestHandler<CreateOrderCommand, int
             TotalPrice = orderItems.Sum(i => i.UnitPrice * i.Quantity),
         };
 
+        order.AddCreatedEvent();
+
         _context.Orders.Add(order);
         await _context.SaveChangesAsync(cancellationToken);
-
-        order.AddCreatedEvent();
 
         _logger.LogInformation("Order {OrderId} created for session {SessionId} abd customer {CustomerId}",
             order.Id,
