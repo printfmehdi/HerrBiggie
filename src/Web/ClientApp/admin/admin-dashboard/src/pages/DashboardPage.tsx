@@ -68,7 +68,7 @@ const DashboardPage = () => {
           <span className="text-sm text-text-gray dark:text-gray-300">{formatTimeSince(order.createdAt)}</span>
         </div>
         <p className="text-sm text-text-gray dark:text-gray-300 mt-1">
-          {order.items.length} items · {formatCurrency(order.totalPrice)}
+          {order.items.reduce((sum, item) => sum + item.quantity, 0)} items · {formatCurrency(order.totalPrice)}
         </p>
         {order.items.some(item => item.modifications) && (
           <div className="mt-2 flex flex-wrap gap-1">

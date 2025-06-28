@@ -59,6 +59,11 @@ export const useOrders = (status?: OrderStatus) => {
         if (status && order.status !== status) {
           return oldData;
         }
+
+        const alreadyExists = oldData.orders.some((o: Order) => o.id === order.id);
+        if (alreadyExists) {
+          return oldData; // nichts tun
+        }
         
         return {
           ...oldData,
