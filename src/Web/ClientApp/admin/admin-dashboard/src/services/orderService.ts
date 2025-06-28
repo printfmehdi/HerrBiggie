@@ -1,7 +1,7 @@
 import { Order, OrderStatus, OrdersResponse, UpdateOrderStatusCommand } from '../types';
 
 // Base API URL
-const API_URL = '/api/AdminOrdersEndpoints';
+const API_URL = '/api/AdminOrders';
 
 /**
  * Get all orders with optional status filter
@@ -52,8 +52,11 @@ export const getOrderById = async (id: number): Promise<Order> => {
  * @returns Promise with void result
  */
 export const updateOrderStatus = async (id: number, status: OrderStatus): Promise<void> => {
-  const command: UpdateOrderStatusCommand = { status };
-  
+  const command: UpdateOrderStatusCommand = {
+    orderId: id,
+    status: status,
+  };
+
   const response = await fetch(`${API_URL}/orders/${id}/status`, {
     method: 'PUT',
     headers: {

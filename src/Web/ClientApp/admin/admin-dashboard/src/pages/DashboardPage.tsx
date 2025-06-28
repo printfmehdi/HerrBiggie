@@ -68,7 +68,7 @@ const DashboardPage = () => {
           <span className="text-sm text-text-gray dark:text-gray-300">{formatTimeSince(order.createdAt)}</span>
         </div>
         <p className="text-sm text-text-gray dark:text-gray-300 mt-1">
-          {order.items.length} items · {formatCurrency(order.totalPrice)}
+          {order.items.reduce((sum, item) => sum + item.quantity, 0)} items · {formatCurrency(order.totalPrice)}
         </p>
         {order.items.some(item => item.modifications) && (
           <div className="mt-2 flex flex-wrap gap-1">
@@ -237,14 +237,9 @@ const DashboardPage = () => {
               </span>
             </h2>
             <div className="space-y-3">
-              {getOrdersByStatus('PickedUp').slice(0, 5).map(order => renderOrderCard(order))}
+              {getOrdersByStatus('PickedUp').map(order => renderOrderCard(order))}
               {getOrdersByStatus('PickedUp').length === 0 && (
                 <p className="text-text-gray dark:text-gray-400 text-center py-4">No PickedUp orders</p>
-              )}
-              {getOrdersByStatus('PickedUp').length > 5 && (
-                <p className="text-center text-sm text-text-gray dark:text-gray-400">
-                  + {getOrdersByStatus('PickedUp').length - 5} more PickedUp orders
-                </p>
               )}
             </div>
           </div>

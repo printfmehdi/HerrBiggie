@@ -1,26 +1,26 @@
 ﻿using HerrBiggie.Application.Common.Interfaces;
-using HerrBiggie.Application.Common.Security;
+using HerrBiggie.Application.Orders.Commands.UpdateStatus;
 using HerrBiggie.Domain.Enums;
 using HerrBiggie.Web.Dtos.Order;
+using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
 namespace HerrBiggie.Web.Endpoints;
 
-[Authorize(Roles = "Kitchen")]
-public class AdminOrdersEndpoints : EndpointGroupBase
+public class AdminOrders : EndpointGroupBase
 {
     public override void Map(WebApplication app)
     {
-        app.MapGroup(this)
-            .MapGet("orders", GetOrders);
+        var group = app.MapGroup(this);
+
+        group.MapGet("orders", GetOrders);
+        group.MapPut(UpdateOrderStatus, "orders/{id}/status");
     }
 
     public async Task<IResult> GetOrders(
         [FromServices] IApplicationDbContext context,
-        [FromQuery] OrderStatus? status,
-        [FromQuery] int page = 1,
-        [FromQuery] int pageSize = 20)
+        [FromQuery] OrderStatus? status)
     {
         var query = context.Orders
            .Include(o => o.OrderItems)
@@ -35,10 +35,11 @@ public class AdminOrdersEndpoints : EndpointGroupBase
             query = query.Where(o => o.Status == status);
         }
 
+        var today = DateTime.UtcNow.Date;
+
         var orders = await query
+            .Where(o => o.Created.Date == today)
             .OrderBy(o => o.Id)
-            .Skip((page - 1) * pageSize)
-            .Take(pageSize)
             .Select(o => new OrderDto
             {
                 Id = o.Id,
@@ -63,10 +64,23 @@ public class AdminOrdersEndpoints : EndpointGroupBase
             })
             .ToListAsync();
 
-        return Results.Ok(new
+        return Results.Ok(new AdminOrdersDto
         {
             Orders = orders,
             TotalCount = orders.Count
         });
+    }
+
+    public async Task<Results<NoContent, BadRequest>> UpdateOrderStatus(
+        ISender sender,
+        int id,
+        UpdateOrderStatusCommand command)
+    {
+        if (id != command.OrderId)
+            return TypedResults.BadRequest();
+
+        await sender.Send(command);
+
+        return TypedResults.NoContent();
     }
 }

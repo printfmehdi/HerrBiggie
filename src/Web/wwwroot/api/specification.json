@@ -6,12 +6,12 @@
     "version": "1.0.0"
   },
   "paths": {
-    "/api/AdminOrdersEndpoints/orders": {
+    "/api/AdminOrders/orders": {
       "get": {
         "tags": [
-          "AdminOrdersEndpoints"
+          "AdminOrders"
         ],
-        "operationId": "GetApiAdminOrdersEndpointsOrders",
+        "operationId": "GetApiAdminOrdersOrders",
         "parameters": [
           {
             "name": "status",
@@ -25,30 +25,50 @@
               ]
             },
             "x-position": 1
-          },
-          {
-            "name": "page",
-            "in": "query",
-            "schema": {
-              "type": "integer",
-              "format": "int32",
-              "default": 1
-            },
-            "x-position": 2
-          },
-          {
-            "name": "pageSize",
-            "in": "query",
-            "schema": {
-              "type": "integer",
-              "format": "int32",
-              "default": 20
-            },
-            "x-position": 3
           }
         ],
         "responses": {
           "200": {
+            "description": ""
+          }
+        }
+      }
+    },
+    "/api/AdminOrders/orders/{id}/status": {
+      "put": {
+        "tags": [
+          "AdminOrders"
+        ],
+        "operationId": "UpdateOrderStatus",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            },
+            "x-position": 1
+          }
+        ],
+        "requestBody": {
+          "x-name": "command",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateOrderStatusCommand"
+              }
+            }
+          },
+          "required": true,
+          "x-position": 2
+        },
+        "responses": {
+          "204": {
+            "description": ""
+          },
+          "400": {
             "description": ""
           }
         }
@@ -224,46 +244,6 @@
                 }
               }
             }
-          }
-        }
-      }
-    },
-    "/api/Orders/UpdateStatus/{id}": {
-      "put": {
-        "tags": [
-          "Orders"
-        ],
-        "operationId": "UpdateOrderStatus",
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "integer",
-              "format": "int32"
-            },
-            "x-position": 1
-          }
-        ],
-        "requestBody": {
-          "x-name": "command",
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/UpdateOrderStatusCommand"
-              }
-            }
-          },
-          "required": true,
-          "x-position": 2
-        },
-        "responses": {
-          "204": {
-            "description": ""
-          },
-          "400": {
-            "description": ""
           }
         }
       }
@@ -702,6 +682,19 @@
           "Cancelled"
         ]
       },
+      "UpdateOrderStatusCommand": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "orderId": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "status": {
+            "type": "string"
+          }
+        }
+      },
       "UpdateOrderItemQuantityCommand": {
         "type": "object",
         "additionalProperties": false,
@@ -869,19 +862,6 @@
           },
           "modificationType": {
             "$ref": "#/components/schemas/ModificationType"
-          }
-        }
-      },
-      "UpdateOrderStatusCommand": {
-        "type": "object",
-        "additionalProperties": false,
-        "properties": {
-          "orderId": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "newStatus": {
-            "$ref": "#/components/schemas/OrderStatus"
           }
         }
       },
