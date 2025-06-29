@@ -6,99 +6,6 @@
     "version": "1.0.0"
   },
   "paths": {
-    "/api/AdminOrders/orders": {
-      "get": {
-        "tags": [
-          "AdminOrders"
-        ],
-        "operationId": "GetApiAdminOrdersOrders",
-        "parameters": [
-          {
-            "name": "status",
-            "in": "query",
-            "schema": {
-              "nullable": true,
-              "oneOf": [
-                {
-                  "$ref": "#/components/schemas/OrderStatus"
-                }
-              ]
-            },
-            "x-position": 1
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": ""
-          }
-        }
-      }
-    },
-    "/api/AdminOrders/orders/{id}/status": {
-      "put": {
-        "tags": [
-          "AdminOrders"
-        ],
-        "operationId": "UpdateOrderStatus",
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "integer",
-              "format": "int32"
-            },
-            "x-position": 1
-          }
-        ],
-        "requestBody": {
-          "x-name": "command",
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/UpdateOrderStatusCommand"
-              }
-            }
-          },
-          "required": true,
-          "x-position": 2
-        },
-        "responses": {
-          "204": {
-            "description": ""
-          },
-          "400": {
-            "description": ""
-          }
-        }
-      }
-    },
-    "/api/Auth/login": {
-      "post": {
-        "tags": [
-          "Auth"
-        ],
-        "operationId": "PostApiAuthLogin",
-        "requestBody": {
-          "x-name": "request",
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/LoginRequestDto"
-              }
-            }
-          },
-          "required": true,
-          "x-position": 1
-        },
-        "responses": {
-          "200": {
-            "description": ""
-          }
-        }
-      }
-    },
     "/api/OrderItems/UpdateQuantity/{id}": {
       "put": {
         "tags": [
@@ -269,6 +176,74 @@
                 }
               }
             }
+          }
+        }
+      }
+    },
+    "/api/Orders/admin-orders": {
+      "get": {
+        "tags": [
+          "Orders"
+        ],
+        "operationId": "GetApiOrdersAdminOrders",
+        "parameters": [
+          {
+            "name": "status",
+            "in": "query",
+            "schema": {
+              "nullable": true,
+              "oneOf": [
+                {
+                  "$ref": "#/components/schemas/OrderStatus"
+                }
+              ]
+            },
+            "x-position": 1
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        }
+      }
+    },
+    "/api/Orders/admin-orders/{id}/status": {
+      "put": {
+        "tags": [
+          "Orders"
+        ],
+        "operationId": "UpdateOrderStatus",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            },
+            "x-position": 1
+          }
+        ],
+        "requestBody": {
+          "x-name": "command",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateOrderStatusCommand"
+              }
+            }
+          },
+          "required": true,
+          "x-position": 2
+        },
+        "responses": {
+          "204": {
+            "description": ""
+          },
+          "400": {
+            "description": ""
           }
         }
       }
@@ -685,53 +660,35 @@
           }
         }
       }
+    },
+    "/api/Auth/login": {
+      "post": {
+        "tags": [
+          "Auth"
+        ],
+        "operationId": "PostApiAuthLogin",
+        "requestBody": {
+          "x-name": "request",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LoginRequestDto"
+              }
+            }
+          },
+          "required": true,
+          "x-position": 1
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        }
+      }
     }
   },
   "components": {
     "schemas": {
-      "OrderStatus": {
-        "type": "string",
-        "description": "",
-        "x-enumNames": [
-          "Pending",
-          "Preparing",
-          "Ready",
-          "PickedUp",
-          "Cancelled"
-        ],
-        "enum": [
-          "Pending",
-          "Preparing",
-          "Ready",
-          "PickedUp",
-          "Cancelled"
-        ]
-      },
-      "UpdateOrderStatusCommand": {
-        "type": "object",
-        "additionalProperties": false,
-        "properties": {
-          "orderId": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "status": {
-            "type": "string"
-          }
-        }
-      },
-      "LoginRequestDto": {
-        "type": "object",
-        "additionalProperties": false,
-        "properties": {
-          "email": {
-            "type": "string"
-          },
-          "password": {
-            "type": "string"
-          }
-        }
-      },
       "UpdateOrderItemQuantityCommand": {
         "type": "object",
         "additionalProperties": false,
@@ -772,6 +729,24 @@
             }
           }
         }
+      },
+      "OrderStatus": {
+        "type": "string",
+        "description": "",
+        "x-enumNames": [
+          "Pending",
+          "Preparing",
+          "Ready",
+          "PickedUp",
+          "Cancelled"
+        ],
+        "enum": [
+          "Pending",
+          "Preparing",
+          "Ready",
+          "PickedUp",
+          "Cancelled"
+        ]
       },
       "OrderItemDto": {
         "type": "object",
@@ -899,6 +874,19 @@
           },
           "modificationType": {
             "$ref": "#/components/schemas/ModificationType"
+          }
+        }
+      },
+      "UpdateOrderStatusCommand": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "orderId": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "status": {
+            "type": "string"
           }
         }
       },
@@ -1198,6 +1186,18 @@
           "summary": {
             "type": "string",
             "nullable": true
+          }
+        }
+      },
+      "LoginRequestDto": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "email": {
+            "type": "string"
+          },
+          "password": {
+            "type": "string"
           }
         }
       }

@@ -6,7 +6,7 @@ using HerrBiggie.Web.Dtos.Auth;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.IdentityModel.Tokens;
 
-namespace HerrBiggie.Web.Endpoints;
+namespace HerrBiggie.Web.Endpoints.Admin;
 
 public class Auth : EndpointGroupBase
 {
