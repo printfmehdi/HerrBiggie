@@ -8,7 +8,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace HerrBiggie.Web.Endpoints.Admin;
 
-public class Orders : EndpointGroupBase
+public class AdminOrders : EndpointGroupBase
 {
     public override void Map(WebApplication app)
     {
@@ -16,8 +16,8 @@ public class Orders : EndpointGroupBase
             .RequireAuthorization(policyBuilder =>
                 policyBuilder.RequireRole("Kitchen"));
 
-        group.MapGet("admin-orders", GetOrders);
-        group.MapPut(UpdateOrderStatus, "admin-orders/{id}/status");
+        group.MapGet("orders", GetOrders);
+        group.MapPut(UpdateOrderStatus, "orders/{id}/status");
     }
 
     public async Task<IResult> GetOrders(
