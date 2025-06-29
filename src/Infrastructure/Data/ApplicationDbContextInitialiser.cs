@@ -69,14 +69,21 @@ public class ApplicationDbContextInitialiser
     {
         // Default roles
         var administratorRole = new IdentityRole(Roles.Administrator);
+        var kitchenRole = new IdentityRole(Roles.Kitchen);
 
         if (_roleManager.Roles.All(r => r.Name != administratorRole.Name))
         {
             await _roleManager.CreateAsync(administratorRole);
         }
 
+        if (_roleManager.Roles.All(r => r.Name != kitchenRole.Name))
+        {
+            await _roleManager.CreateAsync(kitchenRole);
+        }
+
         // Default users
         var administrator = new ApplicationUser { UserName = "administrator@localhost", Email = "administrator@localhost" };
+        var kitchen = new ApplicationUser { UserName = "kitchen@localhost", Email = "kitchen@localhost" };
 
         if (_userManager.Users.All(u => u.UserName != administrator.UserName))
         {
@@ -85,6 +92,12 @@ public class ApplicationDbContextInitialiser
             {
                 await _userManager.AddToRolesAsync(administrator, new [] { administratorRole.Name });
             }
+        }
+
+        if (_userManager.Users.All(u => u.UserName != kitchen.UserName))
+        {
+            await _userManager.CreateAsync(kitchen, "Kitchen1!");
+            await _userManager.AddToRolesAsync(kitchen, new [] { kitchenRole.Name });
         }
 
         // Default data

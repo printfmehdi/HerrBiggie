@@ -1,6 +1,6 @@
 import { createContext, useContext, useState, useEffect, ReactNode } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { isAuthenticated, logout, mockLogin } from '../services/authService';
+import { isAuthenticated, logout, login } from '../services/authService';
 
 // Define context types
 interface AuthContextType {
@@ -52,8 +52,7 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
     setError(null);
 
     try {
-      // Use mock login for development
-      const response = await mockLogin({ email, password });
+      const response = await login({ email, password });
       setIsLoggedIn(true);
       setUserName(response.userName);
       navigate('/admin/dashboard');
