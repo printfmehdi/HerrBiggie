@@ -8,9 +8,9 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.AspNetCore.Authorization;
 
-namespace HerrBiggie.Web.Endpoints;
+namespace HerrBiggie.Web.Endpoints.Admin;
 
-public class AdminOrders : EndpointGroupBase
+public class Orders : EndpointGroupBase
 {
     public override void Map(WebApplication app)
     {
