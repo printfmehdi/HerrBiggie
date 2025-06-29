@@ -1,10 +1,12 @@
 ﻿using HerrBiggie.Application.Common.Interfaces;
 using HerrBiggie.Application.Orders.Commands.UpdateStatus;
+using HerrBiggie.Domain.Constants;
 using HerrBiggie.Domain.Enums;
 using HerrBiggie.Web.Dtos.Order;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.AspNetCore.Authorization;
 
 namespace HerrBiggie.Web.Endpoints.Admin;
 

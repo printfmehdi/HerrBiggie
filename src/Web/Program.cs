@@ -9,7 +9,7 @@ builder.Services.AddCors(options =>
         policy.WithOrigins("http://localhost:5173")
               .AllowAnyHeader()
               .AllowAnyMethod()
-              .AllowCredentials(); // wichtig für SignalR!
+              .AllowCredentials(); // wichtig fÃ¼r SignalR!
     });
 });
 
@@ -63,6 +63,9 @@ app.Use(async (context, next) =>
 app.UseHealthChecks("/health");
 app.UseHttpsRedirection();
 app.UseStaticFiles();
+
+app.UseAuthentication();
+app.UseAuthorization();
 
 app.UseSwaggerUi(settings =>
 {
