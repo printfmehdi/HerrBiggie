@@ -83,7 +83,7 @@ public class ApplicationDbContextInitialiser
 
         // Default users
         var administrator = new ApplicationUser { UserName = "administrator@localhost", Email = "administrator@localhost" };
-        var kitchen = new ApplicationUser { UserName = "kitchen@localhost", Email = "kitchen@localhost" };
+        var kitchen = new ApplicationUser { UserName = "kitchen@herrBeggie", Email = "kitchen@herrBeggie.com" };
 
         if (_userManager.Users.All(u => u.UserName != administrator.UserName))
         {
@@ -97,7 +97,10 @@ public class ApplicationDbContextInitialiser
         if (_userManager.Users.All(u => u.UserName != kitchen.UserName))
         {
             await _userManager.CreateAsync(kitchen, "Kitchen1!");
-            await _userManager.AddToRolesAsync(kitchen, new [] { kitchenRole.Name });
+            if (!string.IsNullOrWhiteSpace(kitchenRole.Name))
+            {
+                await _userManager.AddToRolesAsync(kitchen, new[] { kitchenRole.Name });
+            }
         }
 
         // Default data

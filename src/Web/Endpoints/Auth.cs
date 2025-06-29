@@ -3,7 +3,6 @@ using System.Security.Claims;
 using System.Text;
 using HerrBiggie.Infrastructure.Identity;
 using HerrBiggie.Web.Dtos.Auth;
-using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.IdentityModel.Tokens;
 
@@ -14,7 +13,7 @@ public class Auth : EndpointGroupBase
     public override void Map(WebApplication app)
     {
         app.MapGroup(this)
-            .MapPost(Login);
+            .MapPost("/login", Login);
     }
 
     public async Task<IResult> Login(
@@ -23,7 +22,11 @@ public class Auth : EndpointGroupBase
         IConfiguration configuration)
     {
         var user = await userManager.FindByEmailAsync(request.Email);
-        if (user == null || !await userManager.CheckPasswordAsync(user, request.Password))
+
+        if (user == null ||
+            !await userManager.CheckPasswordAsync(
+                user,
+                request.Password))
         {
             return Results.Unauthorized();
         }
@@ -39,7 +42,7 @@ public class Auth : EndpointGroupBase
         var key = Encoding.UTF8.GetBytes(configuration["Jwt:Key"]!);
         var issuer = configuration["Jwt:Issuer"];
         var audience = configuration["Jwt:Audience"];
-        var expires = DateTime.UtcNow.AddHours(1);
+        var expires = DateTime.UtcNow.AddHours(3);
 
         var token = new JwtSecurityToken(
             issuer,

@@ -14,8 +14,7 @@ public class AdminOrders : EndpointGroupBase
 {
     public override void Map(WebApplication app)
     {
-        var group = app.MapGroup(this)
-            .RequireAuthorization(new AuthorizeAttribute { Roles = Roles.Kitchen });
+        var group = app.MapGroup(this);
 
         group.MapGet("orders", GetOrders);
         group.MapPut(UpdateOrderStatus, "orders/{id}/status");
