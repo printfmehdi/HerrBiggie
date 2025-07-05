@@ -1,7 +1,6 @@
 ﻿using HerrBiggie.Application.Common.Interfaces;
 using HerrBiggie.Application.Orders.Commands.CreateOrder;
 using HerrBiggie.Application.Orders.Commands.DeleteOrder;
-using HerrBiggie.Application.Orders.Commands.UpdateStatus;
 using HerrBiggie.Application.Orders.Dtos;
 using HerrBiggie.Application.Orders.Queries.GetOrderDetails;
 using HerrBiggie.Application.Orders.Queries.GetOrdersBySessionId;

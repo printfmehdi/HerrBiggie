@@ -1,7 +1,7 @@
-﻿using HerrBiggie.Application.Common.Interfaces;
+﻿using HerrBiggie.Application.Admin.Orders.Dtos;
+using HerrBiggie.Application.Common.Interfaces;
 using HerrBiggie.Domain.Entities.Orders;
 using HerrBiggie.Web.Constants;
-using HerrBiggie.Web.Dtos.Order;
 using Microsoft.AspNetCore.SignalR;
 
 namespace HerrBiggie.Web.Services;
@@ -27,13 +27,13 @@ public class SignalROrderNotificationService : IOrderNotificationService
             TotalPrice = order.TotalPrice,
             CreatedAt = order.Created,
             LastModified = order.LastModified,
-            Items = order.OrderItems.Select(i => new OrderDto.OrderItemDto
+            Items = order.OrderItems.Select(i => new OrderItemDto
             {
                 Id = i.Id,
                 Name = i.Product.Name,
                 Quantity = i.Quantity,
                 Price = i.UnitPrice,
-                Modifications = i.IngredientModifications.Select(m => new OrderDto.IngredientModificationDto
+                Modifications = i.IngredientModifications.Select(m => new IngredientModificationDto
                 {
                     Id = m.IngredientId,
                     Name = m.Ingredient.Name,

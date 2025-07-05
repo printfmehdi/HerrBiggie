@@ -1,4 +1,4 @@
-﻿namespace HerrBiggie.Web.Dtos.Order;
+﻿namespace HerrBiggie.Application.Admin.Orders.Dtos;
 
 public record AdminOrdersDto
 {

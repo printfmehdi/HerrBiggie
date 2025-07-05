@@ -836,15 +836,14 @@ export class AdminOrdersClient {
         this.baseUrl = baseUrl !== undefined && baseUrl !== null ? baseUrl : "";
     }
 
-    getApiAdminOrdersOrders(status: OrderStatus | null | undefined): Promise<void> {
-        let url_ = this.baseUrl + "/api/AdminOrders/orders?";
-        if (status !== undefined && status !== null)
-            url_ += "status=" + encodeURIComponent("" + status) + "&";
+    getApiAdminOrdersOrders(): Promise<AdminOrdersDto> {
+        let url_ = this.baseUrl + "/api/AdminOrders/orders";
         url_ = url_.replace(/[?&]$/, "");
 
         let options_: RequestInit = {
             method: "GET",
             headers: {
+                "Accept": "application/json"
             }
         };
 
@@ -853,20 +852,23 @@ export class AdminOrdersClient {
         });
     }
 
-    protected processGetApiAdminOrdersOrders(response: Response): Promise<void> {
+    protected processGetApiAdminOrdersOrders(response: Response): Promise<AdminOrdersDto> {
         followIfLoginRedirect(response);
         const status = response.status;
         let _headers: any = {}; if (response.headers && response.headers.forEach) { response.headers.forEach((v: any, k: any) => _headers[k] = v); };
         if (status === 200) {
             return response.text().then((_responseText) => {
-            return;
+            let result200: any = null;
+            let resultData200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result200 = AdminOrdersDto.fromJS(resultData200);
+            return result200;
             });
         } else if (status !== 200 && status !== 204) {
             return response.text().then((_responseText) => {
             return throwException("An unexpected server error occurred.", status, _responseText, _headers);
             });
         }
-        return Promise.resolve<void>(null as any);
+        return Promise.resolve<AdminOrdersDto>(null as any);
     }
 
     updateOrderStatus(id: number, command: UpdateOrderStatusCommand): Promise<void> {
@@ -2056,6 +2058,230 @@ export interface IWeatherForecast {
     temperatureC?: number;
     temperatureF?: number;
     summary?: string | undefined;
+}
+
+export class AdminOrdersDto implements IAdminOrdersDto {
+    orders?: OrderDto[];
+    totalCount?: number;
+
+    constructor(data?: IAdminOrdersDto) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (<any>this)[property] = (<any>data)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            if (Array.isArray(_data["orders"])) {
+                this.orders = [] as any;
+                for (let item of _data["orders"])
+                    this.orders!.push(OrderDto.fromJS(item));
+            }
+            this.totalCount = _data["totalCount"];
+        }
+    }
+
+    static fromJS(data: any): AdminOrdersDto {
+        data = typeof data === 'object' ? data : {};
+        let result = new AdminOrdersDto();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        if (Array.isArray(this.orders)) {
+            data["orders"] = [];
+            for (let item of this.orders)
+                data["orders"].push(item.toJSON());
+        }
+        data["totalCount"] = this.totalCount;
+        return data;
+    }
+}
+
+export interface IAdminOrdersDto {
+    orders?: OrderDto[];
+    totalCount?: number;
+}
+
+export class OrderDto implements IOrderDto {
+    id?: number;
+    customerId?: number;
+    status?: string;
+    totalPrice?: number;
+    createdAt?: Date;
+    lastModified?: Date | undefined;
+    items?: OrderItemDto2[];
+
+    constructor(data?: IOrderDto) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (<any>this)[property] = (<any>data)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            this.id = _data["id"];
+            this.customerId = _data["customerId"];
+            this.status = _data["status"];
+            this.totalPrice = _data["totalPrice"];
+            this.createdAt = _data["createdAt"] ? new Date(_data["createdAt"].toString()) : <any>undefined;
+            this.lastModified = _data["lastModified"] ? new Date(_data["lastModified"].toString()) : <any>undefined;
+            if (Array.isArray(_data["items"])) {
+                this.items = [] as any;
+                for (let item of _data["items"])
+                    this.items!.push(OrderItemDto2.fromJS(item));
+            }
+        }
+    }
+
+    static fromJS(data: any): OrderDto {
+        data = typeof data === 'object' ? data : {};
+        let result = new OrderDto();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        data["id"] = this.id;
+        data["customerId"] = this.customerId;
+        data["status"] = this.status;
+        data["totalPrice"] = this.totalPrice;
+        data["createdAt"] = this.createdAt ? this.createdAt.toISOString() : <any>undefined;
+        data["lastModified"] = this.lastModified ? this.lastModified.toISOString() : <any>undefined;
+        if (Array.isArray(this.items)) {
+            data["items"] = [];
+            for (let item of this.items)
+                data["items"].push(item.toJSON());
+        }
+        return data;
+    }
+}
+
+export interface IOrderDto {
+    id?: number;
+    customerId?: number;
+    status?: string;
+    totalPrice?: number;
+    createdAt?: Date;
+    lastModified?: Date | undefined;
+    items?: OrderItemDto2[];
+}
+
+export class OrderItemDto2 implements IOrderItemDto2 {
+    id?: number;
+    name?: string;
+    quantity?: number;
+    price?: number;
+    modifications?: IngredientModificationDto2[];
+
+    constructor(data?: IOrderItemDto2) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (<any>this)[property] = (<any>data)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            this.id = _data["id"];
+            this.name = _data["name"];
+            this.quantity = _data["quantity"];
+            this.price = _data["price"];
+            if (Array.isArray(_data["modifications"])) {
+                this.modifications = [] as any;
+                for (let item of _data["modifications"])
+                    this.modifications!.push(IngredientModificationDto2.fromJS(item));
+            }
+        }
+    }
+
+    static fromJS(data: any): OrderItemDto2 {
+        data = typeof data === 'object' ? data : {};
+        let result = new OrderItemDto2();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        data["id"] = this.id;
+        data["name"] = this.name;
+        data["quantity"] = this.quantity;
+        data["price"] = this.price;
+        if (Array.isArray(this.modifications)) {
+            data["modifications"] = [];
+            for (let item of this.modifications)
+                data["modifications"].push(item.toJSON());
+        }
+        return data;
+    }
+}
+
+export interface IOrderItemDto2 {
+    id?: number;
+    name?: string;
+    quantity?: number;
+    price?: number;
+    modifications?: IngredientModificationDto2[];
+}
+
+export class IngredientModificationDto2 implements IIngredientModificationDto2 {
+    id?: number;
+    type?: string;
+    name?: string;
+    extraPrice?: number | undefined;
+
+    constructor(data?: IIngredientModificationDto2) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (<any>this)[property] = (<any>data)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            this.id = _data["id"];
+            this.type = _data["type"];
+            this.name = _data["name"];
+            this.extraPrice = _data["extraPrice"];
+        }
+    }
+
+    static fromJS(data: any): IngredientModificationDto2 {
+        data = typeof data === 'object' ? data : {};
+        let result = new IngredientModificationDto2();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        data["id"] = this.id;
+        data["type"] = this.type;
+        data["name"] = this.name;
+        data["extraPrice"] = this.extraPrice;
+        return data;
+    }
+}
+
+export interface IIngredientModificationDto2 {
+    id?: number;
+    type?: string;
+    name?: string;
+    extraPrice?: number | undefined;
 }
 
 export class UpdateOrderStatusCommand implements IUpdateOrderStatusCommand {
