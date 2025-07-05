@@ -118,7 +118,7 @@ const DashboardPage = () => {
     <Layout>
       <div className="mb-6">
         <div className="flex justify-between items-center">
-          <h1 className="text-2xl font-bold">Kitchen Dashboard</h1>
+          <h1 className="text-2xl font-bold">Dashboard</h1>
           <div className="flex items-center space-x-3">
             {isSignalRConnected ? (
               <span className="text-green-500 flex items-center">
@@ -136,7 +136,6 @@ const DashboardPage = () => {
             </div>
           </div>
         </div>
-        <p className="text-text-gray dark:text-gray-300">Manage and track customer orders in real-time</p>
       </div>
 
 

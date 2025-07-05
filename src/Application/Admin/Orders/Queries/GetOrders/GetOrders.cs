@@ -38,6 +38,7 @@ namespace HerrBiggie.Application.Admin.Orders.Queries.GetOrders
                     Status = o.Status.ToString(),
                     TotalPrice = o.TotalPrice,
                     CreatedAt = o.Created,
+                    LastModified = o.LastModified,
                     Items = o.OrderItems.Select(i => new OrderItemDto
                     {
                         Id = i.Id,

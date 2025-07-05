@@ -56,8 +56,7 @@ const SettingsPage = () => {
   return (
     <Layout>
       <div className="mb-6">
-        <h1 className="text-2xl font-bold">Settings</h1>
-        <p className="text-text-gray dark:text-gray-300">Customize your kitchen dashboard experience</p>
+        <h1 className="text-2xl font-bold">Einstellungen</h1>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">

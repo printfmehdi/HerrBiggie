@@ -138,15 +138,6 @@ const MetricsBar = ({ orientation = 'horizontal', orders, isSignalRConnected }: 
           <option value="week">Woche</option>
           <option value="month">Monat</option>
         </select>
-        {isSignalRConnected ? (
-          <span className="flex items-center text-green-500 text-sm" title="SignalR verbunden">
-            <span className="w-3 h-3 bg-green-500 rounded-full mr-1" />Live
-          </span>
-        ) : (
-          <span className="flex items-center text-yellow-500 text-sm" title="Fallback auf Polling">
-            <span className="w-3 h-3 bg-yellow-500 rounded-full mr-1" />Polling
-          </span>
-        )}
       </div>
 
       {/* Orders per hour */}
