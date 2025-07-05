@@ -3,6 +3,7 @@ import './MyOrdersPage.css';
 import Header from '../components/Header';
 import BottomNavbar from '../components/BottomNavbar';
 import { OrdersClient } from "../web-api-client.ts";
+import { initializeSignalR, onOrderUpdated } from '../services/signalRService';
 
 const MyOrdersPage = () => {
   const [orders, setOrders] = useState([]);
@@ -10,6 +11,14 @@ const MyOrdersPage = () => {
 
   useEffect(() => {
     fetchOrders();
+  }, []);
+
+  useEffect(() => {
+    initializeSignalR();
+    const unsubscribe = onOrderUpdated(order => {
+      setOrders(prev => prev.map(o => o.id === order.id ? { ...o, status: order.status } : o));
+    });
+    return () => unsubscribe();
   }, []);
 
   const fetchOrders = async () => {

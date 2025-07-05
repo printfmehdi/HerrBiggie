@@ -7,4 +7,8 @@ public interface IOrderNotificationService
     Task NotifyOrderCreatedAsync(
         Order order,
         CancellationToken ct);
+
+    Task NotifyOrderUpdatedAsync(
+        Order order,
+        CancellationToken ct);
 }
