@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import {
   BarChart, Bar, LineChart, Line, XAxis, YAxis, Tooltip, ResponsiveContainer,
   PieChart, Pie, Cell, RadialBarChart, RadialBar
@@ -12,72 +12,121 @@ interface MetricsBarProps {
 }
 
 const COLORS = ['#E63946', '#2A9D8F', '#457B9D', '#F4A261', '#A8DADC'];
+const STATUS_COLORS: Record<string, string> = {
+  Pending: '#FBBF24',
+  Preparing: '#3B82F6',
+  Ready: '#10B981',
+  PickedUp: '#9CA3AF',
+};
 
 const MetricsBar = ({ orientation = 'horizontal', orders, isSignalRConnected }: MetricsBarProps) => {
+  const [range, setRange] = useState<'today' | 'week' | 'month'>('today');
+
+  const filteredOrders = useMemo(() => {
+    const now = new Date();
+    let start: Date;
+    if (range === 'today') {
+      start = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    } else if (range === 'week') {
+      start = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 6);
+    } else {
+      start = new Date(now.getFullYear(), now.getMonth(), 1);
+    }
+    return orders.filter(o => new Date(o.createdAt) >= start);
+  }, [orders, range]);
+
   // Orders per hour
   const ordersPerHour = useMemo(() => {
     const counts = Array.from({ length: 24 }, (_, i) => ({ hour: i, count: 0 }));
-    orders.forEach(o => {
+    filteredOrders.forEach(o => {
       const date = new Date(o.createdAt);
       counts[date.getHours()].count += 1;
     });
     return counts;
-  }, [orders]);
+  }, [filteredOrders]);
 
   // Average preparation time in minutes
   const averagePrepTime = useMemo(() => {
-    const completed = orders.filter(o => o.updatedAt);
+    const completed = filteredOrders.filter(o => o.updatedAt);
     if (completed.length === 0) return 0;
     const total = completed.reduce((sum, o) => {
       const diff = new Date(o.updatedAt!).getTime() - new Date(o.createdAt).getTime();
       return sum + diff;
     }, 0);
     return Math.round(total / completed.length / 60000);
-  }, [orders]);
+  }, [filteredOrders]);
 
   // Status counts (as throughput proxy)
   const statusCounts = useMemo(() => {
     const map: Record<string, number> = { Pending: 0, Preparing: 0, Ready: 0, PickedUp: 0 };
-    orders.forEach(o => { map[o.status] = (map[o.status] || 0) + 1; });
-    return Object.entries(map).map(([status, count]) => ({ status, count }));
-  }, [orders]);
+    filteredOrders.forEach(o => { map[o.status] = (map[o.status] || 0) + 1; });
+    const total = filteredOrders.length || 1;
+    return Object.entries(map).map(([status, count]) => ({ status, count, percent: Math.round((count / total) * 100) }));
+  }, [filteredOrders]);
 
   // Top 5 products
   const topProducts = useMemo(() => {
     const map: Record<string, number> = {};
-    orders.forEach(o => {
+    filteredOrders.forEach(o => {
       o.items.forEach(i => {
         map[i.name] = (map[i.name] || 0) + i.quantity;
       });
     });
     const sorted = Object.entries(map).sort((a, b) => b[1] - a[1]).slice(0, 5);
     return sorted.map(([name, value]) => ({ name, value }));
-  }, [orders]);
+  }, [filteredOrders]);
 
   // Completed today
   const completedToday = useMemo(() => {
     const today = new Date();
     const start = new Date(today.getFullYear(), today.getMonth(), today.getDate());
-    const completed = orders.filter(o => (o.status === 'PickedUp' || o.status === 'Ready') && new Date(o.createdAt) >= start);
-    const total = orders.filter(o => new Date(o.createdAt) >= start).length;
+    const completed = filteredOrders.filter(o => (o.status === 'PickedUp' || o.status === 'Ready') && new Date(o.createdAt) >= start);
+    const total = filteredOrders.filter(o => new Date(o.createdAt) >= start).length;
     return total ? Math.round((completed.length / total) * 100) : 0;
-  }, [orders]);
+  }, [filteredOrders]);
 
   const containerClass = orientation === 'vertical'
-    ? 'flex flex-col space-y-4'
-    : 'grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4';
+    ? 'grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4 relative'
+    : 'flex overflow-x-auto space-x-4 relative';
 
   return (
     <div className={containerClass}>
+      <div className="absolute top-2 right-2 flex items-center space-x-3">
+        <select
+          className="bg-white dark:bg-neutral-800 border border-text-gray dark:border-gray-700 rounded-md text-sm px-2 py-1"
+          value={range}
+          onChange={e => setRange(e.target.value as 'today' | 'week' | 'month')}
+        >
+          <option value="today">Heute</option>
+          <option value="week">Woche</option>
+          <option value="month">Monat</option>
+        </select>
+        {isSignalRConnected ? (
+          <span className="flex items-center text-green-500 text-sm" title="SignalR verbunden">
+            <span className="w-3 h-3 bg-green-500 rounded-full mr-1" />Live
+          </span>
+        ) : (
+          <span className="flex items-center text-yellow-500 text-sm" title="Fallback auf Polling">
+            <span className="w-3 h-3 bg-yellow-500 rounded-full mr-1" />Polling
+          </span>
+        )}
+      </div>
       {/* Orders per hour */}
-      <div className="card">
+      <div className="card col-span-2 row-span-2">
         <h3 className="font-semibold mb-2">Bestellungen pro Stunde</h3>
         <div className="w-full h-40">
           <ResponsiveContainer width="100%" height="100%">
             <BarChart data={ordersPerHour}>
-              <XAxis dataKey="hour" tick={{ fontSize: 10 }} />
+              <XAxis
+                dataKey="hour"
+                tick={{ fontSize: 10, fontFamily: 'monospace' }}
+                tickFormatter={(h) => `${h.toString().padStart(2, '0')}:00`}
+                angle={-45}
+                textAnchor="end"
+                height={40}
+              />
               <YAxis allowDecimals={false} />
-              <Tooltip />
+              <Tooltip labelFormatter={(h) => `${h.toString().padStart(2, '0')}:00`} />
               <Bar dataKey="count" fill="#457B9D" radius={[4,4,0,0]} />
             </BarChart>
           </ResponsiveContainer>
@@ -91,33 +140,29 @@ const MetricsBar = ({ orientation = 'horizontal', orders, isSignalRConnected }: 
       </div>
 
       {/* Throughput by status */}
-      <div className="card">
+      <div className="card col-span-2 row-span-2">
         <h3 className="font-semibold mb-2">Bestellungen je Status</h3>
         <div className="w-full h-40">
           <ResponsiveContainer width="100%" height="100%">
             <BarChart data={statusCounts} layout="vertical">
               <XAxis type="number" allowDecimals={false} hide />
               <YAxis type="category" dataKey="status" width={80} />
-              <Tooltip />
-              <Bar dataKey="count" fill="#E63946" barSize={20} radius={4} />
+              <Tooltip formatter={(v: number) => `${v} Bestellungen`} />
+              <Bar dataKey="count" barSize={20} radius={4}>
+                {statusCounts.map((entry, index) => (
+                  <Cell key={`cell-${index}`} fill={STATUS_COLORS[entry.status]} />
+                ))}
+                <LabelList dataKey="count" position="right" content={({ x, y, width, height, value, index }) => (
+                  <text x={x + width + 4} y={y + height / 2} dominantBaseline="middle" className="text-xs">
+                    {value} ({statusCounts[index].percent}%)
+                  </text>
+                )} />
+              </Bar>
             </BarChart>
           </ResponsiveContainer>
         </div>
       </div>
 
-      {/* SignalR status */}
-      <div className="card flex items-center justify-between">
-        <span className="font-semibold">Live-Zustand</span>
-        {isSignalRConnected ? (
-          <span className="flex items-center text-green-500">
-            <span className="w-3 h-3 bg-green-500 rounded-full mr-2" />Live
-          </span>
-        ) : (
-          <span className="flex items-center text-yellow-500">
-            <span className="w-3 h-3 bg-yellow-500 rounded-full mr-2" />Polling
-          </span>
-        )}
-      </div>
 
       {/* Top products */}
       <div className="card">
@@ -133,6 +178,14 @@ const MetricsBar = ({ orientation = 'horizontal', orders, isSignalRConnected }: 
               <Tooltip />
             </PieChart>
           </ResponsiveContainer>
+        </div>
+        <div className="flex flex-wrap justify-center mt-2">
+          {topProducts.map((p, index) => (
+            <span key={p.name} className="flex items-center mr-2 text-xs">
+              <span className="w-3 h-3 rounded-full mr-1" style={{ backgroundColor: COLORS[index % COLORS.length] }} />
+              {p.name}
+            </span>
+          ))}
         </div>
       </div>
 
