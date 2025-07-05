@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import {
-  BarChart, Bar, LineChart, Line, XAxis, YAxis, Tooltip, ResponsiveContainer,
-  PieChart, Pie, Cell, RadialBarChart, RadialBar
+  BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer,
+  PieChart, Pie, Cell, RadialBarChart, RadialBar, LabelList
 } from 'recharts';
 import { Order } from '../types';
 
@@ -17,6 +17,40 @@ const STATUS_COLORS: Record<string, string> = {
   Preparing: '#3B82F6',
   Ready: '#10B981',
   PickedUp: '#9CA3AF',
+};
+
+// 🧱 Custom component for LabelList
+const StatusBarLabel = ({
+  x = 0,
+  y = 0,
+  width = 0,
+  height = 0,
+  value = 0
+}: {
+  x?: number;
+  y?: number;
+  width?: number;
+  height?: number;
+  value?: number;
+}) => {
+  const threshold = 50; // ab wann der Balken als „lang genug“ gilt
+
+  const isWide = width > threshold;
+  const labelX = isWide ? x + width - 8 : x + width + 4;
+  const fill = isWide ? "#ffffff" : "#000000"; // weiß innen, schwarz außen
+
+  return (
+    <text
+      x={labelX}
+      y={y + height / 2}
+      dominantBaseline="middle"
+      textAnchor={isWide ? "end" : "start"}
+      className="text-xs"
+      fill={fill}
+    >
+      {value}
+    </text>
+  );
 };
 
 const MetricsBar = ({ orientation = 'horizontal', orders, isSignalRConnected }: MetricsBarProps) => {
@@ -35,7 +69,6 @@ const MetricsBar = ({ orientation = 'horizontal', orders, isSignalRConnected }: 
     return orders.filter(o => new Date(o.createdAt) >= start);
   }, [orders, range]);
 
-  // Orders per hour
   const ordersPerHour = useMemo(() => {
     const counts = Array.from({ length: 24 }, (_, i) => ({ hour: i, count: 0 }));
     filteredOrders.forEach(o => {
@@ -45,7 +78,6 @@ const MetricsBar = ({ orientation = 'horizontal', orders, isSignalRConnected }: 
     return counts;
   }, [filteredOrders]);
 
-  // Average preparation time in minutes
   const averagePrepTime = useMemo(() => {
     const completed = filteredOrders.filter(o => o.updatedAt);
     if (completed.length === 0) return 0;
@@ -56,15 +88,19 @@ const MetricsBar = ({ orientation = 'horizontal', orders, isSignalRConnected }: 
     return Math.round(total / completed.length / 60000);
   }, [filteredOrders]);
 
-  // Status counts (as throughput proxy)
   const statusCounts = useMemo(() => {
     const map: Record<string, number> = { Pending: 0, Preparing: 0, Ready: 0, PickedUp: 0 };
-    filteredOrders.forEach(o => { map[o.status] = (map[o.status] || 0) + 1; });
+    filteredOrders.forEach(o => {
+      map[o.status] = (map[o.status] || 0) + 1;
+    });
     const total = filteredOrders.length || 1;
-    return Object.entries(map).map(([status, count]) => ({ status, count, percent: Math.round((count / total) * 100) }));
+    return Object.entries(map).map(([status, count]) => ({
+      status,
+      count,
+      percent: Math.round((count / total) * 100),
+    }));
   }, [filteredOrders]);
 
-  // Top 5 products
   const topProducts = useMemo(() => {
     const map: Record<string, number> = {};
     filteredOrders.forEach(o => {
@@ -76,11 +112,12 @@ const MetricsBar = ({ orientation = 'horizontal', orders, isSignalRConnected }: 
     return sorted.map(([name, value]) => ({ name, value }));
   }, [filteredOrders]);
 
-  // Completed today
   const completedToday = useMemo(() => {
     const today = new Date();
     const start = new Date(today.getFullYear(), today.getMonth(), today.getDate());
-    const completed = filteredOrders.filter(o => (o.status === 'PickedUp' || o.status === 'Ready') && new Date(o.createdAt) >= start);
+    const completed = filteredOrders.filter(o =>
+      (o.status === 'PickedUp' || o.status === 'Ready') && new Date(o.createdAt) >= start
+    );
     const total = filteredOrders.filter(o => new Date(o.createdAt) >= start).length;
     return total ? Math.round((completed.length / total) * 100) : 0;
   }, [filteredOrders]);
@@ -111,6 +148,7 @@ const MetricsBar = ({ orientation = 'horizontal', orders, isSignalRConnected }: 
           </span>
         )}
       </div>
+
       {/* Orders per hour */}
       <div className="card col-span-2 row-span-2">
         <h3 className="font-semibold mb-2">Bestellungen pro Stunde</h3>
@@ -127,42 +165,47 @@ const MetricsBar = ({ orientation = 'horizontal', orders, isSignalRConnected }: 
               />
               <YAxis allowDecimals={false} />
               <Tooltip labelFormatter={(h) => `${h.toString().padStart(2, '0')}:00`} />
-              <Bar dataKey="count" fill="#457B9D" radius={[4,4,0,0]} />
+              <Bar dataKey="count" fill="#457B9D" radius={[4, 4, 0, 0]} />
             </BarChart>
           </ResponsiveContainer>
         </div>
       </div>
 
-      {/* Average preparation time */}
+      {/* Avg prep time */}
       <div className="card flex flex-col justify-center items-center">
-        <h3 className="font-semibold mb-2">Ø Zubereitungszeit</h3>
+        <h3 className="font-semibold mb-2">Zubereitungszeit</h3>
         <p className="text-2xl font-bold">{averagePrepTime} min</p>
       </div>
 
-      {/* Throughput by status */}
-      <div className="card col-span-2 row-span-2">
-        <h3 className="font-semibold mb-2">Bestellungen je Status</h3>
-        <div className="w-full h-40">
-          <ResponsiveContainer width="100%" height="100%">
-            <BarChart data={statusCounts} layout="vertical">
-              <XAxis type="number" allowDecimals={false} hide />
-              <YAxis type="category" dataKey="status" width={80} />
+      {/* Status counts */}
+     <div className="card col-span-2 row-span-1">
+       <h3 className="font-semibold mb-2">Bestellungen je Status</h3>
+        <div className="w-full h-fit min-h-[150px]">
+          <ResponsiveContainer width="100%" height={150}>
+            <BarChart
+              data={statusCounts}
+              layout="vertical"
+              barCategoryGap={8}
+              margin={{ top: 10, bottom: 10, left: 0, right: 0 }}
+            >
+              <XAxis type="number" hide />
+              <YAxis
+                type="category"
+                dataKey="status"
+                width={80}
+                interval="preserveStartEnd"
+              />
               <Tooltip formatter={(v: number) => `${v} Bestellungen`} />
               <Bar dataKey="count" barSize={20} radius={4}>
                 {statusCounts.map((entry, index) => (
                   <Cell key={`cell-${index}`} fill={STATUS_COLORS[entry.status]} />
                 ))}
-                <LabelList dataKey="count" position="right" content={({ x, y, width, height, value, index }) => (
-                  <text x={x + width + 4} y={y + height / 2} dominantBaseline="middle" className="text-xs">
-                    {value} ({statusCounts[index].percent}%)
-                  </text>
-                )} />
+                <LabelList dataKey="count" content={(props) => <StatusBarLabel {...props} />} />
               </Bar>
             </BarChart>
           </ResponsiveContainer>
         </div>
       </div>
-
 
       {/* Top products */}
       <div className="card">
@@ -189,12 +232,18 @@ const MetricsBar = ({ orientation = 'horizontal', orders, isSignalRConnected }: 
         </div>
       </div>
 
-      {/* Completed orders today */}
+      {/* Completed today */}
       <div className="card flex flex-col items-center justify-center">
         <h3 className="font-semibold mb-2 text-center">Abgeschlossene Bestellungen heute</h3>
         <div className="w-20 h-20">
           <ResponsiveContainer width="100%" height="100%">
-            <RadialBarChart innerRadius="80%" outerRadius="100%" data={[{ name: 'done', value: completedToday }]} startAngle={90} endAngle={-270}>
+            <RadialBarChart
+              innerRadius="80%"
+              outerRadius="100%"
+              data={[{ name: 'done', value: completedToday }]}
+              startAngle={90}
+              endAngle={-270}
+            >
               <RadialBar dataKey="value" cornerRadius={10} fill="#2A9D8F" />
             </RadialBarChart>
           </ResponsiveContainer>
