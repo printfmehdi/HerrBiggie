@@ -121,7 +121,7 @@ const OrderDetailPage = () => {
         {/* Customer Info and Actions */}
         <div className="space-y-6">
           {/* Customer Info */}
-          <div className="card">
+          {/* <div className="card">
             <h2 className="text-xl font-semibold mb-4">Customer Information</h2>
             {order.customerName && (
               <div className="mb-2">
@@ -147,7 +147,7 @@ const OrderDetailPage = () => {
                 <p className="mt-1 bg-bg-beige dark:bg-neutral-700 p-2 rounded-md">{order.notes}</p>
               </div>
             )}
-          </div>
+          </div> */}
 
           {/* Actions */}
           <div className="card">
