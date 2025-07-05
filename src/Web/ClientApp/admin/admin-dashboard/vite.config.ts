@@ -13,13 +13,17 @@ export default defineConfig({
   server: {
     port: 5173,
     proxy: {
+      // Use HTTPS to avoid Kestrel's automatic http->https redirect stripping
+      // the Authorization header, which leads to 401 responses.
       '/api': {
-        target: 'http://localhost:5000',
+        target: 'https://localhost:5001',
         changeOrigin: true,
+        secure: false,
       },
       '/hubs': {
-        target: 'http://localhost:5000',
+        target: 'https://localhost:5001',
         ws: true,
+        secure: false,
       },
     },
   },
