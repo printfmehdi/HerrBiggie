@@ -60,7 +60,7 @@ const SettingsPage = () => {
         <p className="text-text-gray dark:text-gray-300">Customize your kitchen dashboard experience</p>
       </div>
 
-      <div className="max-w-2xl">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         <div className="card mb-6">
           <h2 className="text-xl font-semibold mb-4">Notification Settings</h2>
 

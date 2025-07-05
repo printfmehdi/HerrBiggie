@@ -139,6 +139,7 @@ const DashboardPage = () => {
         <p className="text-text-gray dark:text-gray-300">Manage and track customer orders in real-time</p>
       </div>
 
+
       {/* Kitchen Timer */}
       {/* <div className="mb-6 p-4 bg-white dark:bg-neutral-800 rounded-xl shadow-md">
         <div className="text-center">
