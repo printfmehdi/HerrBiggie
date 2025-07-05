@@ -1,7 +1,6 @@
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import Layout from '../components/Layout';
-import MetricsBar from '../components/MetricsBar';
 import { useOrders } from '../hooks/useOrders';
 import { Order, OrderStatus } from '../types';
 import { formatTimeSince, formatCurrency } from '../utils/formatters';
@@ -140,11 +139,6 @@ const DashboardPage = () => {
         <p className="text-text-gray dark:text-gray-300">Manage and track customer orders in real-time</p>
       </div>
 
-      {!isLoading && !error && (
-        <div className="mb-6">
-          <MetricsBar orientation="horizontal" orders={orders} isSignalRConnected={isSignalRConnected} />
-        </div>
-      )}
 
       {/* Kitchen Timer */}
       {/* <div className="mb-6 p-4 bg-white dark:bg-neutral-800 rounded-xl shadow-md">

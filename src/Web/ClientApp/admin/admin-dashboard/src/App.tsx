@@ -7,6 +7,7 @@ import LoginPage from './pages/LoginPage';
 import DashboardPage from './pages/DashboardPage';
 import OrderDetailPage from './pages/OrderDetailPage';
 import SettingsPage from './pages/SettingsPage';
+import MetricsPage from './pages/MetricsPage';
 
 // Import context providers
 import { AuthProvider } from './contexts/AuthContext';
@@ -65,6 +66,7 @@ function App() {
               <Routes>
                 <Route path="/admin/login" element={<LoginPage />} />
                 <Route path="/admin/dashboard" element={<ProtectedRoute element={<DashboardPage />} />} />
+                <Route path="/admin/metrics" element={<ProtectedRoute element={<MetricsPage />} />} />
                 <Route path="/admin/orders/:id" element={<ProtectedRoute element={<OrderDetailPage />} />} />
                 <Route path="/admin/settings" element={<ProtectedRoute element={<SettingsPage />} />} />
                 <Route path="/admin" element={<Navigate to="/admin/dashboard" replace />} />
