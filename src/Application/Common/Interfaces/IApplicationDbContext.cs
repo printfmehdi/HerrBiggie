@@ -2,6 +2,7 @@
 using HerrBiggie.Domain.Entities.Orders;
 using HerrBiggie.Domain.Entities.Products;
 using HerrBiggie.Domain.Entities.Users;
+using HerrBiggie.Domain.Entities.Vouchers;
 
 namespace HerrBiggie.Application.Common.Interfaces;
 
@@ -26,6 +27,8 @@ public interface IApplicationDbContext
     DbSet<OrderItemIngredientModification> OrderItemIngredientModifications { get; }
 
     DbSet<Category> Categories { get; }
+
+    DbSet<Voucher> Vouchers { get; }
 
     Task<int> SaveChangesAsync(CancellationToken cancellationToken);
 }

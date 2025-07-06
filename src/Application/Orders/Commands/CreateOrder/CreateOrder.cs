@@ -3,6 +3,7 @@ using HerrBiggie.Application.Orders.Dtos;
 using HerrBiggie.Domain.Entities.Orders;
 using HerrBiggie.Domain.Entities.Products;
 using HerrBiggie.Domain.Entities.Users;
+using HerrBiggie.Domain.Entities.Vouchers;
 using HerrBiggie.Domain.Enums;
 using Microsoft.Extensions.Logging;
 
@@ -11,6 +12,8 @@ namespace HerrBiggie.Application.Orders.Commands.CreateOrder;
 public record CreateOrderCommand : IRequest<int>
 {
     public string? SessionId { get; set; }
+
+    public string? VoucherCode { get; set; }
 
     public List<CreateOrderItemDto> OrderItems { get; init; } = new();
 }
@@ -105,11 +108,31 @@ public class CreateOrderCommandHandler : IRequestHandler<CreateOrderCommand, int
             orderItems.Add(orderItem);
         }
 
+        decimal totalPrice = orderItems.Sum(i => i.UnitPrice * i.Quantity);
+
+        Voucher? voucher = null;
+        if (!string.IsNullOrWhiteSpace(request.VoucherCode))
+        {
+            voucher = await _context.Vouchers
+                .SingleOrDefaultAsync(v => v.Code == request.VoucherCode, cancellationToken);
+
+            if (voucher != null)
+            {
+                var discounted = voucher.ApplyDiscount(totalPrice);
+                if (discounted != totalPrice)
+                {
+                    totalPrice = discounted;
+                    voucher.IsUsed = true;
+                }
+            }
+        }
+
         var order = new Order
         {
             Customer = customer,
             OrderItems = orderItems,
-            TotalPrice = orderItems.Sum(i => i.UnitPrice * i.Quantity),
+            Voucher = voucher,
+            TotalPrice = totalPrice,
         };
 
         order.AddCreatedEvent();

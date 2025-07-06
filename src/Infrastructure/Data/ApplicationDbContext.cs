@@ -4,6 +4,7 @@ using HerrBiggie.Domain.Entities;
 using HerrBiggie.Domain.Entities.Orders;
 using HerrBiggie.Domain.Entities.Products;
 using HerrBiggie.Domain.Entities.Users;
+using HerrBiggie.Domain.Entities.Vouchers;
 using HerrBiggie.Infrastructure.Identity;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
@@ -33,6 +34,8 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser>, IApplica
     public DbSet<OrderItemIngredientModification> OrderItemIngredientModifications => Set<OrderItemIngredientModification>();
 
     public DbSet<Category> Categories => Set<Category>();
+
+    public DbSet<Voucher> Vouchers => Set<Voucher>();
 
     protected override void OnModelCreating(ModelBuilder builder)
     {
