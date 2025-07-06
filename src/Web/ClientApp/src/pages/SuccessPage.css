@@ -23,12 +23,12 @@
   margin: 0 auto 2rem;
   width: 6rem;
   height: 6rem;
-  background-color: #2A9D8F;
+  background-color: var(--color-green);
   border-radius: 50%;
   display: flex;
   align-items: center;
   justify-content: center;
-  box-shadow: 0 4px 6px -1px rgba(42, 157, 143, 0.2);
+  box-shadow: 0 4px 6px -1px rgba(0, 200, 83, 0.2);
   animation: scaleIn 0.5s ease-in-out 0.2s both;
 }
 
@@ -71,12 +71,12 @@
 }
 
 .success-page__button--primary {
-  background-color: #E63946;
-  color: white;
+  background-color: var(--color-yellow);
+  color: var(--color-dark-bg);
 }
 
 .success-page__button--primary:hover {
-  background-color: #d62f3c;
+  background-color: #ffda3b;
 }
 
 .success-page__button--secondary {
