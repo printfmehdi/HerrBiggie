@@ -109,7 +109,7 @@ const HomePage = () => {
 
       <main className="home-page__main">
         <div className="home-page__hero">
-          <h1 className="home-page__title">HerrBeggie Menü</h1>
+          <h1 className="home-page__title">HerrBiggie Menü</h1>
           <p className="home-page__subtitle">Frisch zubereitet, schnell geliefert</p>
         </div>
 

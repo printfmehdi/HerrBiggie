@@ -1,6 +1,6 @@
-# HerrBeggie Admin/Kitchen Dashboard
+# HerrBiggie Admin/Kitchen Dashboard
 
-A real-time admin dashboard for the HerrBeggie food-ordering web application that allows kitchen staff to monitor and manage live orders.
+A real-time admin dashboard for the HerrBiggie food-ordering web application that allows kitchen staff to monitor and manage live orders.
 
 ## Features
 

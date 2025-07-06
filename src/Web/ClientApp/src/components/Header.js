@@ -20,7 +20,7 @@ const Header = ({ cartItemCount = 0 }) => {
       <div className="header__container">
         <div className="header__logo-container">
           <Link to="/" className="header__logo-link">
-            <h1 className="header__logo">HerrBeggie</h1>
+            <h1 className="header__logo">HerrBiggie</h1>
           </Link>
         </div>
         

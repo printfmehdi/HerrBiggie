@@ -22,7 +22,7 @@ const Layout = ({ children }: LayoutProps) => {
       <header className="bg-white dark:bg-neutral-800 shadow-md">
         <div className="container mx-auto px-4 py-4 flex justify-between items-center">
           <div className="flex items-center">
-            <h1 className="text-xl font-bold text-primary">HerrBeggie Admin</h1>
+            <h1 className="text-xl font-bold text-primary">HerrBiggie Admin</h1>
           </div>
           <nav>
             <ul className="flex space-x-4 items-center">
