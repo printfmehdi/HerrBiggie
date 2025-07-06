@@ -1,6 +1,5 @@
 ﻿using HerrBiggie.Domain.Entities.Users;
 using HerrBiggie.Domain.Events.Orders;
-using HerrBiggie.Domain.Enums;
 
 namespace HerrBiggie.Domain.Entities.Orders;
 
