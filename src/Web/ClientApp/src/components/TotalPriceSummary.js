@@ -1,36 +1,30 @@
 import React from 'react';
 import './TotalPriceSummary.css';
 
-/**
- * TotalPriceSummary component for displaying order total and checkout button
- * 
- * @param {Object} props
- * @param {Array} props.items - Cart items
- * @param {Function} props.onCheckout - Function to handle checkout
- * @param {Boolean} props.isLoading - Loading state for checkout button
- */
 const TotalPriceSummary = ({ items, onCheckout, isLoading = false }) => {
-  // Calculate subtotal
+  // Berechne Zwischensumme
   const subtotal = items.reduce((sum, item) => sum + (item.price * item.quantity), 0);
-  
-  // Calculate delivery fee (example: free over 15€, otherwise 2.50€)
-  const deliveryFee = subtotal >= 15 ? 0 : 2.50;
-  
-  // Calculate total
-  const total = subtotal + deliveryFee;
-  
+
+  // Hinweis: Lieferlogik aktuell deaktiviert
+  // const deliveryFee = subtotal >= 15 ? 0 : 2.50;
+  // const total = subtotal + deliveryFee;
+
+  const total = subtotal;
+
   return (
     <div className="price-summary">
       <div className="price-summary__header">
         <h3 className="price-summary__title">Bestellübersicht</h3>
       </div>
-      
+
       <div className="price-summary__content">
-        <div className="price-summary__row">
+        {/* <div className="price-summary__row">
           <span className="price-summary__label">Zwischensumme</span>
           <span className="price-summary__value">{subtotal.toFixed(2)} €</span>
-        </div>
-        
+        </div> */}
+
+        {/* Liefergebühr auskommentiert */}
+        {/*
         <div className="price-summary__row">
           <span className="price-summary__label">Liefergebühr</span>
           <span className="price-summary__value">
@@ -41,7 +35,7 @@ const TotalPriceSummary = ({ items, onCheckout, isLoading = false }) => {
             )}
           </span>
         </div>
-        
+
         {deliveryFee > 0 && subtotal > 0 && (
           <div className="price-summary__free-delivery-notice">
             <span>Noch {(15 - subtotal).toFixed(2)} € bis zur kostenlosen Lieferung</span>
@@ -53,9 +47,8 @@ const TotalPriceSummary = ({ items, onCheckout, isLoading = false }) => {
             </div>
           </div>
         )}
-        
-        <div className="price-summary__divider"></div>
-        
+        */}
+
         <div className="price-summary__row price-summary__row--total">
           <span className="price-summary__label">Gesamtsumme</span>
           <span className="price-summary__value price-summary__value--total">
@@ -63,7 +56,7 @@ const TotalPriceSummary = ({ items, onCheckout, isLoading = false }) => {
           </span>
         </div>
       </div>
-      
+
       <button 
         className={`price-summary__checkout-btn ${items.length === 0 ? 'price-summary__checkout-btn--disabled' : ''}`}
         onClick={onCheckout}
