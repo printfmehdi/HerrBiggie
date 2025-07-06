@@ -828,6 +828,10 @@
             "type": "string",
             "nullable": true
           },
+          "voucherCode": {
+            "type": "string",
+            "nullable": true
+          },
           "orderItems": {
             "type": "array",
             "items": {
