@@ -1,7 +1,6 @@
 ﻿using HerrBiggie.Application.Common.Interfaces;
 using HerrBiggie.Application.Orders.Dtos;
 using HerrBiggie.Domain.Entities.Orders;
-using HerrBiggie.Domain.Entities.Products;
 using HerrBiggie.Domain.Entities.Users;
 using HerrBiggie.Domain.Entities.Vouchers;
 using HerrBiggie.Domain.Enums;

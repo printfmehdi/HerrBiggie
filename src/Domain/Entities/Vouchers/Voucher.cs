@@ -1,5 +1,3 @@
-using HerrBiggie.Domain.Common;
-
 namespace HerrBiggie.Domain.Entities.Vouchers;
 
 public class Voucher : BaseAuditableEntity
