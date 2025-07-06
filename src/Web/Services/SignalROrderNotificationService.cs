@@ -15,11 +15,9 @@ public class SignalROrderNotificationService : IOrderNotificationService
         _hub = hub;
     }
 
-    public Task NotifyOrderCreatedAsync(
-        Order order,
-        CancellationToken ct)
+    private static OrderDto MapOrder(Order order)
     {
-        var oderCreatedSignal = new OrderDto
+        return new OrderDto
         {
             Id = order.Id,
             CustomerId = order.CustomerId,
@@ -42,10 +40,29 @@ public class SignalROrderNotificationService : IOrderNotificationService
                 }).ToList()
             }).ToList()
         };
+    }
+
+    public Task NotifyOrderCreatedAsync(
+        Order order,
+        CancellationToken ct)
+    {
+        var signal = MapOrder(order);
 
         return _hub.Clients.All.SendAsync(
             SignalREvents.OrderCreated,
-            oderCreatedSignal,
+            signal,
+            ct);
+    }
+
+    public Task NotifyOrderUpdatedAsync(
+        Order order,
+        CancellationToken ct)
+    {
+        var signal = MapOrder(order);
+
+        return _hub.Clients.All.SendAsync(
+            SignalREvents.OrderUpdated,
+            signal,
             ct);
     }
 }
