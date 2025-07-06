@@ -3,13 +3,11 @@ import Layout from '../components/Layout';
 import newOrderSound from '../assets/sounds/newOrder.mp3';
 
 const SettingsPage = () => {
-  // Settings state
   const [soundEnabled, setSoundEnabled] = useState(true);
   const [autoRefresh, setAutoRefresh] = useState(true);
   const [refreshInterval, setRefreshInterval] = useState(30);
   const [darkMode, setDarkMode] = useState(false);
 
-  // Load settings from localStorage on component mount
   useEffect(() => {
     const savedSoundEnabled = localStorage.getItem('soundEnabled');
     const savedAutoRefresh = localStorage.getItem('autoRefresh');
@@ -28,7 +26,6 @@ const SettingsPage = () => {
     }
   }, []);
 
-  // Save non-darkMode settings to localStorage
   useEffect(() => {
     localStorage.setItem('soundEnabled', String(soundEnabled));
     localStorage.setItem('autoRefresh', String(autoRefresh));
@@ -48,7 +45,6 @@ const SettingsPage = () => {
   };
 
   const playTestSound = () => {
-    console.log("Audio Source:", newOrderSound);
     const audio = new Audio(newOrderSound);
     audio.play();
   };
@@ -61,15 +57,15 @@ const SettingsPage = () => {
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         <div className="card mb-6">
-          <h2 className="text-xl font-semibold mb-4">Notification Settings</h2>
+          <h2 className="text-xl font-semibold mb-4">Benachrichtigungen</h2>
 
-          {/* Sound notifications */}
+          {/* Sound */}
           <div className="mb-6">
             <div className="flex items-center justify-between">
               <div>
-                <h3 className="font-medium">Sound Notifications</h3>
+                <h3 className="font-medium">Ton-Benachrichtigungen</h3>
                 <p className="text-sm text-text-gray dark:text-gray-300">
-                  Play a sound when new orders arrive
+                  Spiele einen Ton ab, wenn neue Bestellungen eingehen.
                 </p>
               </div>
               <label className="relative inline-flex items-center cursor-pointer">
@@ -88,19 +84,19 @@ const SettingsPage = () => {
                   onClick={playTestSound}
                   className="btn bg-gray-200 text-text-dark hover:bg-gray-300 dark:bg-neutral-700 dark:text-white dark:hover:bg-neutral-600 py-1 px-3 text-sm"
                 >
-                  Test Sound
+                  Testton abspielen
                 </button>
               </div>
             )}
           </div>
 
-          {/* Auto-refresh */}
+          {/* Auto-Refresh */}
           <div className="mb-6">
             <div className="flex items-center justify-between">
               <div>
-                <h3 className="font-medium">Auto-Refresh</h3>
+                <h3 className="font-medium">Automatisches Aktualisieren</h3>
                 <p className="text-sm text-text-gray dark:text-gray-300">
-                  Automatically refresh order data
+                  Bestelldaten automatisch aktualisieren.
                 </p>
               </div>
               <label className="relative inline-flex items-center cursor-pointer">
@@ -116,7 +112,7 @@ const SettingsPage = () => {
             {autoRefresh && (
               <div className="mt-3">
                 <label className="block text-sm text-text-gray dark:text-gray-300 mb-1">
-                  Refresh Interval (seconds)
+                  Aktualisierungsintervall (Sekunden)
                 </label>
                 <div className="flex items-center">
                   <input
@@ -136,15 +132,15 @@ const SettingsPage = () => {
         </div>
 
         <div className="card mb-6">
-          <h2 className="text-xl font-semibold mb-4">Display Settings</h2>
+          <h2 className="text-xl font-semibold mb-4">Anzeige</h2>
 
           {/* Dark Mode */}
           <div className="mb-6">
             <div className="flex items-center justify-between">
               <div>
-                <h3 className="font-medium">Dark Mode</h3>
+                <h3 className="font-medium">Dunkler Modus</h3>
                 <p className="text-sm text-text-gray dark:text-gray-300">
-                  Switch between light and dark theme
+                  Zwischen hellem und dunklem Design umschalten.
                 </p>
               </div>
               <label className="relative inline-flex items-center cursor-pointer">
@@ -161,14 +157,14 @@ const SettingsPage = () => {
         </div>
 
         <div className="card">
-          <h2 className="text-xl font-semibold mb-4">About</h2>
+          <h2 className="text-xl font-semibold mb-4">Über</h2>
           <div className="mb-4">
-            <h3 className="font-medium">HerrBeggie Admin Dashboard</h3>
+            <h3 className="font-medium">HerrBiggie Admin Dashboard</h3>
             <p className="text-sm text-text-gray dark:text-gray-300">Version 1.0.0</p>
           </div>
           <p className="text-sm text-text-gray dark:text-gray-300">
-            This admin dashboard allows kitchen staff to monitor and manage orders in real-time.
-            For support, please contact the system administrator.
+            Dieses Admin-Panel ermöglicht es dem Küchenteam, Bestellungen in Echtzeit zu überwachen und zu verwalten.
+            Bei Fragen oder Problemen bitte den Systemadministrator kontaktieren.
           </p>
         </div>
       </div>
