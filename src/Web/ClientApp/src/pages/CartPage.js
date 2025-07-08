@@ -12,6 +12,7 @@ const CartPage = () => {
   const navigate = useNavigate();
   const [cartItems, setCartItems] = useState([]);
   const [isCheckingOut, setIsCheckingOut] = useState(false);
+  const [voucherCode, setVoucherCode] = useState('');
 
   // Get cart items
   useEffect(() => {
@@ -65,6 +66,7 @@ const handleCheckout = async () => {
   }));
 
   const command = CreateOrderCommand.fromJS({
+    voucherCode: voucherCode || undefined,
     orderItems: orderItems
   });
 
@@ -81,6 +83,7 @@ const handleCheckout = async () => {
 
     console.log('✅ Bestellung erfolgreich! Order ID:', orderId);
     clearCart();
+    setVoucherCode('');
     navigate('/success');
   } catch (error) {
     console.error('❌ Fehler beim Bestellen:', error.message);
@@ -126,10 +129,12 @@ const handleCheckout = async () => {
               </div>
               
               <div className="cart-page__summary">
-                <TotalPriceSummary 
+                <TotalPriceSummary
                   items={cartItems}
                   onCheckout={handleCheckout}
                   isLoading={isCheckingOut}
+                  voucherCode={voucherCode}
+                  onVoucherChange={setVoucherCode}
                 />
               </div>
             </div>

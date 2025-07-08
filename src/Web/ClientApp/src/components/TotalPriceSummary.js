@@ -1,7 +1,13 @@
 import React from 'react';
 import './TotalPriceSummary.css';
 
-const TotalPriceSummary = ({ items, onCheckout, isLoading = false }) => {
+const TotalPriceSummary = ({
+  items,
+  onCheckout,
+  isLoading = false,
+  voucherCode = '',
+  onVoucherChange = () => {},
+}) => {
   // Berechne Zwischensumme
   const subtotal = items.reduce((sum, item) => sum + (item.price * item.quantity), 0);
 
@@ -18,6 +24,15 @@ const TotalPriceSummary = ({ items, onCheckout, isLoading = false }) => {
       </div>
 
       <div className="price-summary__content">
+        <div className="price-summary__voucher">
+          <input
+            type="text"
+            className="price-summary__voucher-input"
+            placeholder="Gutscheincode"
+            value={voucherCode}
+            onChange={(e) => onVoucherChange(e.target.value)}
+          />
+        </div>
         {/* <div className="price-summary__row">
           <span className="price-summary__label">Zwischensumme</span>
           <span className="price-summary__value">{subtotal.toFixed(2)} €</span>
