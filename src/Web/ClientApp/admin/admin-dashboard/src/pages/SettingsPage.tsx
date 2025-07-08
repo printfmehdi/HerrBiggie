@@ -2,11 +2,18 @@ import { useState, useEffect } from 'react';
 import Layout from '../components/Layout';
 import newOrderSound from '../assets/sounds/newOrder.mp3';
 
+import { getVouchers, createVoucher, deleteVoucher } from '../services/voucherService';
+import { Voucher } from '../types';
 const SettingsPage = () => {
   const [soundEnabled, setSoundEnabled] = useState(true);
   const [autoRefresh, setAutoRefresh] = useState(true);
   const [refreshInterval, setRefreshInterval] = useState(30);
   const [darkMode, setDarkMode] = useState(false);
+  const [vouchers, setVouchers] = useState<Voucher[]>([]);
+  const [newCode, setNewCode] = useState('');
+  const [newDiscount, setNewDiscount] = useState(0);
+  const [newExpiry, setNewExpiry] = useState('');
+  const [newUsed, setNewUsed] = useState(false);
 
   useEffect(() => {
     const savedSoundEnabled = localStorage.getItem('soundEnabled');
@@ -31,6 +38,12 @@ const SettingsPage = () => {
     localStorage.setItem('autoRefresh', String(autoRefresh));
     localStorage.setItem('refreshInterval', String(refreshInterval));
   }, [soundEnabled, autoRefresh, refreshInterval]);
+
+  useEffect(() => {
+    getVouchers()
+      .then(setVouchers)
+      .catch(() => setVouchers([]));
+  }, []);
 
   const toggleDarkMode = () => {
     const newValue = !darkMode;
@@ -153,6 +166,96 @@ const SettingsPage = () => {
                 <div className="w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-primary/20 rounded-full peer dark:bg-gray-700 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all dark:border-gray-600 peer-checked:bg-primary"></div>
               </label>
             </div>
+          </div>
+        </div>
+
+        <div className="card mb-6">
+          <h2 className="text-xl font-semibold mb-4">Gutscheine</h2>
+          <div className="mb-4 space-y-2">
+            <div className="flex space-x-2">
+              <input
+                type="text"
+                placeholder="Code"
+                value={newCode}
+                onChange={(e) => setNewCode(e.target.value)}
+                className="input flex-1"
+              />
+              <input
+                type="number"
+                placeholder="Rabatt %"
+                value={newDiscount}
+                onChange={(e) => setNewDiscount(parseFloat(e.target.value))}
+                className="input w-24"
+              />
+              <input
+                type="date"
+                value={newExpiry}
+                onChange={(e) => setNewExpiry(e.target.value)}
+                className="input"
+              />
+              <label className="flex items-center space-x-1">
+                <input
+                  type="checkbox"
+                  checked={newUsed}
+                  onChange={() => setNewUsed(!newUsed)}
+                />
+                <span>Used</span>
+              </label>
+              <button
+                onClick={async () => {
+                  const id = await createVoucher({
+                    code: newCode,
+                    discountPercentage: newDiscount,
+                    expiryDate: newExpiry ? newExpiry : undefined,
+                    isUsed: newUsed,
+                  });
+                  setVouchers([
+                    ...vouchers,
+                    { id, code: newCode, discountPercentage: newDiscount, expiryDate: newExpiry || undefined, isUsed: newUsed },
+                  ]);
+                  setNewCode('');
+                  setNewDiscount(0);
+                  setNewExpiry('');
+                  setNewUsed(false);
+                }}
+                className="btn bg-primary text-white"
+              >
+                Hinzufügen
+              </button>
+            </div>
+
+            <table className="w-full text-sm">
+              <thead>
+                <tr>
+                  <th className="text-left">Code</th>
+                  <th>%</th>
+                  <th>Ablauf</th>
+                  <th>Used</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody>
+                {vouchers.map(v => (
+                  <tr key={v.id} className="border-t">
+                    <td>{v.code}</td>
+                    <td>{v.discountPercentage}</td>
+                    <td>{v.expiryDate ? new Date(v.expiryDate).toLocaleDateString() : ''}</td>
+                    <td>{v.isUsed ? '✔️' : ''}</td>
+                    <td>
+                      <button
+                        onClick={async () => {
+                          await deleteVoucher(v.id);
+                          setVouchers(vouchers.filter(x => x.id !== v.id));
+                        }}
+                        className="text-red-600"
+                      >
+                        Löschen
+                      </button>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
           </div>
         </div>
 
