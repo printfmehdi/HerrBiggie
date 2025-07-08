@@ -136,6 +136,26 @@
   font-size: 1rem;
 }
 
+.price-summary__voucher-apply-btn {
+  margin-top: 0.5rem;
+  padding: 0.25rem 0.75rem;
+  background-color: var(--color-yellow);
+  border: none;
+  border-radius: 0.5rem;
+  font-size: 0.875rem;
+  cursor: pointer;
+}
+
+.price-summary__voucher-message {
+  margin-top: 0.25rem;
+  font-size: 0.875rem;
+  color: var(--color-green);
+}
+
+.price-summary__voucher-message.error {
+  color: var(--color-red);
+}
+
 @keyframes spin {
   to {
     transform: rotate(360deg);
