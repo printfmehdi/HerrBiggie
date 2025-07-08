@@ -20,7 +20,7 @@ namespace HerrBiggie.Application.Orders.Commands.ValidateVoucher
                 .SingleOrDefaultAsync(v => v.Code == request.Code);
 
             if (voucher == null ||
-                !voucher.IsUsed ||
+                voucher.IsUsed ||
                 voucher.ExpiryDate < DateTime.UtcNow)
             {
                 return false;

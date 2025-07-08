@@ -180,6 +180,37 @@
         }
       }
     },
+    "/api/Orders/validate-voucher/{voucherCode}": {
+      "post": {
+        "tags": [
+          "Orders"
+        ],
+        "operationId": "ValidateVoucher",
+        "parameters": [
+          {
+            "name": "voucherCode",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "x-position": 1
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "boolean"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/Products/{id}": {
       "get": {
         "tags": [

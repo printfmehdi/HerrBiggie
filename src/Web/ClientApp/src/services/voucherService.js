@@ -1,11 +1,10 @@
+import { OrdersClient } from "../web-api-client.ts";
+
 export async function validateVoucher(code) {
-  const response = await fetch('/api/vouchers/validate', {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-    },
-    body: JSON.stringify({ code }),
-  });
+
+   const client = new OrdersClient();
+
+   const response = await client.validateVoucher(code);
 
   if (!response.ok) {
     const text = await response.text();
