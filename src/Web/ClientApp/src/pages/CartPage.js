@@ -7,7 +7,6 @@ import ShoppingCartItem from '../components/ShoppingCartItem';
 import TotalPriceSummary from '../components/TotalPriceSummary';
 import { getCart, saveCart, clearCart } from '../services/cartService';
 import { OrdersClient, CreateOrderCommand, ModificationType } from "../web-api-client.ts";
-import { validateVoucher } from '../services/voucherService';
 
 const CartPage = () => {
   const navigate = useNavigate();
@@ -58,8 +57,9 @@ const CartPage = () => {
   const applyVoucher = async () => {
     if (!voucherCode) return false;
     try {
-      const data = await validateVoucher(voucherCode);
-      const discount = data.discountPercentage || data.discount || 0;
+      const client = new OrdersClient();
+      const data = await client.validateVoucher(voucherCode);
+      const discount = data.discountPercentage || 0;
       setVoucherMessage(`${discount || 0}% Rabatt angewendet`);
       setDiscountPercentage(discount);
       return true;

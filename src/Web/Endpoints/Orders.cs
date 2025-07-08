@@ -61,7 +61,7 @@ public class Orders : EndpointGroupBase
         return TypedResults.NoContent();
     }
 
-    public async Task<Ok<bool>> ValidateVoucher(
+    public async Task<Ok<VoucherDto>> ValidateVoucher(
         ISender sender,
         string voucherCode)
     {

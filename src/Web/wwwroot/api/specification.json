@@ -203,7 +203,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "boolean"
+                  "$ref": "#/components/schemas/VoucherDto"
                 }
               }
             }
@@ -901,6 +901,16 @@
           },
           "modificationType": {
             "$ref": "#/components/schemas/ModificationType"
+          }
+        }
+      },
+      "VoucherDto": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "discountPercentage": {
+            "type": "number",
+            "format": "decimal"
           }
         }
       },
