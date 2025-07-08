@@ -1,17 +1,18 @@
 ﻿using HerrBiggie.Application.Common.Interfaces;
+using HerrBiggie.Application.Orders.Dtos;
 
 namespace HerrBiggie.Application.Orders.Commands.ValidateVoucher
 {
-    public record ValidateVoucherCommand(string Code) : IRequest<bool>;
+    public record ValidateVoucherCommand(string Code) : IRequest<VoucherDto>;
 
-    public class ValidateVoucherCommandHandler : IRequestHandler<ValidateVoucherCommand, bool>
+    public class ValidateVoucherCommandHandler : IRequestHandler<ValidateVoucherCommand, VoucherDto>
     {
         private readonly IApplicationDbContext _context;
         public ValidateVoucherCommandHandler(IApplicationDbContext context)
         {
             _context = context;
         }
-        public async Task<bool> Handle(
+        public async Task<VoucherDto> Handle(
             ValidateVoucherCommand request,
             CancellationToken cancellationToken)
         {
@@ -19,14 +20,18 @@ namespace HerrBiggie.Application.Orders.Commands.ValidateVoucher
                 .AsNoTracking()
                 .SingleOrDefaultAsync(v => v.Code == request.Code);
 
-            if (voucher == null ||
-                !voucher.IsUsed ||
+            Guard.Against.Null(voucher, nameof(voucher), $"Voucher with code '{request.Code}' not found.");
+
+            if (voucher.IsUsed ||
                 voucher.ExpiryDate < DateTime.UtcNow)
             {
-                return false;
+                throw new InvalidOperationException($"Voucher '{request.Code}' is either used or expired.");
             }
 
-            return true;
+            return new VoucherDto
+            (
+                DiscountPercentage: voucher.DiscountPercentage
+            );
         }
     }
 }

@@ -7,15 +7,19 @@ const TotalPriceSummary = ({
   isLoading = false,
   voucherCode = '',
   onVoucherChange = () => {},
+  onVoucherApply = () => {},
+  voucherMessage = '',
+  discountPercentage = 0,
 }) => {
   // Berechne Zwischensumme
   const subtotal = items.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+  const discount = discountPercentage > 0 ? subtotal * discountPercentage / 100 : 0;
 
   // Hinweis: Lieferlogik aktuell deaktiviert
   // const deliveryFee = subtotal >= 15 ? 0 : 2.50;
   // const total = subtotal + deliveryFee;
 
-  const total = subtotal;
+  const total = subtotal - discount;
 
   return (
     <div className="price-summary">
@@ -32,6 +36,16 @@ const TotalPriceSummary = ({
             value={voucherCode}
             onChange={(e) => onVoucherChange(e.target.value)}
           />
+          <button
+            className="price-summary__voucher-apply-btn"
+            type="button"
+            onClick={onVoucherApply}
+          >
+            Anwenden
+          </button>
+          {voucherMessage && (
+            <div className="price-summary__voucher-message">{voucherMessage}</div>
+          )}
         </div>
         {/* <div className="price-summary__row">
           <span className="price-summary__label">Zwischensumme</span>
@@ -64,6 +78,12 @@ const TotalPriceSummary = ({
         )}
         */}
 
+        {discount > 0 && (
+          <div className="price-summary__row">
+            <span className="price-summary__label">Rabatt</span>
+            <span className="price-summary__value">- {discount.toFixed(2)} €</span>
+          </div>
+        )}
         <div className="price-summary__row price-summary__row--total">
           <span className="price-summary__label">Gesamtsumme</span>
           <span className="price-summary__value price-summary__value--total">

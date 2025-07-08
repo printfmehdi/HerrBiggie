@@ -13,6 +13,8 @@ const CartPage = () => {
   const [cartItems, setCartItems] = useState([]);
   const [isCheckingOut, setIsCheckingOut] = useState(false);
   const [voucherCode, setVoucherCode] = useState('');
+  const [voucherMessage, setVoucherMessage] = useState('');
+  const [discountPercentage, setDiscountPercentage] = useState(0);
 
   // Get cart items
   useEffect(() => {
@@ -46,9 +48,39 @@ const CartPage = () => {
     setCartItems(updatedCart);
   };
 
+  const handleVoucherChange = (code) => {
+    setVoucherCode(code);
+    setVoucherMessage('');
+    setDiscountPercentage(0);
+  };
+
+  const applyVoucher = async () => {
+    if (!voucherCode) return false;
+    try {
+      const client = new OrdersClient();
+      const data = await client.validateVoucher(voucherCode);
+      const discount = data.discountPercentage || 0;
+      setVoucherMessage(`${discount || 0}% Rabatt angewendet`);
+      setDiscountPercentage(discount);
+      return true;
+    } catch (err) {
+      console.error('Voucher invalid:', err);
+      setVoucherMessage('Voucher is invalid or expired');
+      setDiscountPercentage(0);
+      return false;
+    }
+  };
+
   // Handle checkout
 const handleCheckout = async () => {
   if (cartItems.length === 0) return;
+
+  if (voucherCode && discountPercentage === 0) {
+    const ok = await applyVoucher();
+    if (!ok) {
+      return;
+    }
+  }
 
   setIsCheckingOut(true);
 
@@ -66,7 +98,7 @@ const handleCheckout = async () => {
   }));
 
   const command = CreateOrderCommand.fromJS({
-    voucherCode: voucherCode || undefined,
+    voucherCode: discountPercentage > 0 ? voucherCode : undefined,
     orderItems: orderItems
   });
 
@@ -84,6 +116,8 @@ const handleCheckout = async () => {
     console.log('✅ Bestellung erfolgreich! Order ID:', orderId);
     clearCart();
     setVoucherCode('');
+    setVoucherMessage('');
+    setDiscountPercentage(0);
     navigate('/success');
   } catch (error) {
     console.error('❌ Fehler beim Bestellen:', error.message);
@@ -134,7 +168,10 @@ const handleCheckout = async () => {
                   onCheckout={handleCheckout}
                   isLoading={isCheckingOut}
                   voucherCode={voucherCode}
-                  onVoucherChange={setVoucherCode}
+                  onVoucherChange={handleVoucherChange}
+                  onVoucherApply={applyVoucher}
+                  voucherMessage={voucherMessage}
+                  discountPercentage={discountPercentage}
                 />
               </div>
             </div>
