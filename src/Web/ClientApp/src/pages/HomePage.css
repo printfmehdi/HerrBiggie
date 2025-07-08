@@ -88,8 +88,8 @@
 }
 
 .home-page__category-btn--active {
-  background-color: #E63946;
-  color: white;
+  background-color: var(--color-yellow);
+  color: var(--color-dark-bg);
 }
 
 .home-page__category-btn:hover:not(.home-page__category-btn--active) {
@@ -118,9 +118,9 @@
 .home-page__loading-spinner {
   width: 2.5rem;
   height: 2.5rem;
-  border: 3px solid rgba(42, 157, 143, 0.2);
+  border: 3px solid rgba(0, 200, 83, 0.2);
   border-radius: 50%;
-  border-top-color: #2A9D8F;
+  border-top-color: var(--color-green);
   animation: spin 1s ease-in-out infinite;
   margin-bottom: 1rem;
 }
