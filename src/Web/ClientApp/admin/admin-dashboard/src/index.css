@@ -60,6 +60,14 @@
   .badge-removed {
     @apply bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-100;
   }
+
+  .badge-used {
+    @apply bg-gray-200 text-text-dark dark:bg-neutral-700 dark:text-gray-300;
+  }
+
+  .badge-expired {
+    @apply bg-red-200 text-red-800 dark:bg-red-800 dark:text-red-100;
+  }
 }
 
 /* Accessibility */
