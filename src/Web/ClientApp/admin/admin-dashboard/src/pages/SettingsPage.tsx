@@ -4,6 +4,7 @@ import newOrderSound from '../assets/sounds/newOrder.mp3';
 
 import { getVouchers, createVoucher, deleteVoucher } from '../services/voucherService';
 import { Voucher } from '../types';
+import ConfirmDialog from '../components/ConfirmDialog';
 const SettingsPage = () => {
   const [soundEnabled, setSoundEnabled] = useState(true);
   const [autoRefresh, setAutoRefresh] = useState(true);
@@ -14,6 +15,10 @@ const SettingsPage = () => {
   const [newDiscount, setNewDiscount] = useState(0);
   const [newExpiry, setNewExpiry] = useState('');
   const [newUsed, setNewUsed] = useState(false);
+  const [searchTerm, setSearchTerm] = useState('');
+  const [sortKey, setSortKey] = useState<'code' | 'discount' | 'expiry'>('code');
+  const [sortDir, setSortDir] = useState<'asc' | 'desc'>('asc');
+  const [deleteId, setDeleteId] = useState<number | null>(null);
 
   useEffect(() => {
     const savedSoundEnabled = localStorage.getItem('soundEnabled');
@@ -45,6 +50,28 @@ const SettingsPage = () => {
       .catch(() => setVouchers([]));
   }, []);
 
+  const filteredVouchers = vouchers
+    .filter(v => v.code.toLowerCase().includes(searchTerm.toLowerCase()))
+    .sort((a, b) => {
+      let valA: string | number | undefined;
+      let valB: string | number | undefined;
+      if (sortKey === 'code') {
+        valA = a.code;
+        valB = b.code;
+      } else if (sortKey === 'discount') {
+        valA = a.discountPercentage;
+        valB = b.discountPercentage;
+      } else {
+        valA = a.expiryDate || '';
+        valB = b.expiryDate || '';
+      }
+      if (valA === valB) return 0;
+      if (sortDir === 'asc') {
+        return valA! > valB! ? 1 : -1;
+      }
+      return valA! < valB! ? 1 : -1;
+    });
+
   const toggleDarkMode = () => {
     const newValue = !darkMode;
     setDarkMode(newValue);
@@ -60,6 +87,32 @@ const SettingsPage = () => {
   const playTestSound = () => {
     const audio = new Audio(newOrderSound);
     audio.play();
+  };
+
+  const handleAddVoucher = async () => {
+    const id = await createVoucher({
+      code: newCode,
+      discountPercentage: newDiscount,
+      expiryDate: newExpiry ? newExpiry : undefined,
+      isUsed: newUsed,
+    });
+    setVouchers([
+      ...vouchers,
+      { id, code: newCode, discountPercentage: newDiscount, expiryDate: newExpiry || undefined, isUsed: newUsed },
+    ]);
+    setNewCode('');
+    setNewDiscount(0);
+    setNewExpiry('');
+    setNewUsed(false);
+  };
+
+  const toggleSort = (key: 'code' | 'discount' | 'expiry') => {
+    if (sortKey === key) {
+      setSortDir(sortDir === 'asc' ? 'desc' : 'asc');
+    } else {
+      setSortKey(key);
+      setSortDir('asc');
+    }
   };
 
   return (
@@ -171,89 +224,107 @@ const SettingsPage = () => {
 
         <div className="card mb-6">
           <h2 className="text-xl font-semibold mb-4">Gutscheine</h2>
-          <div className="mb-4 space-y-2">
-            <div className="flex space-x-2">
+          <div className="space-y-4">
+            <div className="card">
+              <h3 className="text-lg font-semibold mb-3">Neuen Gutschein hinzufügen</h3>
+              <div className="grid grid-cols-1 md:grid-cols-5 gap-2">
+                <div>
+                  <label className="block text-sm mb-1">Code</label>
+                  <input
+                    type="text"
+                    value={newCode}
+                    onChange={(e) => setNewCode(e.target.value)}
+                    className="w-full px-2 py-1 border border-gray-300 dark:border-gray-700 rounded-md bg-white dark:bg-neutral-800"
+                  />
+                </div>
+                <div>
+                  <label className="block text-sm mb-1">Rabatt %</label>
+                  <input
+                    type="number"
+                    value={newDiscount}
+                    onChange={(e) => setNewDiscount(parseFloat(e.target.value))}
+                    className="w-full px-2 py-1 border border-gray-300 dark:border-gray-700 rounded-md bg-white dark:bg-neutral-800"
+                  />
+                </div>
+                <div>
+                  <label className="block text-sm mb-1">Ablaufdatum</label>
+                  <input
+                    type="date"
+                    value={newExpiry}
+                    onChange={(e) => setNewExpiry(e.target.value)}
+                    className="w-full px-2 py-1 border border-gray-300 dark:border-gray-700 rounded-md bg-white dark:bg-neutral-800"
+                  />
+                </div>
+                <div className="flex items-center space-x-2">
+                  <input
+                    type="checkbox"
+                    checked={newUsed}
+                    onChange={() => setNewUsed(!newUsed)}
+                  />
+                  <span className="text-sm">Used</span>
+                </div>
+                <div className="flex items-end">
+                  <button onClick={handleAddVoucher} className="btn bg-primary text-white w-full">
+                    Hinzufügen
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <div>
               <input
                 type="text"
-                placeholder="Code"
-                value={newCode}
-                onChange={(e) => setNewCode(e.target.value)}
-                className="input flex-1"
+                placeholder="Suchen..."
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+                className="w-full px-2 py-1 border border-gray-300 dark:border-gray-700 rounded-md bg-white dark:bg-neutral-800"
               />
-              <input
-                type="number"
-                placeholder="Rabatt %"
-                value={newDiscount}
-                onChange={(e) => setNewDiscount(parseFloat(e.target.value))}
-                className="input w-24"
-              />
-              <input
-                type="date"
-                value={newExpiry}
-                onChange={(e) => setNewExpiry(e.target.value)}
-                className="input"
-              />
-              <label className="flex items-center space-x-1">
-                <input
-                  type="checkbox"
-                  checked={newUsed}
-                  onChange={() => setNewUsed(!newUsed)}
-                />
-                <span>Used</span>
-              </label>
-              <button
-                onClick={async () => {
-                  const id = await createVoucher({
-                    code: newCode,
-                    discountPercentage: newDiscount,
-                    expiryDate: newExpiry ? newExpiry : undefined,
-                    isUsed: newUsed,
-                  });
-                  setVouchers([
-                    ...vouchers,
-                    { id, code: newCode, discountPercentage: newDiscount, expiryDate: newExpiry || undefined, isUsed: newUsed },
-                  ]);
-                  setNewCode('');
-                  setNewDiscount(0);
-                  setNewExpiry('');
-                  setNewUsed(false);
-                }}
-                className="btn bg-primary text-white"
-              >
-                Hinzufügen
-              </button>
             </div>
 
             <table className="w-full text-sm">
               <thead>
                 <tr>
-                  <th className="text-left">Code</th>
-                  <th>%</th>
-                  <th>Ablauf</th>
-                  <th>Used</th>
-                  <th></th>
+                  <th className="text-left cursor-pointer" onClick={() => toggleSort('code')}>
+                    Code {sortKey === 'code' && (sortDir === 'asc' ? '▲' : '▼')}
+                  </th>
+                  <th className="cursor-pointer" onClick={() => toggleSort('discount')}>
+                    % {sortKey === 'discount' && (sortDir === 'asc' ? '▲' : '▼')}
+                  </th>
+                  <th className="cursor-pointer" onClick={() => toggleSort('expiry')}>
+                    Ablauf {sortKey === 'expiry' && (sortDir === 'asc' ? '▲' : '▼')}
+                  </th>
+                  <th className="w-4"></th>
                 </tr>
               </thead>
               <tbody>
-                {vouchers.map(v => (
-                  <tr key={v.id} className="border-t">
-                    <td>{v.code}</td>
-                    <td>{v.discountPercentage}</td>
-                    <td>{v.expiryDate ? new Date(v.expiryDate).toLocaleDateString() : ''}</td>
-                    <td>{v.isUsed ? '✔️' : ''}</td>
-                    <td>
-                      <button
-                        onClick={async () => {
-                          await deleteVoucher(v.id);
-                          setVouchers(vouchers.filter(x => x.id !== v.id));
-                        }}
-                        className="text-red-600"
-                      >
-                        Löschen
-                      </button>
-                    </td>
-                  </tr>
-                ))}
+                {filteredVouchers.map(v => {
+                  const isExpired = v.expiryDate ? new Date(v.expiryDate) < new Date() : false;
+                  return (
+                    <tr
+                      key={v.id}
+                      className={`border-t ${isExpired ? 'text-red-500 dark:text-red-400 opacity-70' : ''}`}
+                      title={isExpired ? 'Abgelaufen' : undefined}
+                    >
+                      <td className="flex items-center space-x-2">
+                        <span>{v.code}</span>
+                        {v.isUsed && <span className="badge badge-used">Eingelöst</span>}
+                      </td>
+                      <td>{v.discountPercentage}</td>
+                      <td>{v.expiryDate ? new Date(v.expiryDate).toLocaleDateString() : ''}</td>
+                      <td className="text-right">
+                        <button
+                          onClick={() => setDeleteId(v.id)}
+                          className="text-red-600 hover:text-red-800"
+                          title="Löschen"
+                        >
+                          <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M9 3a1 1 0 0 0-1 1v1H4a1 1 0 1 0 0 2h1v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7h1a1 1 0 1 0 0-2h-4V4a1 1 0 0 0-1-1H9Zm1 4a1 1 0 1 1 2 0v10a1 1 0 1 1-2 0V7Zm5-1a1 1 0 0 0-2 0v10a1 1 0 1 0 2 0V6Z" />
+                          </svg>
+                        </button>
+                      </td>
+                    </tr>
+                  );
+                })}
               </tbody>
             </table>
           </div>
@@ -271,6 +342,20 @@ const SettingsPage = () => {
           </p>
         </div>
       </div>
+      <ConfirmDialog
+        open={deleteId !== null}
+        title="Gutschein löschen"
+        message="Soll dieser Gutschein entfernt werden?"
+        onCancel={() => setDeleteId(null)}
+        onConfirm={async () => {
+          if (deleteId !== null) {
+            await deleteVoucher(deleteId);
+            setVouchers(vouchers.filter(x => x.id !== deleteId));
+            setDeleteId(null);
+          }
+        }}
+        confirmLabel="Löschen"
+      />
     </Layout>
   );
 };
