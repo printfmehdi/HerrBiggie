@@ -950,6 +950,126 @@ export class AdminOrdersClient {
         }
         return Promise.resolve<void>(null as any);
     }
+
+    createVoucher(command: CreateVoucherCommand): Promise<number> {
+        let url_ = this.baseUrl + "/api/AdminOrders/vouchers";
+        url_ = url_.replace(/[?&]$/, "");
+
+        const content_ = JSON.stringify(command);
+
+        let options_: RequestInit = {
+            body: content_,
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+                "Accept": "application/json"
+            }
+        };
+
+        return this.http.fetch(url_, options_).then((_response: Response) => {
+            return this.processCreateVoucher(_response);
+        });
+    }
+
+    protected processCreateVoucher(response: Response): Promise<number> {
+        followIfLoginRedirect(response);
+        const status = response.status;
+        let _headers: any = {}; if (response.headers && response.headers.forEach) { response.headers.forEach((v: any, k: any) => _headers[k] = v); };
+        if (status === 201) {
+            return response.text().then((_responseText) => {
+            let result201: any = null;
+            let resultData201 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+                result201 = resultData201 !== undefined ? resultData201 : <any>null;
+    
+            return result201;
+            });
+        } else if (status !== 200 && status !== 204) {
+            return response.text().then((_responseText) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            });
+        }
+        return Promise.resolve<number>(null as any);
+    }
+
+    getApiAdminOrdersVouchers(): Promise<VoucherDto2[]> {
+        let url_ = this.baseUrl + "/api/AdminOrders/vouchers";
+        url_ = url_.replace(/[?&]$/, "");
+
+        let options_: RequestInit = {
+            method: "GET",
+            headers: {
+                "Accept": "application/json"
+            }
+        };
+
+        return this.http.fetch(url_, options_).then((_response: Response) => {
+            return this.processGetApiAdminOrdersVouchers(_response);
+        });
+    }
+
+    protected processGetApiAdminOrdersVouchers(response: Response): Promise<VoucherDto2[]> {
+        followIfLoginRedirect(response);
+        const status = response.status;
+        let _headers: any = {}; if (response.headers && response.headers.forEach) { response.headers.forEach((v: any, k: any) => _headers[k] = v); };
+        if (status === 200) {
+            return response.text().then((_responseText) => {
+            let result200: any = null;
+            let resultData200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            if (Array.isArray(resultData200)) {
+                result200 = [] as any;
+                for (let item of resultData200)
+                    result200!.push(VoucherDto2.fromJS(item));
+            }
+            else {
+                result200 = <any>null;
+            }
+            return result200;
+            });
+        } else if (status !== 200 && status !== 204) {
+            return response.text().then((_responseText) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            });
+        }
+        return Promise.resolve<VoucherDto2[]>(null as any);
+    }
+
+    deleteVoucher(id: number): Promise<void> {
+        let url_ = this.baseUrl + "/api/AdminOrders/vouchers/{id}";
+        if (id === undefined || id === null)
+            throw new Error("The parameter 'id' must be defined.");
+        url_ = url_.replace("{id}", encodeURIComponent("" + id));
+        url_ = url_.replace(/[?&]$/, "");
+
+        let options_: RequestInit = {
+            method: "DELETE",
+            headers: {
+            }
+        };
+
+        return this.http.fetch(url_, options_).then((_response: Response) => {
+            return this.processDeleteVoucher(_response);
+        });
+    }
+
+    protected processDeleteVoucher(response: Response): Promise<void> {
+        followIfLoginRedirect(response);
+        const status = response.status;
+        let _headers: any = {}; if (response.headers && response.headers.forEach) { response.headers.forEach((v: any, k: any) => _headers[k] = v); };
+        if (status === 204) {
+            return response.text().then((_responseText) => {
+            return;
+            });
+        } else if (status === 404) {
+            return response.text().then((_responseText) => {
+            return throwException("A server side error occurred.", status, _responseText, _headers);
+            });
+        } else if (status !== 200 && status !== 204) {
+            return response.text().then((_responseText) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            });
+        }
+        return Promise.resolve<void>(null as any);
+    }
 }
 
 export class AuthClient {
@@ -2400,6 +2520,106 @@ export class UpdateOrderStatusCommand implements IUpdateOrderStatusCommand {
 export interface IUpdateOrderStatusCommand {
     orderId?: number;
     status?: string;
+}
+
+export class CreateVoucherCommand implements ICreateVoucherCommand {
+    code?: string;
+    discountPercentage?: number;
+    expiryDate?: Date | undefined;
+    isUsed?: boolean;
+
+    constructor(data?: ICreateVoucherCommand) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (<any>this)[property] = (<any>data)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            this.code = _data["code"];
+            this.discountPercentage = _data["discountPercentage"];
+            this.expiryDate = _data["expiryDate"] ? new Date(_data["expiryDate"].toString()) : <any>undefined;
+            this.isUsed = _data["isUsed"];
+        }
+    }
+
+    static fromJS(data: any): CreateVoucherCommand {
+        data = typeof data === 'object' ? data : {};
+        let result = new CreateVoucherCommand();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        data["code"] = this.code;
+        data["discountPercentage"] = this.discountPercentage;
+        data["expiryDate"] = this.expiryDate ? this.expiryDate.toISOString() : <any>undefined;
+        data["isUsed"] = this.isUsed;
+        return data;
+    }
+}
+
+export interface ICreateVoucherCommand {
+    code?: string;
+    discountPercentage?: number;
+    expiryDate?: Date | undefined;
+    isUsed?: boolean;
+}
+
+export class VoucherDto2 implements IVoucherDto2 {
+    id?: number;
+    code?: string;
+    discountPercentage?: number;
+    expiryDate?: Date | undefined;
+    isUsed?: boolean;
+
+    constructor(data?: IVoucherDto2) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (<any>this)[property] = (<any>data)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            this.id = _data["id"];
+            this.code = _data["code"];
+            this.discountPercentage = _data["discountPercentage"];
+            this.expiryDate = _data["expiryDate"] ? new Date(_data["expiryDate"].toString()) : <any>undefined;
+            this.isUsed = _data["isUsed"];
+        }
+    }
+
+    static fromJS(data: any): VoucherDto2 {
+        data = typeof data === 'object' ? data : {};
+        let result = new VoucherDto2();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        data["id"] = this.id;
+        data["code"] = this.code;
+        data["discountPercentage"] = this.discountPercentage;
+        data["expiryDate"] = this.expiryDate ? this.expiryDate.toISOString() : <any>undefined;
+        data["isUsed"] = this.isUsed;
+        return data;
+    }
+}
+
+export interface IVoucherDto2 {
+    id?: number;
+    code?: string;
+    discountPercentage?: number;
+    expiryDate?: Date | undefined;
+    isUsed?: boolean;
 }
 
 export class LoginRequestDto implements ILoginRequestDto {
