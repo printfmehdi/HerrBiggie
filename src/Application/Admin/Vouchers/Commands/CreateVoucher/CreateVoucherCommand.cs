@@ -18,7 +18,9 @@ public class CreateVoucherCommandHandler : IRequestHandler<CreateVoucherCommand,
         _context = context;
     }
 
-    public async Task<int> Handle(CreateVoucherCommand request, CancellationToken cancellationToken)
+    public async Task<int> Handle(
+        CreateVoucherCommand request,
+        CancellationToken cancellationToken)
     {
         var entity = new Voucher
         {

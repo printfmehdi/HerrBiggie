@@ -49,6 +49,7 @@ public class AdminOrders : EndpointGroupBase
         CreateVoucherCommand command)
     {
         var id = await sender.Send(command);
+
         return TypedResults.Created($"/api/AdminOrders/vouchers/{id}", id);
     }
 
@@ -63,6 +64,7 @@ public class AdminOrders : EndpointGroupBase
         int id)
     {
         var success = await sender.Send(new DeleteVoucherCommand(id));
+
         return success ? TypedResults.NoContent() : TypedResults.NotFound();
     }
 }

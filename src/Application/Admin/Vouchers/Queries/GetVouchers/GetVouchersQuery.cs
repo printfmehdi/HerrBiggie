@@ -1,6 +1,5 @@
 using HerrBiggie.Application.Admin.Vouchers.Dtos;
 using HerrBiggie.Application.Common.Interfaces;
-using Microsoft.EntityFrameworkCore;
 
 namespace HerrBiggie.Application.Admin.Vouchers.Queries.GetVouchers;
 
@@ -15,9 +14,12 @@ public class GetVouchersQueryHandler : IRequestHandler<GetVouchersQuery, List<Vo
         _context = context;
     }
 
-    public async Task<List<VoucherDto>> Handle(GetVouchersQuery request, CancellationToken cancellationToken)
+    public async Task<List<VoucherDto>> Handle(
+        GetVouchersQuery request,
+        CancellationToken cancellationToken)
     {
         return await _context.Vouchers
+            .AsNoTracking()
             .OrderBy(v => v.Id)
             .Select(v => new VoucherDto
             {
