@@ -19,7 +19,7 @@ const HomePage = () => {
   const [productIngredients, setProductIngredients] = useState([]);
   const [selectedIngredients, setSelectedIngredients] = useState([]);
   
-  const productsClient = new ProductsClient(import.meta.env.VITE_API_BASE_URL);
+  const productsClient = new ProductsClient('https://herrbiggie-backend.onrender.com');
 
   const categories = [
     { id: 'all', name: 'Alle' },
