@@ -13,7 +13,7 @@ export default function ProductsPage() {
   useEffect(() => {
     const fetchProducts = async () => {
       try {
-        let client = new ProductsClient();
+        let client = new ProductsClient(import.meta.env.VITE_API_BASE_URL);
         const data = await client.getProducts();
         setProducts(data);
       } catch (error) {

@@ -17,7 +17,7 @@ const ProductDetailPage = () => {
   const [cartItems, setCartItems] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
 
-  const productsClient = new ProductsClient();
+  const productsClient = new ProductsClient(import.meta.env.VITE_API_BASE_URL);
 
   useEffect(() => {
     const fetchProductDetails = async () => {
