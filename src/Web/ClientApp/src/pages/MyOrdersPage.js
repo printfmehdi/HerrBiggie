@@ -23,7 +23,7 @@ const MyOrdersPage = () => {
 
   const fetchOrders = async () => {
     try {
-      const client = new OrdersClient();
+      const client = new OrdersClient('https://herrbiggie-backend.onrender.com');
       const result = await client.getOrdersBySessionId();
       setOrders(result.orderItems || []);
       setTotalPrice(result.totalPriceOfAllOrders || 0);

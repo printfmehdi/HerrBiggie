@@ -57,7 +57,7 @@ const CartPage = () => {
   const applyVoucher = async () => {
     if (!voucherCode) return false;
     try {
-      const client = new OrdersClient();
+      const client = new OrdersClient('https://herrbiggie-backend.onrender.com');
       const data = await client.validateVoucher(voucherCode);
       const discount = data.discountPercentage || 0;
       setVoucherMessage(`${discount || 0}% Rabatt angewendet`);
@@ -84,7 +84,7 @@ const handleCheckout = async () => {
 
   setIsCheckingOut(true);
 
-  const client = new OrdersClient();
+  const client = new OrdersClient('https://herrbiggie-backend.onrender.com');
 
   const orderItems = cartItems.map(item => ({
     productId: item.id,
