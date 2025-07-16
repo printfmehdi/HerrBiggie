@@ -61,7 +61,7 @@ app.Use(async (context, next) =>
 });
 
 app.UseHealthChecks("/health");
-app.UseHttpsRedirection();
+//app.UseHttpsRedirection();
 app.UseStaticFiles();
 
 app.UseAuthentication();
