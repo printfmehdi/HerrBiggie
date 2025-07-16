@@ -15,5 +15,7 @@ public class CurrentUser : IUser
 
     public string? Id => _httpContextAccessor.HttpContext?.User?.FindFirstValue(ClaimTypes.NameIdentifier);
 
-    public string? SessionId => _httpContextAccessor.HttpContext?.Request.Cookies["sessionId"];
+    public string? SessionId =>
+        _httpContextAccessor.HttpContext?.Items["SessionId"] as string
+        ?? _httpContextAccessor.HttpContext?.Request.Cookies["sessionId"];
 }

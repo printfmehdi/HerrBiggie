@@ -38,9 +38,10 @@ app.Use(async (context, next) =>
 {
     const string cookieName = "sessionId";
 
-    if (!context.Request.Cookies.ContainsKey(cookieName))
+    var sessionId = context.Request.Cookies[cookieName];
+    if (string.IsNullOrEmpty(sessionId))
     {
-        var newSessionId = Guid.NewGuid().ToString();
+        sessionId = Guid.NewGuid().ToString();
 
         var cookieOptions = new CookieOptions
         {
@@ -52,10 +53,10 @@ app.Use(async (context, next) =>
             MaxAge = TimeSpan.FromDays(30)
         };
 
-        context.Response.Cookies.Append(cookieName, newSessionId, cookieOptions);
+        context.Response.Cookies.Append(cookieName, sessionId, cookieOptions);
     }
 
-    context.Items["SessionId"] = context.Request.Cookies[cookieName];
+    context.Items["SessionId"] = sessionId;
     await next();
 });
 
