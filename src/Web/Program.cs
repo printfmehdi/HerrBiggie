@@ -41,15 +41,18 @@ app.Use(async (context, next) =>
     if (!context.Request.Cookies.ContainsKey(cookieName))
     {
         var newSessionId = Guid.NewGuid().ToString();
-        context.Response.Cookies.Append(
-            cookieName,
-            newSessionId,
-            new CookieOptions
-            {
-                HttpOnly = true,
-                SameSite = SameSiteMode.Lax,
-                MaxAge = TimeSpan.FromDays(30)
-            });
+
+        var cookieOptions = new CookieOptions
+        {
+            HttpOnly = true,
+            Secure = !app.Environment.IsDevelopment(),
+            SameSite = app.Environment.IsDevelopment()
+                ? SameSiteMode.Lax
+                : SameSiteMode.None,
+            MaxAge = TimeSpan.FromDays(30)
+        };
+
+        context.Response.Cookies.Append(cookieName, newSessionId, cookieOptions);
     }
 
     context.Items["SessionId"] = context.Request.Cookies[cookieName];
