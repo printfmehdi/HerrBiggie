@@ -6,10 +6,13 @@ builder.Services.AddCors(options =>
 {
     options.AddPolicy("AllowLocalFrontend", policy =>
     {
-        policy.WithOrigins("http://localhost:5173")
-              .AllowAnyHeader()
-              .AllowAnyMethod()
-              .AllowCredentials(); // wichtig für SignalR!
+        policy.WithOrigins(
+            "http://localhost:5173", // lokal
+            "https://strong-entremet-9805df.netlify.app" // Netlify Frontend URL
+        )
+        .AllowAnyHeader()
+        .AllowAnyMethod()
+        .AllowCredentials(); // wichtig für SignalR!
     });
 });
 
