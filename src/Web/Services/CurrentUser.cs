@@ -1,4 +1,5 @@
 ﻿using System.Security.Claims;
+using System.Linq;
 
 using HerrBiggie.Application.Common.Interfaces;
 
@@ -17,5 +18,5 @@ public class CurrentUser : IUser
 
     public string? SessionId =>
         _httpContextAccessor.HttpContext?.Items["SessionId"] as string
-        ?? _httpContextAccessor.HttpContext?.Request.Cookies["sessionId"];
+        ?? _httpContextAccessor.HttpContext?.Request.Headers["X-Session-Id"].FirstOrDefault();
 }

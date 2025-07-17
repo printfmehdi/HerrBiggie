@@ -36,25 +36,9 @@ app.UseHsts();
 
 app.Use(async (context, next) =>
 {
-    const string cookieName = "sessionId";
+    const string headerName = "X-Session-Id";
 
-    var sessionId = context.Request.Cookies[cookieName];
-    if (string.IsNullOrEmpty(sessionId))
-    {
-        sessionId = Guid.NewGuid().ToString();
-
-        var cookieOptions = new CookieOptions
-        {
-            HttpOnly = true,
-            Secure = !app.Environment.IsDevelopment(),
-            SameSite = app.Environment.IsDevelopment()
-                ? SameSiteMode.Lax
-                : SameSiteMode.None,
-            MaxAge = TimeSpan.FromDays(30)
-        };
-
-        context.Response.Cookies.Append(cookieName, sessionId, cookieOptions);
-    }
+    var sessionId = context.Request.Headers[headerName].FirstOrDefault();
 
     context.Items["SessionId"] = sessionId;
     await next();
