@@ -15,7 +15,7 @@ const LoginPage = () => {
     <div className="min-h-screen flex items-center justify-center bg-bg-light dark:bg-neutral-900 px-4">
       <div className="card max-w-md w-full">
         <div className="text-center mb-8">
-          <h1 className="text-2xl font-bold text-primary">HerrBeggie Admin</h1>
+          <h1 className="text-2xl font-bold text-primary">HerrBiggie Admin</h1>
           <p className="text-text-gray dark:text-gray-300 mt-2">Kitchen Dashboard Login</p>
         </div>
 
@@ -36,7 +36,7 @@ const LoginPage = () => {
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               className="w-full px-4 py-2 border border-gray-300 dark:border-gray-700 rounded-md bg-white dark:bg-neutral-800 text-text-dark dark:text-white"
-              placeholder="kitchen@herrbeggie.com"
+              placeholder="kitchen@HerrBiggie.com"
               required
             />
           </div>

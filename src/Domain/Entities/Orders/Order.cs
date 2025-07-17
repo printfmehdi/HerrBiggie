@@ -1,4 +1,5 @@
-﻿using HerrBiggie.Domain.Entities.Users;
+using HerrBiggie.Domain.Entities.Users;
+using HerrBiggie.Domain.Entities.Vouchers;
 using HerrBiggie.Domain.Events.Orders;
 
 namespace HerrBiggie.Domain.Entities.Orders;
@@ -9,7 +10,24 @@ public class Order : BaseAuditableEntity
     public Customer Customer { get; set; } = null!;
 
     public decimal TotalPrice { get; set; }
-    public OrderStatus Status { get; set; } = OrderStatus.Pending;
+
+    public int? VoucherId { get; set; }
+    public Voucher? Voucher { get; set; }
+
+    private OrderStatus _status = OrderStatus.Pending;
+    public OrderStatus Status
+    {
+        get => _status;
+        set
+        {
+            if (value != _status)
+            {
+                var oldStatus = _status;
+                _status = value;
+                AddDomainEvent(new OrderStatusUpdatedEvent(this, oldStatus, value));
+            }
+        }
+    }
 
     public ICollection<OrderItem> OrderItems { get; set; } = new List<OrderItem>();
 

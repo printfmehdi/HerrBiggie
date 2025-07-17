@@ -6,10 +6,13 @@ builder.Services.AddCors(options =>
 {
     options.AddPolicy("AllowLocalFrontend", policy =>
     {
-        policy.WithOrigins("http://localhost:5173")
-              .AllowAnyHeader()
-              .AllowAnyMethod()
-              .AllowCredentials(); // wichtig für SignalR!
+        policy.WithOrigins(
+            "http://localhost:5173", // lokal
+            "https://strong-entremet-9805df.netlify.app" // Netlify Frontend URL
+        )
+        .AllowAnyHeader()
+        .AllowAnyMethod()
+        .AllowCredentials(); // wichtig fÃ¼r SignalR!
     });
 });
 
@@ -27,42 +30,42 @@ var app = builder.Build();
 
 app.UseCors("AllowLocalFrontend");
 
-// Configure the HTTP request pipeline.
-if (app.Environment.IsDevelopment())
-{
-    await app.InitialiseDatabaseAsync();
-}
-else
-{
-    // The default HSTS value is 30 days. You may want to change this for production scenarios, see https://aka.ms/aspnetcore-hsts.
-    app.UseHsts();
-}
+await app.InitialiseDatabaseAsync();
+
+app.UseHsts();
 
 app.Use(async (context, next) =>
 {
     const string cookieName = "sessionId";
 
-    if (!context.Request.Cookies.ContainsKey(cookieName))
+    var sessionId = context.Request.Cookies[cookieName];
+    if (string.IsNullOrEmpty(sessionId))
     {
-        var newSessionId = Guid.NewGuid().ToString();
-        context.Response.Cookies.Append(
-            cookieName,
-            newSessionId,
-            new CookieOptions
-            {
-                HttpOnly = true,
-                SameSite = SameSiteMode.Lax,
-                MaxAge = TimeSpan.FromDays(30)
-            });
+        sessionId = Guid.NewGuid().ToString();
+
+        var cookieOptions = new CookieOptions
+        {
+            HttpOnly = true,
+            Secure = !app.Environment.IsDevelopment(),
+            SameSite = app.Environment.IsDevelopment()
+                ? SameSiteMode.Lax
+                : SameSiteMode.None,
+            MaxAge = TimeSpan.FromDays(30)
+        };
+
+        context.Response.Cookies.Append(cookieName, sessionId, cookieOptions);
     }
 
-    context.Items["SessionId"] = context.Request.Cookies[cookieName];
+    context.Items["SessionId"] = sessionId;
     await next();
 });
 
 app.UseHealthChecks("/health");
-app.UseHttpsRedirection();
+//app.UseHttpsRedirection();
 app.UseStaticFiles();
+
+app.UseAuthentication();
+app.UseAuthorization();
 
 app.UseSwaggerUi(settings =>
 {

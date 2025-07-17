@@ -1,7 +1,5 @@
 ﻿using HerrBiggie.Application.Common.Interfaces;
-using HerrBiggie.Application.Common.Models;
 using HerrBiggie.Domain.Enums;
-using static Microsoft.EntityFrameworkCore.DbLoggerCategory.Database;
 
 namespace HerrBiggie.Application.Orders.Commands.UpdateStatus;
 

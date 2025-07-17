@@ -23,7 +23,14 @@ export const getOrders = async (status?: OrderStatus): Promise<OrdersResponse> =
     throw new Error(`Failed to fetch orders: ${response.status}`);
   }
 
-  return await response.json();
+   const data = await response.json();
+  return {
+    ...data,
+    orders: data.orders.map((o: any) => ({
+      ...o,
+      updatedAt: o.lastModified,
+    })),
+  } as OrdersResponse;
 };
 
 /**
@@ -42,7 +49,8 @@ export const getOrderById = async (id: number): Promise<Order> => {
     throw new Error(`Failed to fetch order: ${response.status}`);
   }
 
-  return await response.json();
+  const data = await response.json();
+  return { ...data, updatedAt: data.lastModified } as Order;
 };
 
 /**

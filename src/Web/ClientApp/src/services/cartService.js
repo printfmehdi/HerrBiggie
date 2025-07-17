@@ -1,4 +1,4 @@
-const CART_KEY = 'herrbeggie_cart';
+const CART_KEY = 'HerrBiggie_cart';
 
 // Retrieve the cart from local storage. Older entries might not contain a
 // `cartItemId` because earlier versions used the product id as the unique

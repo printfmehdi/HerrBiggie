@@ -6,74 +6,6 @@
     "version": "1.0.0"
   },
   "paths": {
-    "/api/AdminOrders/orders": {
-      "get": {
-        "tags": [
-          "AdminOrders"
-        ],
-        "operationId": "GetApiAdminOrdersOrders",
-        "parameters": [
-          {
-            "name": "status",
-            "in": "query",
-            "schema": {
-              "nullable": true,
-              "oneOf": [
-                {
-                  "$ref": "#/components/schemas/OrderStatus"
-                }
-              ]
-            },
-            "x-position": 1
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": ""
-          }
-        }
-      }
-    },
-    "/api/AdminOrders/orders/{id}/status": {
-      "put": {
-        "tags": [
-          "AdminOrders"
-        ],
-        "operationId": "UpdateOrderStatus",
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "integer",
-              "format": "int32"
-            },
-            "x-position": 1
-          }
-        ],
-        "requestBody": {
-          "x-name": "command",
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/UpdateOrderStatusCommand"
-              }
-            }
-          },
-          "required": true,
-          "x-position": 2
-        },
-        "responses": {
-          "204": {
-            "description": ""
-          },
-          "400": {
-            "description": ""
-          }
-        }
-      }
-    },
     "/api/OrderItems/UpdateQuantity/{id}": {
       "put": {
         "tags": [
@@ -241,6 +173,37 @@
                 "schema": {
                   "type": "integer",
                   "format": "int32"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/Orders/validate-voucher/{voucherCode}": {
+      "post": {
+        "tags": [
+          "Orders"
+        ],
+        "operationId": "ValidateVoucher",
+        "parameters": [
+          {
+            "name": "voucherCode",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "x-position": 1
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VoucherDto"
                 }
               }
             }
@@ -660,41 +623,177 @@
           }
         }
       }
+    },
+    "/api/AdminOrders/orders": {
+      "get": {
+        "tags": [
+          "AdminOrders"
+        ],
+        "operationId": "GetApiAdminOrdersOrders",
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminOrdersDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/AdminOrders/orders/{id}/status": {
+      "put": {
+        "tags": [
+          "AdminOrders"
+        ],
+        "operationId": "UpdateOrderStatus",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            },
+            "x-position": 1
+          }
+        ],
+        "requestBody": {
+          "x-name": "command",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateOrderStatusCommand"
+              }
+            }
+          },
+          "required": true,
+          "x-position": 2
+        },
+        "responses": {
+          "204": {
+            "description": ""
+          },
+          "400": {
+            "description": ""
+          }
+        }
+      }
+    },
+    "/api/AdminOrders/vouchers": {
+      "post": {
+        "tags": [
+          "AdminOrders"
+        ],
+        "operationId": "CreateVoucher",
+        "requestBody": {
+          "x-name": "command",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateVoucherCommand"
+              }
+            }
+          },
+          "required": true,
+          "x-position": 1
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "AdminOrders"
+        ],
+        "operationId": "GetApiAdminOrdersVouchers",
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/VoucherDto2"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/AdminOrders/vouchers/{id}": {
+      "delete": {
+        "tags": [
+          "AdminOrders"
+        ],
+        "operationId": "DeleteVoucher",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            },
+            "x-position": 1
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          },
+          "404": {
+            "description": ""
+          }
+        }
+      }
+    },
+    "/api/Auth/login": {
+      "post": {
+        "tags": [
+          "Auth"
+        ],
+        "operationId": "PostApiAuthLogin",
+        "requestBody": {
+          "x-name": "request",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LoginRequestDto"
+              }
+            }
+          },
+          "required": true,
+          "x-position": 1
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        }
+      }
     }
   },
   "components": {
     "schemas": {
-      "OrderStatus": {
-        "type": "string",
-        "description": "",
-        "x-enumNames": [
-          "Pending",
-          "Preparing",
-          "Ready",
-          "PickedUp",
-          "Cancelled"
-        ],
-        "enum": [
-          "Pending",
-          "Preparing",
-          "Ready",
-          "PickedUp",
-          "Cancelled"
-        ]
-      },
-      "UpdateOrderStatusCommand": {
-        "type": "object",
-        "additionalProperties": false,
-        "properties": {
-          "orderId": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "status": {
-            "type": "string"
-          }
-        }
-      },
       "UpdateOrderItemQuantityCommand": {
         "type": "object",
         "additionalProperties": false,
@@ -735,6 +834,24 @@
             }
           }
         }
+      },
+      "OrderStatus": {
+        "type": "string",
+        "description": "",
+        "x-enumNames": [
+          "Pending",
+          "Preparing",
+          "Ready",
+          "PickedUp",
+          "Cancelled"
+        ],
+        "enum": [
+          "Pending",
+          "Preparing",
+          "Ready",
+          "PickedUp",
+          "Cancelled"
+        ]
       },
       "OrderItemDto": {
         "type": "object",
@@ -824,6 +941,10 @@
             "type": "string",
             "nullable": true
           },
+          "voucherCode": {
+            "type": "string",
+            "nullable": true
+          },
           "orderItems": {
             "type": "array",
             "items": {
@@ -862,6 +983,16 @@
           },
           "modificationType": {
             "$ref": "#/components/schemas/ModificationType"
+          }
+        }
+      },
+      "VoucherDto": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "discountPercentage": {
+            "type": "number",
+            "format": "decimal"
           }
         }
       },
@@ -1161,6 +1292,177 @@
           "summary": {
             "type": "string",
             "nullable": true
+          }
+        }
+      },
+      "AdminOrdersDto": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "orders": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OrderDto"
+            }
+          },
+          "totalCount": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "OrderDto": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "customerId": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "status": {
+            "type": "string"
+          },
+          "totalPrice": {
+            "type": "number",
+            "format": "decimal"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "lastModified": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OrderItemDto2"
+            }
+          }
+        }
+      },
+      "OrderItemDto2": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "name": {
+            "type": "string"
+          },
+          "quantity": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "price": {
+            "type": "number",
+            "format": "decimal"
+          },
+          "modifications": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/IngredientModificationDto2"
+            }
+          }
+        }
+      },
+      "IngredientModificationDto2": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "type": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "extraPrice": {
+            "type": "number",
+            "format": "decimal",
+            "nullable": true
+          }
+        }
+      },
+      "UpdateOrderStatusCommand": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "orderId": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "status": {
+            "type": "string"
+          }
+        }
+      },
+      "CreateVoucherCommand": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "discountPercentage": {
+            "type": "number",
+            "format": "decimal"
+          },
+          "expiryDate": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "isUsed": {
+            "type": "boolean"
+          }
+        }
+      },
+      "VoucherDto2": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "code": {
+            "type": "string"
+          },
+          "discountPercentage": {
+            "type": "number",
+            "format": "decimal"
+          },
+          "expiryDate": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "isUsed": {
+            "type": "boolean"
+          }
+        }
+      },
+      "LoginRequestDto": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "email": {
+            "type": "string"
+          },
+          "password": {
+            "type": "string"
           }
         }
       }

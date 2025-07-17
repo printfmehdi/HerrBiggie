@@ -17,7 +17,7 @@ const ProductDetailPage = () => {
   const [cartItems, setCartItems] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
 
-  const productsClient = new ProductsClient();
+  const productsClient = new ProductsClient('https://herrbiggie-backend.onrender.com');
 
   useEffect(() => {
     const fetchProductDetails = async () => {

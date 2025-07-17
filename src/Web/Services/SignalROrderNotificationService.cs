@@ -1,7 +1,7 @@
-﻿using HerrBiggie.Application.Common.Interfaces;
+﻿using HerrBiggie.Application.Admin.Orders.Dtos;
+using HerrBiggie.Application.Common.Interfaces;
 using HerrBiggie.Domain.Entities.Orders;
 using HerrBiggie.Web.Constants;
-using HerrBiggie.Web.Dtos.Order;
 using Microsoft.AspNetCore.SignalR;
 
 namespace HerrBiggie.Web.Services;
@@ -15,11 +15,9 @@ public class SignalROrderNotificationService : IOrderNotificationService
         _hub = hub;
     }
 
-    public Task NotifyOrderCreatedAsync(
-        Order order,
-        CancellationToken ct)
+    private static OrderDto MapOrder(Order order)
     {
-        var oderCreatedSignal = new OrderDto
+        return new OrderDto
         {
             Id = order.Id,
             CustomerId = order.CustomerId,
@@ -27,13 +25,13 @@ public class SignalROrderNotificationService : IOrderNotificationService
             TotalPrice = order.TotalPrice,
             CreatedAt = order.Created,
             LastModified = order.LastModified,
-            Items = order.OrderItems.Select(i => new OrderDto.OrderItemDto
+            Items = order.OrderItems.Select(i => new OrderItemDto
             {
                 Id = i.Id,
                 Name = i.Product.Name,
                 Quantity = i.Quantity,
                 Price = i.UnitPrice,
-                Modifications = i.IngredientModifications.Select(m => new OrderDto.IngredientModificationDto
+                Modifications = i.IngredientModifications.Select(m => new IngredientModificationDto
                 {
                     Id = m.IngredientId,
                     Name = m.Ingredient.Name,
@@ -42,10 +40,29 @@ public class SignalROrderNotificationService : IOrderNotificationService
                 }).ToList()
             }).ToList()
         };
+    }
+
+    public Task NotifyOrderCreatedAsync(
+        Order order,
+        CancellationToken ct)
+    {
+        var signal = MapOrder(order);
 
         return _hub.Clients.All.SendAsync(
             SignalREvents.OrderCreated,
-            oderCreatedSignal,
+            signal,
+            ct);
+    }
+
+    public Task NotifyOrderUpdatedAsync(
+        Order order,
+        CancellationToken ct)
+    {
+        var signal = MapOrder(order);
+
+        return _hub.Clients.All.SendAsync(
+            SignalREvents.OrderUpdated,
+            signal,
             ct);
     }
 }

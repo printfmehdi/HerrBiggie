@@ -47,11 +47,11 @@
 .price-summary__value--total {
   font-size: 1.25rem;
   font-weight: 700;
-  color: #E63946;
+  color: var(--color-yellow);
 }
 
 .price-summary__free {
-  color: #2A9D8F;
+  color: var(--color-green);
   font-weight: 600;
 }
 
@@ -77,7 +77,7 @@
 
 .price-summary__progress {
   height: 100%;
-  background-color: #2A9D8F;
+  background-color: var(--color-green);
   border-radius: 9999px;
   transition: width 350ms ease-in-out;
 }
@@ -88,8 +88,8 @@
   justify-content: center;
   width: 100%;
   padding: 1rem;
-  background-color: #E63946;
-  color: white;
+  background-color: var(--color-yellow);
+  color: var(--color-dark-bg);
   border: none;
   font-size: 1rem;
   font-weight: 600;
@@ -98,7 +98,7 @@
 }
 
 .price-summary__checkout-btn:hover {
-  background-color: #d62f3c;
+  background-color: #ffda3b;
 }
 
 .price-summary__checkout-btn:active {
@@ -122,6 +122,38 @@
   border-radius: 50%;
   border-top-color: white;
   animation: spin 1s ease-in-out infinite;
+}
+
+.price-summary__voucher {
+  margin-bottom: 1rem;
+}
+
+.price-summary__voucher-input {
+  width: 100%;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid #F5F2EB;
+  border-radius: 0.5rem;
+  font-size: 1rem;
+}
+
+.price-summary__voucher-apply-btn {
+  margin-top: 0.5rem;
+  padding: 0.25rem 0.75rem;
+  background-color: var(--color-yellow);
+  border: none;
+  border-radius: 0.5rem;
+  font-size: 0.875rem;
+  cursor: pointer;
+}
+
+.price-summary__voucher-message {
+  margin-top: 0.25rem;
+  font-size: 0.875rem;
+  color: var(--color-green);
+}
+
+.price-summary__voucher-message.error {
+  color: var(--color-red);
 }
 
 @keyframes spin {

@@ -13,7 +13,7 @@ export default function ProductsPage() {
   useEffect(() => {
     const fetchProducts = async () => {
       try {
-        let client = new ProductsClient();
+        let client = new ProductsClient('https://herrbiggie-backend.onrender.com');
         const data = await client.getProducts();
         setProducts(data);
       } catch (error) {

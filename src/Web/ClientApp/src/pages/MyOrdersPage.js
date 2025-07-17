@@ -3,6 +3,7 @@ import './MyOrdersPage.css';
 import Header from '../components/Header';
 import BottomNavbar from '../components/BottomNavbar';
 import { OrdersClient } from "../web-api-client.ts";
+import { initializeSignalR, onOrderUpdated } from '../services/signalRService';
 
 const MyOrdersPage = () => {
   const [orders, setOrders] = useState([]);
@@ -12,9 +13,17 @@ const MyOrdersPage = () => {
     fetchOrders();
   }, []);
 
+  useEffect(() => {
+    initializeSignalR();
+    const unsubscribe = onOrderUpdated(order => {
+      setOrders(prev => prev.map(o => o.id === order.id ? { ...o, status: order.status } : o));
+    });
+    return () => unsubscribe();
+  }, []);
+
   const fetchOrders = async () => {
     try {
-      const client = new OrdersClient();
+      const client = new OrdersClient('https://herrbiggie-backend.onrender.com');
       const result = await client.getOrdersBySessionId();
       setOrders(result.orderItems || []);
       setTotalPrice(result.totalPriceOfAllOrders || 0);
@@ -24,13 +33,24 @@ const MyOrdersPage = () => {
   };
 
   const getStatusText = (status) => {
-    switch (status) {
-      case 0: return '⏳ Offen';
-      case 1: return '🍳 In Vorbereitung';
-      case 2: return '✅ Bereit zur Abholung';
-      case 3: return '🚚 Abgeholt';
-      case 4: return '❌ Storniert';
-      default: return '❓ Unbekannt';
+    const value =
+      typeof status === 'number'
+        ? ['Pending', 'Preparing', 'Ready', 'PickedUp', 'Cancelled'][status]
+        : status;
+
+    switch (value) {
+      case 'Pending':
+        return '⏳ Offen';
+      case 'Preparing':
+        return '🍳 In Vorbereitung';
+      case 'Ready':
+        return '✅ Bereit zur Abholung';
+      case 'PickedUp':
+        return '🚚 Abgeholt';
+      case 'Cancelled':
+        return '❌ Storniert';
+      default:
+        return '❓ Unbekannt';
     }
   };
 

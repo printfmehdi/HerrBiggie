@@ -139,8 +139,8 @@
 }
 
 .cart-item__remove-btn:hover {
-  background-color: rgba(230, 57, 70, 0.1);
-  color: #E63946;
+  background-color: rgba(255, 82, 82, 0.1);
+  color: var(--color-red);
 }
 
 .cart-item__remove-btn:active {

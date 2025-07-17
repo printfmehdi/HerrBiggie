@@ -1,5 +1,5 @@
 {
-  "name": "herrbeggie-admin-dashboard",
+  "name": "HerrBiggie-admin-dashboard",
   "private": true,
   "version": "1.0.0",
   "type": "module",
@@ -19,7 +19,8 @@
     "framer-motion": "^10.16.4",
     "react": "^18.2.0",
     "react-dom": "^18.2.0",
-    "react-router-dom": "^6.16.0"
+    "react-router-dom": "^6.16.0",
+    "recharts": "^2.9.0"
   },
   "devDependencies": {
     "@playwright/test": "^1.39.0",

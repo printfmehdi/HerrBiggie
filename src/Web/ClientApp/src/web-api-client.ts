@@ -10,92 +10,6 @@
 
 import followIfLoginRedirect from './components/api-authorization/followIfLoginRedirect';
 
-export class AdminOrdersClient {
-    private http: { fetch(url: RequestInfo, init?: RequestInit): Promise<Response> };
-    private baseUrl: string;
-    protected jsonParseReviver: ((key: string, value: any) => any) | undefined = undefined;
-
-    constructor(baseUrl?: string, http?: { fetch(url: RequestInfo, init?: RequestInit): Promise<Response> }) {
-        this.http = http ? http : window as any;
-        this.baseUrl = baseUrl !== undefined && baseUrl !== null ? baseUrl : "";
-    }
-
-    getApiAdminOrdersOrders(status: OrderStatus | null | undefined): Promise<void> {
-        let url_ = this.baseUrl + "/api/AdminOrders/orders?";
-        if (status !== undefined && status !== null)
-            url_ += "status=" + encodeURIComponent("" + status) + "&";
-        url_ = url_.replace(/[?&]$/, "");
-
-        let options_: RequestInit = {
-            method: "GET",
-            headers: {
-            }
-        };
-
-        return this.http.fetch(url_, options_).then((_response: Response) => {
-            return this.processGetApiAdminOrdersOrders(_response);
-        });
-    }
-
-    protected processGetApiAdminOrdersOrders(response: Response): Promise<void> {
-        followIfLoginRedirect(response);
-        const status = response.status;
-        let _headers: any = {}; if (response.headers && response.headers.forEach) { response.headers.forEach((v: any, k: any) => _headers[k] = v); };
-        if (status === 200) {
-            return response.text().then((_responseText) => {
-            return;
-            });
-        } else if (status !== 200 && status !== 204) {
-            return response.text().then((_responseText) => {
-            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
-            });
-        }
-        return Promise.resolve<void>(null as any);
-    }
-
-    updateOrderStatus(id: number, command: UpdateOrderStatusCommand): Promise<void> {
-        let url_ = this.baseUrl + "/api/AdminOrders/orders/{id}/status";
-        if (id === undefined || id === null)
-            throw new Error("The parameter 'id' must be defined.");
-        url_ = url_.replace("{id}", encodeURIComponent("" + id));
-        url_ = url_.replace(/[?&]$/, "");
-
-        const content_ = JSON.stringify(command);
-
-        let options_: RequestInit = {
-            body: content_,
-            method: "PUT",
-            headers: {
-                "Content-Type": "application/json",
-            }
-        };
-
-        return this.http.fetch(url_, options_).then((_response: Response) => {
-            return this.processUpdateOrderStatus(_response);
-        });
-    }
-
-    protected processUpdateOrderStatus(response: Response): Promise<void> {
-        followIfLoginRedirect(response);
-        const status = response.status;
-        let _headers: any = {}; if (response.headers && response.headers.forEach) { response.headers.forEach((v: any, k: any) => _headers[k] = v); };
-        if (status === 204) {
-            return response.text().then((_responseText) => {
-            return;
-            });
-        } else if (status === 400) {
-            return response.text().then((_responseText) => {
-            return throwException("A server side error occurred.", status, _responseText, _headers);
-            });
-        } else if (status !== 200 && status !== 204) {
-            return response.text().then((_responseText) => {
-            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
-            });
-        }
-        return Promise.resolve<void>(null as any);
-    }
-}
-
 export class OrderItemsClient {
     private http: { fetch(url: RequestInfo, init?: RequestInit): Promise<Response> };
     private baseUrl: string;
@@ -211,9 +125,11 @@ export class OrdersClient {
             }
         };
 
-        return this.http.fetch(url_, options_).then((_response: Response) => {
-            return this.processGetOrderDetails(_response);
-        });
+        return this.transformOptions(options_).then(transformedOptions => 
+            this.http.fetch(url_, transformedOptions).then((_response: Response) => {
+                return this.processGetOrderDetails(_response);
+            })
+        );
     }
 
     protected processGetOrderDetails(response: Response): Promise<OrderDetailsDto> {
@@ -247,10 +163,12 @@ export class OrdersClient {
             headers: {
             }
         };
-
-        return this.http.fetch(url_, options_).then((_response: Response) => {
-            return this.processDeleteOrder(_response);
-        });
+         
+        return this.transformOptions(options_).then(transformedOptions => 
+            this.http.fetch(url_, transformedOptions).then((_response: Response) => {
+                return this.processDeleteOrder(_response);
+            })
+        );
     }
 
     protected processDeleteOrder(response: Response): Promise<void> {
@@ -280,9 +198,11 @@ export class OrdersClient {
             }
         };
 
-        return this.http.fetch(url_, options_).then((_response: Response) => {
-            return this.processGetOrdersBySessionId(_response);
-        });
+        return this.transformOptions(options_).then(transformedOptions => 
+            this.http.fetch(url_, transformedOptions).then((_response: Response) => {
+                return this.processGetOrdersBySessionId(_response);
+            })
+        );
     }
 
     protected processGetOrdersBySessionId(response: Response): Promise<GetOrdersBySessionIdDto> {
@@ -319,9 +239,12 @@ export class OrdersClient {
             }
         };
 
-        return this.http.fetch(url_, options_).then((_response: Response) => {
-            return this.processCreateOrder(_response);
-        });
+
+        return this.transformOptions(options_).then(transformedOptions => 
+            this.http.fetch(url_, transformedOptions).then((_response: Response) => {
+                return this.processCreateOrder(_response);
+            })
+        );
     }
 
     protected processCreateOrder(response: Response): Promise<number> {
@@ -342,6 +265,51 @@ export class OrdersClient {
             });
         }
         return Promise.resolve<number>(null as any);
+    }
+
+    validateVoucher(voucherCode: string): Promise<VoucherDto> {
+        let url_ = this.baseUrl + "/api/Orders/validate-voucher/{voucherCode}";
+        if (voucherCode === undefined || voucherCode === null)
+            throw new Error("The parameter 'voucherCode' must be defined.");
+        url_ = url_.replace("{voucherCode}", encodeURIComponent("" + voucherCode));
+        url_ = url_.replace(/[?&]$/, "");
+
+        let options_: RequestInit = {
+            method: "POST",
+            headers: {
+                "Accept": "application/json"
+            }
+        };
+
+        return this.transformOptions(options_).then(transformedOptions => 
+            this.http.fetch(url_, transformedOptions).then((_response: Response) => {
+                return this.processValidateVoucher(_response);
+            })
+        );
+    }
+
+    protected processValidateVoucher(response: Response): Promise<VoucherDto> {
+        followIfLoginRedirect(response);
+        const status = response.status;
+        let _headers: any = {}; if (response.headers && response.headers.forEach) { response.headers.forEach((v: any, k: any) => _headers[k] = v); };
+        if (status === 200) {
+            return response.text().then((_responseText) => {
+            let result200: any = null;
+            let resultData200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result200 = VoucherDto.fromJS(resultData200);
+            return result200;
+            });
+        } else if (status !== 200 && status !== 204) {
+            return response.text().then((_responseText) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            });
+        }
+        return Promise.resolve<VoucherDto>(null as any);
+    }
+
+    protected transformOptions(options: RequestInit): Promise<RequestInit> {
+        options.credentials = "include";
+        return Promise.resolve(options);
     }
 }
 
@@ -912,52 +880,258 @@ export class WeatherForecastsClient {
     }
 }
 
-export enum OrderStatus {
-    Pending = "Pending",
-    Preparing = "Preparing",
-    Ready = "Ready",
-    PickedUp = "PickedUp",
-    Cancelled = "Cancelled",
-}
+export class AdminOrdersClient {
+    private http: { fetch(url: RequestInfo, init?: RequestInit): Promise<Response> };
+    private baseUrl: string;
+    protected jsonParseReviver: ((key: string, value: any) => any) | undefined = undefined;
 
-export class UpdateOrderStatusCommand implements IUpdateOrderStatusCommand {
-    orderId?: number;
-    status?: string;
+    constructor(baseUrl?: string, http?: { fetch(url: RequestInfo, init?: RequestInit): Promise<Response> }) {
+        this.http = http ? http : window as any;
+        this.baseUrl = baseUrl !== undefined && baseUrl !== null ? baseUrl : "";
+    }
 
-    constructor(data?: IUpdateOrderStatusCommand) {
-        if (data) {
-            for (var property in data) {
-                if (data.hasOwnProperty(property))
-                    (<any>this)[property] = (<any>data)[property];
+    getApiAdminOrdersOrders(): Promise<AdminOrdersDto> {
+        let url_ = this.baseUrl + "/api/AdminOrders/orders";
+        url_ = url_.replace(/[?&]$/, "");
+
+        let options_: RequestInit = {
+            method: "GET",
+            headers: {
+                "Accept": "application/json"
             }
+        };
+
+        return this.http.fetch(url_, options_).then((_response: Response) => {
+            return this.processGetApiAdminOrdersOrders(_response);
+        });
+    }
+
+    protected processGetApiAdminOrdersOrders(response: Response): Promise<AdminOrdersDto> {
+        followIfLoginRedirect(response);
+        const status = response.status;
+        let _headers: any = {}; if (response.headers && response.headers.forEach) { response.headers.forEach((v: any, k: any) => _headers[k] = v); };
+        if (status === 200) {
+            return response.text().then((_responseText) => {
+            let result200: any = null;
+            let resultData200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result200 = AdminOrdersDto.fromJS(resultData200);
+            return result200;
+            });
+        } else if (status !== 200 && status !== 204) {
+            return response.text().then((_responseText) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            });
         }
+        return Promise.resolve<AdminOrdersDto>(null as any);
     }
 
-    init(_data?: any) {
-        if (_data) {
-            this.orderId = _data["orderId"];
-            this.status = _data["status"];
+    updateOrderStatus(id: number, command: UpdateOrderStatusCommand): Promise<void> {
+        let url_ = this.baseUrl + "/api/AdminOrders/orders/{id}/status";
+        if (id === undefined || id === null)
+            throw new Error("The parameter 'id' must be defined.");
+        url_ = url_.replace("{id}", encodeURIComponent("" + id));
+        url_ = url_.replace(/[?&]$/, "");
+
+        const content_ = JSON.stringify(command);
+
+        let options_: RequestInit = {
+            body: content_,
+            method: "PUT",
+            headers: {
+                "Content-Type": "application/json",
+            }
+        };
+
+        return this.http.fetch(url_, options_).then((_response: Response) => {
+            return this.processUpdateOrderStatus(_response);
+        });
+    }
+
+    protected processUpdateOrderStatus(response: Response): Promise<void> {
+        followIfLoginRedirect(response);
+        const status = response.status;
+        let _headers: any = {}; if (response.headers && response.headers.forEach) { response.headers.forEach((v: any, k: any) => _headers[k] = v); };
+        if (status === 204) {
+            return response.text().then((_responseText) => {
+            return;
+            });
+        } else if (status === 400) {
+            return response.text().then((_responseText) => {
+            return throwException("A server side error occurred.", status, _responseText, _headers);
+            });
+        } else if (status !== 200 && status !== 204) {
+            return response.text().then((_responseText) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            });
         }
+        return Promise.resolve<void>(null as any);
     }
 
-    static fromJS(data: any): UpdateOrderStatusCommand {
-        data = typeof data === 'object' ? data : {};
-        let result = new UpdateOrderStatusCommand();
-        result.init(data);
-        return result;
+    createVoucher(command: CreateVoucherCommand): Promise<number> {
+        let url_ = this.baseUrl + "/api/AdminOrders/vouchers";
+        url_ = url_.replace(/[?&]$/, "");
+
+        const content_ = JSON.stringify(command);
+
+        let options_: RequestInit = {
+            body: content_,
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+                "Accept": "application/json"
+            }
+        };
+
+        return this.http.fetch(url_, options_).then((_response: Response) => {
+            return this.processCreateVoucher(_response);
+        });
     }
 
-    toJSON(data?: any) {
-        data = typeof data === 'object' ? data : {};
-        data["orderId"] = this.orderId;
-        data["status"] = this.status;
-        return data;
+    protected processCreateVoucher(response: Response): Promise<number> {
+        followIfLoginRedirect(response);
+        const status = response.status;
+        let _headers: any = {}; if (response.headers && response.headers.forEach) { response.headers.forEach((v: any, k: any) => _headers[k] = v); };
+        if (status === 201) {
+            return response.text().then((_responseText) => {
+            let result201: any = null;
+            let resultData201 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+                result201 = resultData201 !== undefined ? resultData201 : <any>null;
+    
+            return result201;
+            });
+        } else if (status !== 200 && status !== 204) {
+            return response.text().then((_responseText) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            });
+        }
+        return Promise.resolve<number>(null as any);
+    }
+
+    getApiAdminOrdersVouchers(): Promise<VoucherDto2[]> {
+        let url_ = this.baseUrl + "/api/AdminOrders/vouchers";
+        url_ = url_.replace(/[?&]$/, "");
+
+        let options_: RequestInit = {
+            method: "GET",
+            headers: {
+                "Accept": "application/json"
+            }
+        };
+
+        return this.http.fetch(url_, options_).then((_response: Response) => {
+            return this.processGetApiAdminOrdersVouchers(_response);
+        });
+    }
+
+    protected processGetApiAdminOrdersVouchers(response: Response): Promise<VoucherDto2[]> {
+        followIfLoginRedirect(response);
+        const status = response.status;
+        let _headers: any = {}; if (response.headers && response.headers.forEach) { response.headers.forEach((v: any, k: any) => _headers[k] = v); };
+        if (status === 200) {
+            return response.text().then((_responseText) => {
+            let result200: any = null;
+            let resultData200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            if (Array.isArray(resultData200)) {
+                result200 = [] as any;
+                for (let item of resultData200)
+                    result200!.push(VoucherDto2.fromJS(item));
+            }
+            else {
+                result200 = <any>null;
+            }
+            return result200;
+            });
+        } else if (status !== 200 && status !== 204) {
+            return response.text().then((_responseText) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            });
+        }
+        return Promise.resolve<VoucherDto2[]>(null as any);
+    }
+
+    deleteVoucher(id: number): Promise<void> {
+        let url_ = this.baseUrl + "/api/AdminOrders/vouchers/{id}";
+        if (id === undefined || id === null)
+            throw new Error("The parameter 'id' must be defined.");
+        url_ = url_.replace("{id}", encodeURIComponent("" + id));
+        url_ = url_.replace(/[?&]$/, "");
+
+        let options_: RequestInit = {
+            method: "DELETE",
+            headers: {
+            }
+        };
+
+        return this.http.fetch(url_, options_).then((_response: Response) => {
+            return this.processDeleteVoucher(_response);
+        });
+    }
+
+    protected processDeleteVoucher(response: Response): Promise<void> {
+        followIfLoginRedirect(response);
+        const status = response.status;
+        let _headers: any = {}; if (response.headers && response.headers.forEach) { response.headers.forEach((v: any, k: any) => _headers[k] = v); };
+        if (status === 204) {
+            return response.text().then((_responseText) => {
+            return;
+            });
+        } else if (status === 404) {
+            return response.text().then((_responseText) => {
+            return throwException("A server side error occurred.", status, _responseText, _headers);
+            });
+        } else if (status !== 200 && status !== 204) {
+            return response.text().then((_responseText) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            });
+        }
+        return Promise.resolve<void>(null as any);
     }
 }
 
-export interface IUpdateOrderStatusCommand {
-    orderId?: number;
-    status?: string;
+export class AuthClient {
+    private http: { fetch(url: RequestInfo, init?: RequestInit): Promise<Response> };
+    private baseUrl: string;
+    protected jsonParseReviver: ((key: string, value: any) => any) | undefined = undefined;
+
+    constructor(baseUrl?: string, http?: { fetch(url: RequestInfo, init?: RequestInit): Promise<Response> }) {
+        this.http = http ? http : window as any;
+        this.baseUrl = baseUrl !== undefined && baseUrl !== null ? baseUrl : "";
+    }
+
+    postApiAuthLogin(request: LoginRequestDto): Promise<void> {
+        let url_ = this.baseUrl + "/api/Auth/login";
+        url_ = url_.replace(/[?&]$/, "");
+
+        const content_ = JSON.stringify(request);
+
+        let options_: RequestInit = {
+            body: content_,
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+            }
+        };
+
+        return this.http.fetch(url_, options_).then((_response: Response) => {
+            return this.processPostApiAuthLogin(_response);
+        });
+    }
+
+    protected processPostApiAuthLogin(response: Response): Promise<void> {
+        followIfLoginRedirect(response);
+        const status = response.status;
+        let _headers: any = {}; if (response.headers && response.headers.forEach) { response.headers.forEach((v: any, k: any) => _headers[k] = v); };
+        if (status === 200) {
+            return response.text().then((_responseText) => {
+            return;
+            });
+        } else if (status !== 200 && status !== 204) {
+            return response.text().then((_responseText) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            });
+        }
+        return Promise.resolve<void>(null as any);
+    }
 }
 
 export class UpdateOrderItemQuantityCommand implements IUpdateOrderItemQuantityCommand {
@@ -1058,6 +1232,14 @@ export interface IOrderDetailsDto {
     totalPrice?: number;
     status?: OrderStatus;
     items?: OrderItemDto[];
+}
+
+export enum OrderStatus {
+    Pending = "Pending",
+    Preparing = "Preparing",
+    Ready = "Ready",
+    PickedUp = "PickedUp",
+    Cancelled = "Cancelled",
 }
 
 export class OrderItemDto implements IOrderItemDto {
@@ -1227,6 +1409,7 @@ export interface IGetOrdersBySessionIdDto {
 
 export class CreateOrderCommand implements ICreateOrderCommand {
     sessionId?: string | undefined;
+    voucherCode?: string | undefined;
     orderItems?: CreateOrderItemDto[];
 
     constructor(data?: ICreateOrderCommand) {
@@ -1241,6 +1424,7 @@ export class CreateOrderCommand implements ICreateOrderCommand {
     init(_data?: any) {
         if (_data) {
             this.sessionId = _data["sessionId"];
+            this.voucherCode = _data["voucherCode"];
             if (Array.isArray(_data["orderItems"])) {
                 this.orderItems = [] as any;
                 for (let item of _data["orderItems"])
@@ -1259,6 +1443,7 @@ export class CreateOrderCommand implements ICreateOrderCommand {
     toJSON(data?: any) {
         data = typeof data === 'object' ? data : {};
         data["sessionId"] = this.sessionId;
+        data["voucherCode"] = this.voucherCode;
         if (Array.isArray(this.orderItems)) {
             data["orderItems"] = [];
             for (let item of this.orderItems)
@@ -1270,6 +1455,7 @@ export class CreateOrderCommand implements ICreateOrderCommand {
 
 export interface ICreateOrderCommand {
     sessionId?: string | undefined;
+    voucherCode?: string | undefined;
     orderItems?: CreateOrderItemDto[];
 }
 
@@ -1363,6 +1549,42 @@ export class IngredientModificationDto implements IIngredientModificationDto {
 export interface IIngredientModificationDto {
     ingredientId?: number;
     modificationType?: ModificationType;
+}
+
+export class VoucherDto implements IVoucherDto {
+    discountPercentage?: number;
+
+    constructor(data?: IVoucherDto) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (<any>this)[property] = (<any>data)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            this.discountPercentage = _data["discountPercentage"];
+        }
+    }
+
+    static fromJS(data: any): VoucherDto {
+        data = typeof data === 'object' ? data : {};
+        let result = new VoucherDto();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        data["discountPercentage"] = this.discountPercentage;
+        return data;
+    }
+}
+
+export interface IVoucherDto {
+    discountPercentage?: number;
 }
 
 export class ProductDto implements IProductDto {
@@ -2050,6 +2272,410 @@ export interface IWeatherForecast {
     temperatureC?: number;
     temperatureF?: number;
     summary?: string | undefined;
+}
+
+export class AdminOrdersDto implements IAdminOrdersDto {
+    orders?: OrderDto[];
+    totalCount?: number;
+
+    constructor(data?: IAdminOrdersDto) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (<any>this)[property] = (<any>data)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            if (Array.isArray(_data["orders"])) {
+                this.orders = [] as any;
+                for (let item of _data["orders"])
+                    this.orders!.push(OrderDto.fromJS(item));
+            }
+            this.totalCount = _data["totalCount"];
+        }
+    }
+
+    static fromJS(data: any): AdminOrdersDto {
+        data = typeof data === 'object' ? data : {};
+        let result = new AdminOrdersDto();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        if (Array.isArray(this.orders)) {
+            data["orders"] = [];
+            for (let item of this.orders)
+                data["orders"].push(item.toJSON());
+        }
+        data["totalCount"] = this.totalCount;
+        return data;
+    }
+}
+
+export interface IAdminOrdersDto {
+    orders?: OrderDto[];
+    totalCount?: number;
+}
+
+export class OrderDto implements IOrderDto {
+    id?: number;
+    customerId?: number;
+    status?: string;
+    totalPrice?: number;
+    createdAt?: Date;
+    lastModified?: Date | undefined;
+    items?: OrderItemDto2[];
+
+    constructor(data?: IOrderDto) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (<any>this)[property] = (<any>data)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            this.id = _data["id"];
+            this.customerId = _data["customerId"];
+            this.status = _data["status"];
+            this.totalPrice = _data["totalPrice"];
+            this.createdAt = _data["createdAt"] ? new Date(_data["createdAt"].toString()) : <any>undefined;
+            this.lastModified = _data["lastModified"] ? new Date(_data["lastModified"].toString()) : <any>undefined;
+            if (Array.isArray(_data["items"])) {
+                this.items = [] as any;
+                for (let item of _data["items"])
+                    this.items!.push(OrderItemDto2.fromJS(item));
+            }
+        }
+    }
+
+    static fromJS(data: any): OrderDto {
+        data = typeof data === 'object' ? data : {};
+        let result = new OrderDto();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        data["id"] = this.id;
+        data["customerId"] = this.customerId;
+        data["status"] = this.status;
+        data["totalPrice"] = this.totalPrice;
+        data["createdAt"] = this.createdAt ? this.createdAt.toISOString() : <any>undefined;
+        data["lastModified"] = this.lastModified ? this.lastModified.toISOString() : <any>undefined;
+        if (Array.isArray(this.items)) {
+            data["items"] = [];
+            for (let item of this.items)
+                data["items"].push(item.toJSON());
+        }
+        return data;
+    }
+}
+
+export interface IOrderDto {
+    id?: number;
+    customerId?: number;
+    status?: string;
+    totalPrice?: number;
+    createdAt?: Date;
+    lastModified?: Date | undefined;
+    items?: OrderItemDto2[];
+}
+
+export class OrderItemDto2 implements IOrderItemDto2 {
+    id?: number;
+    name?: string;
+    quantity?: number;
+    price?: number;
+    modifications?: IngredientModificationDto2[];
+
+    constructor(data?: IOrderItemDto2) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (<any>this)[property] = (<any>data)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            this.id = _data["id"];
+            this.name = _data["name"];
+            this.quantity = _data["quantity"];
+            this.price = _data["price"];
+            if (Array.isArray(_data["modifications"])) {
+                this.modifications = [] as any;
+                for (let item of _data["modifications"])
+                    this.modifications!.push(IngredientModificationDto2.fromJS(item));
+            }
+        }
+    }
+
+    static fromJS(data: any): OrderItemDto2 {
+        data = typeof data === 'object' ? data : {};
+        let result = new OrderItemDto2();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        data["id"] = this.id;
+        data["name"] = this.name;
+        data["quantity"] = this.quantity;
+        data["price"] = this.price;
+        if (Array.isArray(this.modifications)) {
+            data["modifications"] = [];
+            for (let item of this.modifications)
+                data["modifications"].push(item.toJSON());
+        }
+        return data;
+    }
+}
+
+export interface IOrderItemDto2 {
+    id?: number;
+    name?: string;
+    quantity?: number;
+    price?: number;
+    modifications?: IngredientModificationDto2[];
+}
+
+export class IngredientModificationDto2 implements IIngredientModificationDto2 {
+    id?: number;
+    type?: string;
+    name?: string;
+    extraPrice?: number | undefined;
+
+    constructor(data?: IIngredientModificationDto2) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (<any>this)[property] = (<any>data)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            this.id = _data["id"];
+            this.type = _data["type"];
+            this.name = _data["name"];
+            this.extraPrice = _data["extraPrice"];
+        }
+    }
+
+    static fromJS(data: any): IngredientModificationDto2 {
+        data = typeof data === 'object' ? data : {};
+        let result = new IngredientModificationDto2();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        data["id"] = this.id;
+        data["type"] = this.type;
+        data["name"] = this.name;
+        data["extraPrice"] = this.extraPrice;
+        return data;
+    }
+}
+
+export interface IIngredientModificationDto2 {
+    id?: number;
+    type?: string;
+    name?: string;
+    extraPrice?: number | undefined;
+}
+
+export class UpdateOrderStatusCommand implements IUpdateOrderStatusCommand {
+    orderId?: number;
+    status?: string;
+
+    constructor(data?: IUpdateOrderStatusCommand) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (<any>this)[property] = (<any>data)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            this.orderId = _data["orderId"];
+            this.status = _data["status"];
+        }
+    }
+
+    static fromJS(data: any): UpdateOrderStatusCommand {
+        data = typeof data === 'object' ? data : {};
+        let result = new UpdateOrderStatusCommand();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        data["orderId"] = this.orderId;
+        data["status"] = this.status;
+        return data;
+    }
+}
+
+export interface IUpdateOrderStatusCommand {
+    orderId?: number;
+    status?: string;
+}
+
+export class CreateVoucherCommand implements ICreateVoucherCommand {
+    code?: string;
+    discountPercentage?: number;
+    expiryDate?: Date | undefined;
+    isUsed?: boolean;
+
+    constructor(data?: ICreateVoucherCommand) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (<any>this)[property] = (<any>data)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            this.code = _data["code"];
+            this.discountPercentage = _data["discountPercentage"];
+            this.expiryDate = _data["expiryDate"] ? new Date(_data["expiryDate"].toString()) : <any>undefined;
+            this.isUsed = _data["isUsed"];
+        }
+    }
+
+    static fromJS(data: any): CreateVoucherCommand {
+        data = typeof data === 'object' ? data : {};
+        let result = new CreateVoucherCommand();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        data["code"] = this.code;
+        data["discountPercentage"] = this.discountPercentage;
+        data["expiryDate"] = this.expiryDate ? this.expiryDate.toISOString() : <any>undefined;
+        data["isUsed"] = this.isUsed;
+        return data;
+    }
+}
+
+export interface ICreateVoucherCommand {
+    code?: string;
+    discountPercentage?: number;
+    expiryDate?: Date | undefined;
+    isUsed?: boolean;
+}
+
+export class VoucherDto2 implements IVoucherDto2 {
+    id?: number;
+    code?: string;
+    discountPercentage?: number;
+    expiryDate?: Date | undefined;
+    isUsed?: boolean;
+
+    constructor(data?: IVoucherDto2) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (<any>this)[property] = (<any>data)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            this.id = _data["id"];
+            this.code = _data["code"];
+            this.discountPercentage = _data["discountPercentage"];
+            this.expiryDate = _data["expiryDate"] ? new Date(_data["expiryDate"].toString()) : <any>undefined;
+            this.isUsed = _data["isUsed"];
+        }
+    }
+
+    static fromJS(data: any): VoucherDto2 {
+        data = typeof data === 'object' ? data : {};
+        let result = new VoucherDto2();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        data["id"] = this.id;
+        data["code"] = this.code;
+        data["discountPercentage"] = this.discountPercentage;
+        data["expiryDate"] = this.expiryDate ? this.expiryDate.toISOString() : <any>undefined;
+        data["isUsed"] = this.isUsed;
+        return data;
+    }
+}
+
+export interface IVoucherDto2 {
+    id?: number;
+    code?: string;
+    discountPercentage?: number;
+    expiryDate?: Date | undefined;
+    isUsed?: boolean;
+}
+
+export class LoginRequestDto implements ILoginRequestDto {
+    email?: string;
+    password?: string;
+
+    constructor(data?: ILoginRequestDto) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (<any>this)[property] = (<any>data)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            this.email = _data["email"];
+            this.password = _data["password"];
+        }
+    }
+
+    static fromJS(data: any): LoginRequestDto {
+        data = typeof data === 'object' ? data : {};
+        let result = new LoginRequestDto();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        data["email"] = this.email;
+        data["password"] = this.password;
+        return data;
+    }
+}
+
+export interface ILoginRequestDto {
+    email?: string;
+    password?: string;
 }
 
 export class SwaggerException extends Error {

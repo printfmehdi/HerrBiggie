@@ -1,4 +1,4 @@
-# HerrBeggie Admin/Kitchen Dashboard - Todo List
+# HerrBiggie Admin/Kitchen Dashboard - Todo List
 
 ## Phase 1: Project setup and scaffolding
 - [x] Create project directory structure

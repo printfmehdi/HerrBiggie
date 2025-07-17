@@ -1,4 +1,4 @@
-# HerrBeggie Style Guide
+# HerrBiggie Style Guide
 
 ## Brand Colors
 

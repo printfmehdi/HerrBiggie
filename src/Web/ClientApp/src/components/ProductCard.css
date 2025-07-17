@@ -111,18 +111,18 @@
 
 .product-card__button--customize {
   background-color: transparent;
-  border: 1px solid #E63946;
-  color: #E63946;
+  border: 1px solid var(--color-purple);
+  color: var(--color-purple);
   flex: 1;
 }
 
 .product-card__button--customize:hover {
-  background-color: rgba(230, 57, 70, 0.05);
+  background-color: rgba(162, 89, 255, 0.1);
 }
 
 .product-card__button--add {
-  background-color: #E63946;
-  color: white;
+  background-color: var(--color-yellow);
+  color: var(--color-dark-bg);
   flex: 1;
   display: flex;
   align-items: center;
@@ -131,7 +131,7 @@
 }
 
 .product-card__button--add:hover {
-  background-color: #d62f3c;
+  background-color: #ffda3b;
   transform: scale(1.03);
 }
 

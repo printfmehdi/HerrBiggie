@@ -50,3 +50,11 @@ export interface DashboardSettings {
   darkMode: boolean;
 }
 
+
+export interface Voucher {
+  id: number;
+  code: string;
+  discountPercentage: number;
+  expiryDate?: string;
+  isUsed: boolean;
+}

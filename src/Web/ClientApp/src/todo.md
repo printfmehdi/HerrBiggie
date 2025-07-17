@@ -1,4 +1,4 @@
-# HerrBeggie UI Design Todo List
+# HerrBiggie UI Design Todo List
 
 ## Analysis
 - [x] Review app structure and routing

@@ -1,8 +1,8 @@
-# HerrBeggie - Mobile-First Döner Ordering Web App
+# HerrBiggie - Mobile-First Döner Ordering Web App
 
 ## Projektübersicht
 
-HerrBeggie ist eine moderne, mobile-first Webanwendung für die Bestellung von Döner-Produkten. Die Anwendung ermöglicht es Benutzern, das Menü anzusehen, Zutaten anzupassen, Produkte zum Warenkorb hinzuzufügen und Bestellungen aufzugeben - alles von einem Smartphone aus.
+HerrBiggie ist eine moderne, mobile-first Webanwendung für die Bestellung von Döner-Produkten. Die Anwendung ermöglicht es Benutzern, das Menü anzusehen, Zutaten anzupassen, Produkte zum Warenkorb hinzuzufügen und Bestellungen aufzugeben - alles von einem Smartphone aus.
 
 ## Design-Philosophie
 
@@ -56,7 +56,7 @@ Das Design folgt einem minimalistischen, sauberen Ansatz mit:
 ## Projektstruktur
 
 ```
-herrbeggie/
+HerrBiggie/
 ├── components/         # Wiederverwendbare UI-Komponenten
 │   ├── ProductCard.js
 │   ├── ProductCard.css

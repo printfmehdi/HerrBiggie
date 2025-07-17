@@ -1,19 +1,28 @@
-/* Global styles for HerrBeggie application */
+/* Global styles for HerrBiggie application */
+@import url('https://fonts.googleapis.com/css2?family=Bangers&family=Inter:wght@400;500;700&display=swap');
 
 :root {
-  /* Primary Colors */
-  --color-primary: #E63946;
-  --color-secondary: #2A9D8F;
-  
+  /* Brand Colors based on Herr Biggie kiosk */
+  --color-yellow: #FFC107;
+  --color-purple: #A259FF;
+  --color-green: #00C853;
+  --color-red: #FF5252;
+  --color-dark-bg: #222222;
+  --color-light-bg: #F5F5F5;
+
+  /* Mapped legacy variables for existing styles */
+  --color-primary: var(--color-yellow);
+  --color-secondary: var(--color-purple);
+
   /* Neutral Colors */
-  --color-bg-light: #F8F9FA;
-  --color-bg-beige: #F5F2EB;
-  --color-text-dark: #212529;
+  --color-bg-light: var(--color-light-bg);
+  --color-bg-beige: var(--color-light-bg);
+  --color-text-dark: var(--color-dark-bg);
   --color-text-gray: #6C757D;
-  
+
   /* Accent Colors */
-  --color-accent-yellow: #F4A261;
-  --color-accent-blue: #457B9D;
+  --color-accent-yellow: var(--color-yellow);
+  --color-accent-blue: var(--color-green);
   
   /* Spacing */
   --space-xs: 0.25rem;

@@ -6,76 +6,69 @@ import { Order, OrderStatus } from '../types';
 import { formatTimeSince, formatCurrency } from '../utils/formatters';
 
 const DashboardPage = () => {
-  const [activeOrderCount, setActiveOrderCount] = useState(0);
-  const [timerRunning, setTimerRunning] = useState(false);
-  const [timerValue, setTimerValue] = useState(900); // 15 minutes in seconds
-  
-  // Get orders data using custom hook
-  const { 
-    orders, 
-    isLoading, 
-    error, 
+  const [aktiveBestellungen, setAktiveBestellungen] = useState(0);
+  const [timerLaeuft, setTimerLaeuft] = useState(false);
+  const [timerWert, setTimerWert] = useState(900); // 15 Minuten in Sekunden
+
+  const {
+    orders,
+    isLoading,
+    error,
     updateOrderStatus,
     isSignalRConnected
   } = useOrders();
 
-  // Update active order count when orders change
   useEffect(() => {
-    const activeOrders = orders.filter(order => order.status !== 'PickedUp');
-    setActiveOrderCount(activeOrders.length);
+    const aktiv = orders.filter(order => order.status !== 'PickedUp');
+    setAktiveBestellungen(aktiv.length);
   }, [orders]);
 
-  // Timer functionality
   useEffect(() => {
     let interval: NodeJS.Timeout;
-    
-    if (timerRunning && timerValue > 0) {
+
+    if (timerLaeuft && timerWert > 0) {
       interval = setInterval(() => {
-        setTimerValue(prev => prev - 1);
+        setTimerWert(prev => prev - 1);
       }, 1000);
-    } else if (timerValue === 0) {
-      setTimerRunning(false);
+    } else if (timerWert === 0) {
+      setTimerLaeuft(false);
     }
-    
+
     return () => clearInterval(interval);
-  }, [timerRunning, timerValue]);
+  }, [timerLaeuft, timerWert]);
 
-  // Format timer value
-  const formatTime = (seconds: number) => {
-    const mins = Math.floor(seconds / 60);
-    const secs = seconds % 60;
-    return `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+  const formatTime = (sekunden: number) => {
+    const min = Math.floor(sekunden / 60);
+    const sek = sekunden % 60;
+    return `${min.toString().padStart(2, '0')}:${sek.toString().padStart(2, '0')}`;
   };
 
-  // Handle timer controls
-  const startTimer = () => setTimerRunning(true);
+  const startTimer = () => setTimerLaeuft(true);
   const resetTimer = () => {
-    setTimerRunning(false);
-    setTimerValue(900); // Reset to 15 minutes
+    setTimerLaeuft(false);
+    setTimerWert(900);
   };
 
-  // Filter orders by status
   const getOrdersByStatus = (status: OrderStatus) => {
     return orders.filter(order => order.status === status);
   };
 
-  // Render order card
   const renderOrderCard = (order: Order) => (
     <div key={order.id} className="card bg-bg-beige dark:bg-neutral-700 cursor-pointer hover:shadow-lg transition-shadow">
       <Link to={`/admin/orders/${order.id}`} className="block">
         <div className="flex justify-between items-start">
-          <h3 className="text-lg font-semibold">Order #{order.id}</h3>
+          <h3 className="text-lg font-semibold">Bestellung #{order.id}</h3>
           <span className="text-sm text-text-gray dark:text-gray-300">{formatTimeSince(order.createdAt)}</span>
         </div>
         <p className="text-sm text-text-gray dark:text-gray-300 mt-1">
-          {order.items.reduce((sum, item) => sum + item.quantity, 0)} items · {formatCurrency(order.totalPrice)}
+          {order.items.reduce((sum, item) => sum + item.quantity, 0)} Artikel · {formatCurrency(order.totalPrice)}
         </p>
         {order.items.some(item => item.modifications) && (
           <div className="mt-2 flex flex-wrap gap-1">
-            {order.items.flatMap(item => 
+            {order.items.flatMap(item =>
               item.modifications?.map(mod => (
-                <span 
-                  key={mod.id} 
+                <span
+                  key={mod.id}
                   className={`badge ${mod.type === 'added' ? 'badge-added' : 'badge-removed'}`}
                 >
                   {mod.type === 'added' ? '+' : '–'} {mod.name}
@@ -87,27 +80,27 @@ const DashboardPage = () => {
       </Link>
       <div className="mt-3 flex justify-end">
         {order.status === 'Pending' && (
-          <button 
+          <button
             onClick={() => updateOrderStatus(order.id, 'Preparing')}
             className="btn btn-primary py-1 px-3 text-sm"
           >
-            Start Preparing
+            Vorbereitung starten
           </button>
         )}
         {order.status === 'Preparing' && (
-          <button 
+          <button
             onClick={() => updateOrderStatus(order.id, 'Ready')}
             className="btn btn-primary py-1 px-3 text-sm"
           >
-            Mark Ready
+            Als bereit markieren
           </button>
         )}
         {order.status === 'Ready' && (
-          <button 
+          <button
             onClick={() => updateOrderStatus(order.id, 'PickedUp')}
             className="btn btn-primary py-1 px-3 text-sm"
           >
-            Mark PickedUp
+            Als abgeholt markieren
           </button>
         )}
       </div>
@@ -118,7 +111,7 @@ const DashboardPage = () => {
     <Layout>
       <div className="mb-6">
         <div className="flex justify-between items-center">
-          <h1 className="text-2xl font-bold">Kitchen Dashboard</h1>
+          <h1 className="text-2xl font-bold">Dashboard</h1>
           <div className="flex items-center space-x-3">
             {isSignalRConnected ? (
               <span className="text-green-500 flex items-center">
@@ -132,55 +125,31 @@ const DashboardPage = () => {
               </span>
             )}
             <div className="bg-primary text-white px-3 py-1 rounded-full text-sm font-medium">
-              {activeOrderCount} Active Orders
+              {aktiveBestellungen} aktive Bestellungen
             </div>
           </div>
         </div>
-        <p className="text-text-gray dark:text-gray-300">Manage and track customer orders in real-time</p>
       </div>
-
-      {/* Kitchen Timer */}
-      {/* <div className="mb-6 p-4 bg-white dark:bg-neutral-800 rounded-xl shadow-md">
-        <div className="text-center">
-          <h2 className="text-lg font-semibold mb-2">Kitchen Timer</h2>
-          <div className="text-3xl font-bold text-primary">{formatTime(Math.floor(timerValue / 60))}:{formatTime(timerValue % 60)}</div>
-          <div className="mt-2 flex justify-center space-x-2">
-            <button 
-              onClick={timerRunning ? () => setTimerRunning(false) : startTimer}
-              className="btn btn-primary py-1 px-3"
-            >
-              {timerRunning ? 'Pause' : 'Start'}
-            </button>
-            <button 
-              onClick={resetTimer}
-              className="btn bg-gray-200 text-text-dark hover:bg-gray-300 py-1 px-3"
-            >
-              Reset
-            </button>
-          </div>
-        </div>
-      </div> */}
 
       {isLoading ? (
         <div className="flex justify-center items-center h-64">
           <div className="text-center">
             <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-primary mx-auto"></div>
-            <p className="mt-4 text-text-gray dark:text-gray-300">Loading orders...</p>
+            <p className="mt-4 text-text-gray dark:text-gray-300">Bestellungen werden geladen...</p>
           </div>
         </div>
       ) : error ? (
         <div className="bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-100 p-4 rounded-md">
-          <h2 className="text-lg font-semibold">Error</h2>
-          <p>{error instanceof Error ? error.message : 'Failed to load orders'}</p>
+          <h2 className="text-lg font-semibold">Fehler</h2>
+          <p>{error instanceof Error ? error.message : 'Bestellungen konnten nicht geladen werden'}</p>
         </div>
       ) : (
-        /* Order Board (Kanban) */
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-          {/* Pending Column */}
+          {/* Offen */}
           <div className="bg-white dark:bg-neutral-800 rounded-xl shadow-md p-4">
             <h2 className="text-lg font-semibold mb-3 flex items-center">
               <span className="w-3 h-3 bg-yellow-400 rounded-full mr-2"></span>
-              Pending
+              Offen
               <span className="ml-2 text-sm bg-gray-200 dark:bg-gray-700 px-2 py-0.5 rounded-full">
                 {getOrdersByStatus('Pending').length}
               </span>
@@ -188,16 +157,16 @@ const DashboardPage = () => {
             <div className="space-y-3">
               {getOrdersByStatus('Pending').map(order => renderOrderCard(order))}
               {getOrdersByStatus('Pending').length === 0 && (
-                <p className="text-text-gray dark:text-gray-400 text-center py-4">No pending orders</p>
+                <p className="text-text-gray dark:text-gray-400 text-center py-4">Keine offenen Bestellungen</p>
               )}
             </div>
           </div>
 
-          {/* Preparing Column */}
+          {/* In Vorbereitung */}
           <div className="bg-white dark:bg-neutral-800 rounded-xl shadow-md p-4">
             <h2 className="text-lg font-semibold mb-3 flex items-center">
               <span className="w-3 h-3 bg-blue-500 rounded-full mr-2"></span>
-              Preparing
+              In Vorbereitung
               <span className="ml-2 text-sm bg-gray-200 dark:bg-gray-700 px-2 py-0.5 rounded-full">
                 {getOrdersByStatus('Preparing').length}
               </span>
@@ -205,16 +174,16 @@ const DashboardPage = () => {
             <div className="space-y-3">
               {getOrdersByStatus('Preparing').map(order => renderOrderCard(order))}
               {getOrdersByStatus('Preparing').length === 0 && (
-                <p className="text-text-gray dark:text-gray-400 text-center py-4">No orders in preparation</p>
+                <p className="text-text-gray dark:text-gray-400 text-center py-4">Keine Bestellungen in Vorbereitung</p>
               )}
             </div>
           </div>
 
-          {/* Ready Column */}
+          {/* Bereit zur Abholung */}
           <div className="bg-white dark:bg-neutral-800 rounded-xl shadow-md p-4">
             <h2 className="text-lg font-semibold mb-3 flex items-center">
               <span className="w-3 h-3 bg-green-500 rounded-full mr-2"></span>
-              Ready
+              Bereit
               <span className="ml-2 text-sm bg-gray-200 dark:bg-gray-700 px-2 py-0.5 rounded-full">
                 {getOrdersByStatus('Ready').length}
               </span>
@@ -222,16 +191,16 @@ const DashboardPage = () => {
             <div className="space-y-3">
               {getOrdersByStatus('Ready').map(order => renderOrderCard(order))}
               {getOrdersByStatus('Ready').length === 0 && (
-                <p className="text-text-gray dark:text-gray-400 text-center py-4">No orders ready for pickup</p>
+                <p className="text-text-gray dark:text-gray-400 text-center py-4">Keine abholbereiten Bestellungen</p>
               )}
             </div>
           </div>
 
-          {/* PickedUp Column */}
+          {/* Abgeholt */}
           <div className="bg-white dark:bg-neutral-800 rounded-xl shadow-md p-4">
             <h2 className="text-lg font-semibold mb-3 flex items-center">
               <span className="w-3 h-3 bg-gray-400 rounded-full mr-2"></span>
-              PickedUp
+              Abgeholt
               <span className="ml-2 text-sm bg-gray-200 dark:bg-gray-700 px-2 py-0.5 rounded-full">
                 {getOrdersByStatus('PickedUp').length}
               </span>
@@ -239,7 +208,7 @@ const DashboardPage = () => {
             <div className="space-y-3">
               {getOrdersByStatus('PickedUp').map(order => renderOrderCard(order))}
               {getOrdersByStatus('PickedUp').length === 0 && (
-                <p className="text-text-gray dark:text-gray-400 text-center py-4">No PickedUp orders</p>
+                <p className="text-text-gray dark:text-gray-400 text-center py-4">Keine abgeholten Bestellungen</p>
               )}
             </div>
           </div>
@@ -250,4 +219,3 @@ const DashboardPage = () => {
 };
 
 export default DashboardPage;
-
