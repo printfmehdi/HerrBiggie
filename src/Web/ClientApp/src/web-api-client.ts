@@ -9,6 +9,7 @@
 // ReSharper disable InconsistentNaming
 
 import followIfLoginRedirect from './components/api-authorization/followIfLoginRedirect';
+import { getSessionId } from './services/sessionService';
 
 export class OrderItemsClient {
     private http: { fetch(url: RequestInfo, init?: RequestInit): Promise<Response> };
@@ -308,7 +309,11 @@ export class OrdersClient {
     }
 
     protected transformOptions(options: RequestInit): Promise<RequestInit> {
-        options.credentials = "include";
+        const sessionId = getSessionId();
+        options.headers = {
+            ...(options.headers || {}),
+            'X-Session-Id': sessionId,
+        } as any;
         return Promise.resolve(options);
     }
 }
