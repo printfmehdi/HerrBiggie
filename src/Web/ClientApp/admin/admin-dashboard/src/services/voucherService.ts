@@ -1,6 +1,7 @@
 import { Voucher } from '../types';
+import { API_BASE_URL } from './api';
 
-const API_URL = '/api/AdminOrders';
+const API_URL = `${API_BASE_URL}/api/AdminOrders`;
 
 export const getVouchers = async (): Promise<Voucher[]> => {
   const response = await fetch(`${API_URL}/vouchers`, {
