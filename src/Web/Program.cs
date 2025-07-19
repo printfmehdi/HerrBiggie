@@ -8,7 +8,8 @@ builder.Services.AddCors(options =>
     {
         policy.WithOrigins(
             "http://localhost:5173", // lokal
-            "https://strong-entremet-9805df.netlify.app" // Netlify Frontend URL
+            "https://herrbiggie.netlify.app", // Netlify Frontend URL
+            "https://herrbiggie-admin.netlify.app" // Netlify Frontend Admin URL
         )
         .AllowAnyHeader()
         .AllowAnyMethod()
