@@ -39,9 +39,11 @@ app.Use(async (context, next) =>
 {
     const string headerName = "X-Session-Id";
 
-    var sessionId = context.Request.Headers[headerName].FirstOrDefault();
+    context.Items["SessionId"] = context
+        .Request
+        .Headers[headerName]
+        .FirstOrDefault();
 
-    context.Items["SessionId"] = sessionId;
     await next();
 });
 
