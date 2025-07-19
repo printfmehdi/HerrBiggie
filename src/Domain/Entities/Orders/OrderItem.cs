@@ -13,5 +13,9 @@ public class OrderItem : BaseAuditableEntity
     public int Quantity { get; set; }
     public decimal UnitPrice { get; set; }
 
+    public bool IsVeggie { get; set; }
+
+    public PortionSize PortionSize { get; set; } = PortionSize.Normal;
+
     public ICollection<OrderItemIngredientModification> IngredientModifications { get; set; } = new List<OrderItemIngredientModification>();
 }

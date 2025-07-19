@@ -13,8 +13,4 @@ public class OrderItemIngredientModification : BaseAuditableEntity
     public ModificationType ModificationType { get; set; }
 
     public decimal? ExtraPrice { get; set; }
-
-    public bool IsVeggie { get; set; }
-
-    public PortionSize PortionSize { get; set; } = PortionSize.Normal;
 }
