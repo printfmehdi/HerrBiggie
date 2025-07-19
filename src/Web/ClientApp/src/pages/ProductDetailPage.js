@@ -16,6 +16,15 @@ const ProductDetailPage = () => {
   const [selectedIngredients, setSelectedIngredients] = useState([]);
   const [cartItems, setCartItems] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
+  const [isVeggie, setIsVeggie] = useState(false);
+  const [portionSize, setPortionSize] = useState('Normal');
+
+  const portionSizes = [
+    { value: 'Normal', label: 'Normal' },
+    { value: 'Small', label: 'Klein' },
+    { value: 'Large', label: 'Gro\u00df' },
+    { value: 'ExtraLarge', label: 'Extra Gro\u00df' }
+  ];
 
   const productsClient = new ProductsClient('https://herrbiggie-backend.onrender.com');
 
@@ -108,8 +117,18 @@ const ProductDetailPage = () => {
     const extraCost = selectedIngredients
       .filter(i => i.modificationType === 'Added')
       .reduce((sum, i) => sum + (i.extraPrice || 0), 0);
+    let price = product.price + extraCost;
 
-    return product.price + extraCost;
+    if (isVeggie) {
+      price -= 1;
+    }
+
+    price += portionSize === 'Small' ? -1
+      : portionSize === 'Large' ? 1
+      : portionSize === 'ExtraLarge' ? 2
+      : 0;
+
+    return price;
   };
 
   const handleAddToCart = () => {
@@ -126,6 +145,8 @@ const ProductDetailPage = () => {
     addToCart({
       ...product,
       ingredientModifications,
+      isVeggie,
+      portionSize,
       price: calculateTotalPrice()
     });
 
@@ -175,6 +196,29 @@ const ProductDetailPage = () => {
               </div>
 
               <p className="product-detail__description">{product.description}</p>
+
+              <div className="product-detail__options">
+                <label className="product-detail__veggie">
+                  <input
+                    type="checkbox"
+                    checked={isVeggie}
+                    onChange={(e) => setIsVeggie(e.target.checked)}
+                  />
+                  Veggie
+                </label>
+
+                <label className="product-detail__portion">
+                  Portionsgr\u00f6\u00dfe:
+                  <select
+                    value={portionSize}
+                    onChange={(e) => setPortionSize(e.target.value)}
+                  >
+                    {portionSizes.map(opt => (
+                      <option key={opt.value} value={opt.value}>{opt.label}</option>
+                    ))}
+                  </select>
+                </label>
+              </div>
 
               <div className="product-detail__ingredients">
                 <IngredientToggleList

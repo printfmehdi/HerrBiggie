@@ -47,6 +47,8 @@ export function addToCart(product) {
   const existingItem = cart.find(
     (item) =>
       item.id === product.id &&
+      item.isVeggie === product.isVeggie &&
+      item.portionSize === product.portionSize &&
       isSameModifications(item.ingredientModifications || [], ingredientModifications)
   );
 

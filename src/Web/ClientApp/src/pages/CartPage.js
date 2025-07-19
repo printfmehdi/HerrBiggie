@@ -6,7 +6,7 @@ import BottomNavbar from '../components/BottomNavbar';
 import ShoppingCartItem from '../components/ShoppingCartItem';
 import TotalPriceSummary from '../components/TotalPriceSummary';
 import { getCart, saveCart, clearCart } from '../services/cartService';
-import { OrdersClient, CreateOrderCommand, ModificationType } from "../web-api-client.ts";
+import { OrdersClient, ModificationType } from "../web-api-client.ts";
 
 const CartPage = () => {
   const navigate = useNavigate();
@@ -94,13 +94,15 @@ const handleCheckout = async () => {
       modificationType: mod.modificationType === 'Added'
         ? 1
         : 0
-    }))
+    })),
+    isVeggie: item.isVeggie ?? false,
+    portionSize: item.portionSize ?? 'Normal'
   }));
 
-  const command = CreateOrderCommand.fromJS({
+  const command = {
     voucherCode: discountPercentage > 0 ? voucherCode : undefined,
     orderItems: orderItems
-  });
+  };
 
   // 👉 Timeout: Max. 5 Sekunden warten
   const timeoutPromise = new Promise((_, reject) =>
