@@ -20,12 +20,17 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser>, IApplica
     public DbSet<TodoItem> TodoItems => Set<TodoItem>();
 
     public DbSet<Product> Products => Set<Product>();
+    public DbSet<ProductVariant> ProductVariants => Set<ProductVariant>();
+    public DbSet<VariantIngredient> VariantIngredients => Set<VariantIngredient>();
+    public DbSet<VariantOptionGroup> VariantOptionGroups => Set<VariantOptionGroup>();
+    public DbSet<VariantOption> VariantOptions => Set<VariantOption>();
 
     public DbSet<Customer> Customers => Set<Customer>();
 
     public DbSet<Order> Orders => Set<Order>();
 
     public DbSet<OrderItem> OrderItems => Set<OrderItem>();
+    public DbSet<OrderItemOptionSelection> OrderItemOptionSelections => Set<OrderItemOptionSelection>();
 
     public DbSet<Ingredient> Ingredients => Set<Ingredient>();
 

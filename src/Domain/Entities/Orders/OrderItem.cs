@@ -10,8 +10,12 @@ public class OrderItem : BaseAuditableEntity
     public int ProductId { get; set; }
     public Product Product { get; set; } = null!;
 
+    public int? ProductVariantId { get; set; }
+    public ProductVariant? ProductVariant { get; set; }
+
     public int Quantity { get; set; }
     public decimal UnitPrice { get; set; }
 
     public ICollection<OrderItemIngredientModification> IngredientModifications { get; set; } = new List<OrderItemIngredientModification>();
+    public ICollection<OrderItemOptionSelection> OptionSelections { get; set; } = new List<OrderItemOptionSelection>();
 }

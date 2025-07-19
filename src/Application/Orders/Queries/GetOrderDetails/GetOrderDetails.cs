@@ -21,8 +21,13 @@ public class GetOrderDetailsQueryHandler : IRequestHandler<GetOrderDetailsQuery,
             .Include(o => o.OrderItems)
                 .ThenInclude(oi => oi.Product)
             .Include(o => o.OrderItems)
+                .ThenInclude(oi => oi.ProductVariant)
+            .Include(o => o.OrderItems)
+                .ThenInclude(oi => oi.OptionSelections)
+                    .ThenInclude(os => os.VariantOption)
+            .Include(o => o.OrderItems)
                 .ThenInclude(oi => oi.IngredientModifications)
-                .ThenInclude(im => im.Ingredient)
+                    .ThenInclude(im => im.Ingredient)
             .FirstOrDefaultAsync(o => o.Id == request.OrderId, cancellationToken);
 
         Guard.Against.NotFound(request.OrderId, order);
@@ -35,6 +40,7 @@ public class GetOrderDetailsQueryHandler : IRequestHandler<GetOrderDetailsQuery,
             Items: order.OrderItems.Select(oi => new OrderItemDto(
                 Id: oi.Id,
                 ProductId: oi.ProductId,
+                ProductVariantId: oi.ProductVariantId,
                 ProductName: oi.Product.Name,
                 Quantity: oi.Quantity,
                 UnitPrice: oi.UnitPrice,
@@ -43,6 +49,11 @@ public class GetOrderDetailsQueryHandler : IRequestHandler<GetOrderDetailsQuery,
                     im.Ingredient.Name,
                     im.ModificationType,
                     im.ExtraPrice
+                )).ToList(),
+                OptionSelections: oi.OptionSelections.Select(os => new OrderItemOptionSelectionDto(
+                    os.VariantOptionId,
+                    os.VariantOption.Name,
+                    os.PriceAdjustment
                 )).ToList()))
             .ToList()
         );

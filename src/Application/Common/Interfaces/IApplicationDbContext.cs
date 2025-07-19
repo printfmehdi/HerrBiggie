@@ -14,11 +14,17 @@ public interface IApplicationDbContext
 
     DbSet<Product> Products { get; }
 
+    DbSet<ProductVariant> ProductVariants { get; }
+    DbSet<VariantIngredient> VariantIngredients { get; }
+    DbSet<VariantOptionGroup> VariantOptionGroups { get; }
+    DbSet<VariantOption> VariantOptions { get; }
+
     DbSet<Customer> Customers { get; }
 
     DbSet<Order> Orders { get; }
 
     DbSet<OrderItem> OrderItems { get; }
+    DbSet<OrderItemOptionSelection> OrderItemOptionSelections { get; }
 
     DbSet<Ingredient> Ingredients { get; }
 
