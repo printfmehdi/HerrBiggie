@@ -1250,10 +1250,12 @@ export enum OrderStatus {
 export class OrderItemDto implements IOrderItemDto {
     id?: number;
     productId?: number;
+    productVariantId?: number | undefined;
     productName?: string;
     quantity?: number;
     unitPrice?: number;
     ingredientModifications?: OrderItemIngredientModificationDto[];
+    optionSelections?: OrderItemOptionSelectionDto[];
 
     constructor(data?: IOrderItemDto) {
         if (data) {
@@ -1268,6 +1270,7 @@ export class OrderItemDto implements IOrderItemDto {
         if (_data) {
             this.id = _data["id"];
             this.productId = _data["productId"];
+            this.productVariantId = _data["productVariantId"];
             this.productName = _data["productName"];
             this.quantity = _data["quantity"];
             this.unitPrice = _data["unitPrice"];
@@ -1275,6 +1278,11 @@ export class OrderItemDto implements IOrderItemDto {
                 this.ingredientModifications = [] as any;
                 for (let item of _data["ingredientModifications"])
                     this.ingredientModifications!.push(OrderItemIngredientModificationDto.fromJS(item));
+            }
+            if (Array.isArray(_data["optionSelections"])) {
+                this.optionSelections = [] as any;
+                for (let item of _data["optionSelections"])
+                    this.optionSelections!.push(OrderItemOptionSelectionDto.fromJS(item));
             }
         }
     }
@@ -1290,6 +1298,7 @@ export class OrderItemDto implements IOrderItemDto {
         data = typeof data === 'object' ? data : {};
         data["id"] = this.id;
         data["productId"] = this.productId;
+        data["productVariantId"] = this.productVariantId;
         data["productName"] = this.productName;
         data["quantity"] = this.quantity;
         data["unitPrice"] = this.unitPrice;
@@ -1298,6 +1307,11 @@ export class OrderItemDto implements IOrderItemDto {
             for (let item of this.ingredientModifications)
                 data["ingredientModifications"].push(item.toJSON());
         }
+        if (Array.isArray(this.optionSelections)) {
+            data["optionSelections"] = [];
+            for (let item of this.optionSelections)
+                data["optionSelections"].push(item.toJSON());
+        }
         return data;
     }
 }
@@ -1305,10 +1319,12 @@ export class OrderItemDto implements IOrderItemDto {
 export interface IOrderItemDto {
     id?: number;
     productId?: number;
+    productVariantId?: number | undefined;
     productName?: string;
     quantity?: number;
     unitPrice?: number;
     ingredientModifications?: OrderItemIngredientModificationDto[];
+    optionSelections?: OrderItemOptionSelectionDto[];
 }
 
 export class OrderItemIngredientModificationDto implements IOrderItemIngredientModificationDto {
@@ -1357,6 +1373,50 @@ export interface IOrderItemIngredientModificationDto {
     ingredientName?: string;
     modificationType?: ModificationType;
     extraPrice?: number | undefined;
+}
+
+export class OrderItemOptionSelectionDto implements IOrderItemOptionSelectionDto {
+    variantOptionId?: number;
+    variantOptionName?: string;
+    priceAdjustment?: number;
+
+    constructor(data?: IOrderItemOptionSelectionDto) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (<any>this)[property] = (<any>data)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            this.variantOptionId = _data["variantOptionId"];
+            this.variantOptionName = _data["variantOptionName"];
+            this.priceAdjustment = _data["priceAdjustment"];
+        }
+    }
+
+    static fromJS(data: any): OrderItemOptionSelectionDto {
+        data = typeof data === 'object' ? data : {};
+        let result = new OrderItemOptionSelectionDto();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        data["variantOptionId"] = this.variantOptionId;
+        data["variantOptionName"] = this.variantOptionName;
+        data["priceAdjustment"] = this.priceAdjustment;
+        return data;
+    }
+}
+
+export interface IOrderItemOptionSelectionDto {
+    variantOptionId?: number;
+    variantOptionName?: string;
+    priceAdjustment?: number;
 }
 
 export enum ModificationType {
@@ -1466,8 +1526,10 @@ export interface ICreateOrderCommand {
 
 export class CreateOrderItemDto implements ICreateOrderItemDto {
     productId?: number;
+    productVariantId?: number | undefined;
     quantity?: number;
     ingredientModifications?: IngredientModificationDto[];
+    optionSelections?: OptionSelectionDto[];
 
     constructor(data?: ICreateOrderItemDto) {
         if (data) {
@@ -1481,11 +1543,17 @@ export class CreateOrderItemDto implements ICreateOrderItemDto {
     init(_data?: any) {
         if (_data) {
             this.productId = _data["productId"];
+            this.productVariantId = _data["productVariantId"];
             this.quantity = _data["quantity"];
             if (Array.isArray(_data["ingredientModifications"])) {
                 this.ingredientModifications = [] as any;
                 for (let item of _data["ingredientModifications"])
                     this.ingredientModifications!.push(IngredientModificationDto.fromJS(item));
+            }
+            if (Array.isArray(_data["optionSelections"])) {
+                this.optionSelections = [] as any;
+                for (let item of _data["optionSelections"])
+                    this.optionSelections!.push(OptionSelectionDto.fromJS(item));
             }
         }
     }
@@ -1500,11 +1568,17 @@ export class CreateOrderItemDto implements ICreateOrderItemDto {
     toJSON(data?: any) {
         data = typeof data === 'object' ? data : {};
         data["productId"] = this.productId;
+        data["productVariantId"] = this.productVariantId;
         data["quantity"] = this.quantity;
         if (Array.isArray(this.ingredientModifications)) {
             data["ingredientModifications"] = [];
             for (let item of this.ingredientModifications)
                 data["ingredientModifications"].push(item.toJSON());
+        }
+        if (Array.isArray(this.optionSelections)) {
+            data["optionSelections"] = [];
+            for (let item of this.optionSelections)
+                data["optionSelections"].push(item.toJSON());
         }
         return data;
     }
@@ -1512,8 +1586,46 @@ export class CreateOrderItemDto implements ICreateOrderItemDto {
 
 export interface ICreateOrderItemDto {
     productId?: number;
+    productVariantId?: number | undefined;
     quantity?: number;
     ingredientModifications?: IngredientModificationDto[];
+    optionSelections?: OptionSelectionDto[];
+}
+
+export class OptionSelectionDto implements IOptionSelectionDto {
+    variantOptionId?: number;
+
+    constructor(data?: IOptionSelectionDto) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (<any>this)[property] = (<any>data)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            this.variantOptionId = _data["variantOptionId"];
+        }
+    }
+
+    static fromJS(data: any): OptionSelectionDto {
+        data = typeof data === 'object' ? data : {};
+        let result = new OptionSelectionDto();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        data["variantOptionId"] = this.variantOptionId;
+        return data;
+    }
+}
+
+export interface IOptionSelectionDto {
+    variantOptionId?: number;
 }
 
 export class IngredientModificationDto implements IIngredientModificationDto {

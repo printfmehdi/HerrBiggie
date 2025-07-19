@@ -32,6 +32,11 @@ public class GetOrdersBySessionIdQueryHandler : IRequestHandler<GetOrdersBySessi
             .Include(o => o.OrderItems)
                 .ThenInclude(oi => oi.Product)
             .Include(o => o.OrderItems)
+                .ThenInclude(oi => oi.ProductVariant)
+            .Include(o => o.OrderItems)
+                .ThenInclude(oi => oi.OptionSelections)
+                    .ThenInclude(os => os.VariantOption)
+            .Include(o => o.OrderItems)
                 .ThenInclude(oi => oi.IngredientModifications)
                     .ThenInclude(im => im.Ingredient)
             .ToListAsync(cancellationToken);
@@ -44,6 +49,7 @@ public class GetOrdersBySessionIdQueryHandler : IRequestHandler<GetOrdersBySessi
             o.OrderItems.Select(oi => new OrderItemDto(
                 oi.Id,
                 oi.ProductId,
+                oi.ProductVariantId,
                 oi.Product.Name,
                 oi.Quantity,
                 oi.UnitPrice,
@@ -52,6 +58,11 @@ public class GetOrdersBySessionIdQueryHandler : IRequestHandler<GetOrdersBySessi
                     im.Ingredient.Name,
                     im.ModificationType,
                     im.ExtraPrice
+                )).ToList(),
+                oi.OptionSelections.Select(os => new OrderItemOptionSelectionDto(
+                    os.VariantOptionId,
+                    os.VariantOption.Name,
+                    os.PriceAdjustment
                 )).ToList()
             )).ToList()
         )).ToList();

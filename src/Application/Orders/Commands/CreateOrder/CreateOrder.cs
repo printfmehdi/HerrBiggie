@@ -4,6 +4,7 @@ using HerrBiggie.Domain.Entities.Orders;
 using HerrBiggie.Domain.Entities.Users;
 using HerrBiggie.Domain.Entities.Vouchers;
 using HerrBiggie.Domain.Enums;
+using HerrBiggie.Domain.Entities.Products;
 using Microsoft.Extensions.Logging;
 
 namespace HerrBiggie.Application.Orders.Commands.CreateOrder;
@@ -67,8 +68,10 @@ public class CreateOrderCommandHandler : IRequestHandler<CreateOrderCommand, int
                 product);
 
             var ingredientModifications = new List<OrderItemIngredientModification>();
+            var optionSelections = new List<OrderItemOptionSelection>();
 
             decimal extraCosts = 0m;
+            decimal optionCosts = 0m;
 
             foreach (var modification in item.IngredientModifications)
             {
@@ -96,12 +99,41 @@ public class CreateOrderCommandHandler : IRequestHandler<CreateOrderCommand, int
                 });
             }
 
+            ProductVariant? variant = null;
+            decimal basePrice = product.Price;
+
+            if (item.ProductVariantId.HasValue)
+            {
+                variant = await _context.ProductVariants
+                    .SingleOrDefaultAsync(v => v.Id == item.ProductVariantId.Value, cancellationToken);
+                Guard.Against.NotFound(item.ProductVariantId.Value, variant);
+                basePrice = variant!.BasePrice;
+            }
+
+            foreach (var selection in item.OptionSelections)
+            {
+                var option = await _context.VariantOptions
+                    .SingleOrDefaultAsync(o => o.Id == selection.VariantOptionId, cancellationToken);
+                Guard.Against.NotFound(selection.VariantOptionId, option);
+                optionCosts += option!.PriceAdjustment;
+
+                optionSelections.Add(new OrderItemOptionSelection
+                {
+                    VariantOptionId = option.Id,
+                    VariantOption = option,
+                    PriceAdjustment = option.PriceAdjustment
+                });
+            }
+
             var orderItem = new OrderItem
             {
                 ProductId = product.Id,
+                ProductVariantId = variant?.Id,
+                ProductVariant = variant,
                 Quantity = item.Quantity,
-                UnitPrice = product.Price + extraCosts,
-                IngredientModifications = ingredientModifications
+                UnitPrice = basePrice + optionCosts + extraCosts,
+                IngredientModifications = ingredientModifications,
+                OptionSelections = optionSelections
             };
 
             orderItems.Add(orderItem);
