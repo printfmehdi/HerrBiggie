@@ -9,7 +9,6 @@
 // ReSharper disable InconsistentNaming
 
 import followIfLoginRedirect from './components/api-authorization/followIfLoginRedirect';
-import { getSessionId } from './services/sessionService';
 
 export class OrderItemsClient {
     private http: { fetch(url: RequestInfo, init?: RequestInit): Promise<Response> };
@@ -126,11 +125,9 @@ export class OrdersClient {
             }
         };
 
-                return this.transformOptions(options_).then(transformedOptions => 
-            this.http.fetch(url_, transformedOptions).then((_response: Response) => {
-                return this.processGetOrderDetails(_response);
-            })
-        );
+        return this.http.fetch(url_, options_).then((_response: Response) => {
+            return this.processGetOrderDetails(_response);
+        });
     }
 
     protected processGetOrderDetails(response: Response): Promise<OrderDetailsDto> {
@@ -165,11 +162,9 @@ export class OrdersClient {
             }
         };
 
-           return this.transformOptions(options_).then(transformedOptions => 
-            this.http.fetch(url_, transformedOptions).then((_response: Response) => {
-                return this.processDeleteOrder(_response);
-            })
-        );
+        return this.http.fetch(url_, options_).then((_response: Response) => {
+            return this.processDeleteOrder(_response);
+        });
     }
 
     protected processDeleteOrder(response: Response): Promise<void> {
@@ -199,11 +194,9 @@ export class OrdersClient {
             }
         };
 
-            return this.transformOptions(options_).then(transformedOptions => 
-            this.http.fetch(url_, transformedOptions).then((_response: Response) => {
-                return this.processGetOrdersBySessionId(_response);
-            })
-        );
+        return this.http.fetch(url_, options_).then((_response: Response) => {
+            return this.processGetOrdersBySessionId(_response);
+        });
     }
 
     protected processGetOrdersBySessionId(response: Response): Promise<GetOrdersBySessionIdDto> {
@@ -240,11 +233,9 @@ export class OrdersClient {
             }
         };
 
-           return this.transformOptions(options_).then(transformedOptions => 
-            this.http.fetch(url_, transformedOptions).then((_response: Response) => {
-                return this.processCreateOrder(_response);
-            })
-        );
+        return this.http.fetch(url_, options_).then((_response: Response) => {
+            return this.processCreateOrder(_response);
+        });
     }
 
     protected processCreateOrder(response: Response): Promise<number> {
@@ -281,11 +272,9 @@ export class OrdersClient {
             }
         };
 
-          return this.transformOptions(options_).then(transformedOptions => 
-            this.http.fetch(url_, transformedOptions).then((_response: Response) => {
-                return this.processValidateVoucher(_response);
-            })
-        );
+        return this.http.fetch(url_, options_).then((_response: Response) => {
+            return this.processValidateVoucher(_response);
+        });
     }
 
     protected processValidateVoucher(response: Response): Promise<VoucherDto> {
@@ -305,16 +294,6 @@ export class OrdersClient {
             });
         }
         return Promise.resolve<VoucherDto>(null as any);
-    }
-
-       protected transformOptions(options: RequestInit): Promise<RequestInit> {
-        options.credentials = "include";
-        const sessionId = getSessionId();
-        options.headers = {
-            ...(options.headers || {}),
-            'X-Session-Id': sessionId,
-        } as any;
-        return Promise.resolve(options);
     }
 }
 
@@ -1468,6 +1447,8 @@ export class CreateOrderItemDto implements ICreateOrderItemDto {
     productId?: number;
     quantity?: number;
     ingredientModifications?: IngredientModificationDto[];
+    isVeggie?: boolean;
+    portionSize?: PortionSize;
 
     constructor(data?: ICreateOrderItemDto) {
         if (data) {
@@ -1487,6 +1468,8 @@ export class CreateOrderItemDto implements ICreateOrderItemDto {
                 for (let item of _data["ingredientModifications"])
                     this.ingredientModifications!.push(IngredientModificationDto.fromJS(item));
             }
+            this.isVeggie = _data["isVeggie"];
+            this.portionSize = _data["portionSize"];
         }
     }
 
@@ -1506,6 +1489,8 @@ export class CreateOrderItemDto implements ICreateOrderItemDto {
             for (let item of this.ingredientModifications)
                 data["ingredientModifications"].push(item.toJSON());
         }
+        data["isVeggie"] = this.isVeggie;
+        data["portionSize"] = this.portionSize;
         return data;
     }
 }
@@ -1514,6 +1499,8 @@ export interface ICreateOrderItemDto {
     productId?: number;
     quantity?: number;
     ingredientModifications?: IngredientModificationDto[];
+    isVeggie?: boolean;
+    portionSize?: PortionSize;
 }
 
 export class IngredientModificationDto implements IIngredientModificationDto {
@@ -1554,6 +1541,13 @@ export class IngredientModificationDto implements IIngredientModificationDto {
 export interface IIngredientModificationDto {
     ingredientId?: number;
     modificationType?: ModificationType;
+}
+
+export enum PortionSize {
+    Normal = "Normal",
+    Small = "Small",
+    Large = "Large",
+    ExtraLarge = "ExtraLarge",
 }
 
 export class VoucherDto implements IVoucherDto {
