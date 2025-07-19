@@ -37,7 +37,7 @@ public class GetOrderDetailsQueryHandler : IRequestHandler<GetOrderDetailsQuery,
                 ProductId: oi.ProductId,
                 ProductName: oi.Product.Name,
                 Quantity: oi.Quantity,
-                UnitPrice: oi.UnitPrice,
+                UnitPrice: oi.CalculateFinalPrice(),
                 IngredientModifications: oi.IngredientModifications.Select(im => new OrderItemIngredientModificationDto(
                     im.IngredientId,
                     im.Ingredient.Name,
