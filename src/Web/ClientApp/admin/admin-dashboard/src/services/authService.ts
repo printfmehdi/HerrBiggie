@@ -22,7 +22,7 @@ interface LoginResponse {
  * @returns Promise with login response
  */
 export const login = async (credentials: LoginRequest): Promise<LoginResponse> => {
-  const response = await fetch('/api/auth/login', {
+  const response = await fetch('https://herrbiggie-backend.onrender.com/api/auth/login', {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
