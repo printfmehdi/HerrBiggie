@@ -101,13 +101,15 @@ public class CreateOrderCommandHandler : IRequestHandler<CreateOrderCommand, int
                 ProductId = product.Id,
                 Quantity = item.Quantity,
                 UnitPrice = product.Price + extraCosts,
+                IsVeggie = item.IsVeggie,
+                PortionSize = item.PortionSize,
                 IngredientModifications = ingredientModifications
             };
 
             orderItems.Add(orderItem);
         }
 
-        decimal totalPrice = orderItems.Sum(i => i.UnitPrice * i.Quantity);
+        decimal totalPrice = orderItems.Sum(i => i.CalculateFinalPrice() * i.Quantity);
 
         Voucher? voucher = null;
         if (!string.IsNullOrWhiteSpace(request.VoucherCode))

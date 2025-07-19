@@ -36,7 +36,7 @@ public class DeleteOrderItemCommandHandler : IRequestHandler<DeleteOrderItemComm
         {
             order.TotalPrice = order.OrderItems
                 .Where(i => i.Id != orderItem.Id)
-                .Sum(i => i.UnitPrice * i.Quantity);
+                .Sum(i => i.CalculateFinalPrice() * i.Quantity);
         }
 
         await _context.SaveChangesAsync(cancellationToken);

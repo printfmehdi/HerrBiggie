@@ -30,7 +30,7 @@ public class SignalROrderNotificationService : IOrderNotificationService
                 Id = i.Id,
                 Name = i.Product.Name,
                 Quantity = i.Quantity,
-                Price = i.UnitPrice,
+                Price = i.CalculateFinalPrice(),
                 Modifications = i.IngredientModifications.Select(m => new IngredientModificationDto
                 {
                     Id = m.IngredientId,
