@@ -1,5 +1,6 @@
 import * as signalR from '@microsoft/signalr';
 import { Order } from '../types';
+import { API_BASE_URL } from './api';
 
 // Event handler types
 type OrderCreatedHandler = (order: Order) => void;
@@ -23,7 +24,7 @@ export const initializeSignalR = async (): Promise<void> => {
   
   // Create new connection
   connection = new signalR.HubConnectionBuilder()
-    .withUrl('/hubs/order', {
+    .withUrl(`${API_BASE_URL}/hubs/order`, {
       accessTokenFactory: () => localStorage.getItem('authToken') || '',
     })
     .withAutomaticReconnect()
