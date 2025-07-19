@@ -68,7 +68,7 @@ public class CreateOrderCommandHandler : IRequestHandler<CreateOrderCommand, int
 
             var ingredientModifications = new List<OrderItemIngredientModification>();
 
-            decimal extraCosts = 0m;
+            decimal ingredientCosts = 0m;
 
             foreach (var modification in item.IngredientModifications)
             {
@@ -83,7 +83,7 @@ public class CreateOrderCommandHandler : IRequestHandler<CreateOrderCommand, int
 
                     if (extraPrice.HasValue)
                     {
-                        extraCosts += extraPrice.Value;
+                        ingredientCosts += extraPrice.Value;
                     }
                 }
 
@@ -100,7 +100,7 @@ public class CreateOrderCommandHandler : IRequestHandler<CreateOrderCommand, int
             {
                 ProductId = product.Id,
                 Quantity = item.Quantity,
-                UnitPrice = product.Price + extraCosts,
+                UnitPrice = product.Price + ingredientCosts,
                 IsVeggie = item.IsVeggie,
                 PortionSize = item.PortionSize,
                 IngredientModifications = ingredientModifications
