@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { useParams, useNavigate } from 'react-router-dom';
+import { useParams, useNavigate, useSearchParams } from 'react-router-dom';
 import './ProductDetailPage.css';
 import Header from '../components/Header';
 import BottomNavbar from '../components/BottomNavbar';
@@ -11,6 +11,7 @@ import { toast } from 'react-toastify';
 const ProductDetailPage = () => {
   const { productId } = useParams();
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
   const [product, setProduct] = useState(null);
   const [ingredients, setIngredients] = useState([]);
   const [selectedIngredients, setSelectedIngredients] = useState([]);
@@ -27,6 +28,17 @@ const ProductDetailPage = () => {
   ];
 
   const productsClient = new ProductsClient(process.env.REACT_APP_API_BASE_URL);
+
+  useEffect(() => {
+    const vegParam = searchParams.get('veggie');
+    const sizeParam = searchParams.get('size');
+    if (vegParam !== null) {
+      setIsVeggie(vegParam === '1' || vegParam === 'true');
+    }
+    if (sizeParam) {
+      setPortionSize(sizeParam);
+    }
+  }, [searchParams]);
 
   useEffect(() => {
     const fetchProductDetails = async () => {

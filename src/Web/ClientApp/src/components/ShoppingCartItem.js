@@ -17,6 +17,13 @@ const ShoppingCartItem = ({ item, onIncrease, onDecrease, onRemove }) => {
   const formatModifications = (item) => {
     const mods = [];
 
+    const portionSizeLabels = {
+      Small: 'Klein',
+      Normal: 'Normal',
+      Large: 'Groß',
+      ExtraLarge: 'Extra Groß'
+    };
+
     if (item.isVeggie) {
       mods.push(
         <span key="veggie" className="cart-item__modification">Veggie</span>
@@ -24,8 +31,9 @@ const ShoppingCartItem = ({ item, onIncrease, onDecrease, onRemove }) => {
     }
 
     if (item.portionSize && item.portionSize !== 'Normal') {
+      const label = portionSizeLabels[item.portionSize] || item.portionSize;
       mods.push(
-        <span key="portion" className="cart-item__modification">{item.portionSize}</span>
+        <span key="portion" className="cart-item__modification">{label}</span>
       );
     }
 

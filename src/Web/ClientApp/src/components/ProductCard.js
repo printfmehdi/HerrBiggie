@@ -75,7 +75,7 @@ const ProductCard = ({ product = {}, onAddToCart, onCustomize }) => {
           {product.categoryName !== 'getranke' && (
             <button
               className="product-card__button product-card__button--customize"
-              onClick={() => onCustomize(product)}
+              onClick={() => onCustomize(product, isVeggie, portionSize)}
             >
               Zutaten anpassen
             </button>
