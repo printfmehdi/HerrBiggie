@@ -103,8 +103,11 @@ const MyOrdersPage = () => {
                             {item.isVeggie && (
                               <li className="order-item-mod">Veggie</li>
                             )}
-                            {item.portionSize && item.portionSize !== 'Normal' && (
-                              <li className="order-item-mod">{portionSizeLabels[item.portionSize] || item.portionSize}</li>
+                           {item.portionSize && item.portionSize !== 'Normal' && (
+                              <li className="order-item-mod portion-label">
+                                {item.portionSize === 1 && <> Klein</>}
+                                {item.portionSize === 2 && <> Groß</>}
+                              </li>
                             )}
                             {item.ingredientModifications && item.ingredientModifications.map((mod, idx) => (
                               <li key={idx} className="order-item-mod">
