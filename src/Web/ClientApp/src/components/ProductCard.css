@@ -90,6 +90,47 @@
   margin-bottom: 1rem;
 }
 
+.product-card__options {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+}
+
+.product-card__veggie {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  font-size: var(--font-size-sm);
+}
+
+.product-card__veggie input {
+  width: 1rem;
+  height: 1rem;
+  accent-color: var(--color-green);
+}
+
+.product-card__portion {
+  display: flex;
+  gap: 0.25rem;
+}
+
+.product-card__portion-btn {
+  padding: 0.25rem 0.5rem;
+  background-color: transparent;
+  border: 1px solid var(--color-purple);
+  border-radius: var(--radius-sm);
+  color: var(--color-purple);
+  font-size: var(--font-size-xs);
+  transition: background-color var(--transition-fast), color var(--transition-fast);
+}
+
+.product-card__portion-btn.active,
+.product-card__portion-btn:hover {
+  background-color: var(--color-purple);
+  color: #fff;
+}
+
 .product-card__actions {
   display: flex;
   gap: 0.75rem;

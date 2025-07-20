@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import './ProductCard.css';
 
 /**
@@ -11,6 +11,22 @@ import './ProductCard.css';
  */
 const ProductCard = ({ product, onAddToCart, onCustomize }) => {
   if (!product) return null;
+
+  const [isVeggie, setIsVeggie] = useState(false);
+  const [portionSize, setPortionSize] = useState('Normal');
+
+  const portionSizes = [
+    { value: 'Small', label: 'Klein' },
+    { value: 'Normal', label: 'Normal' },
+    { value: 'Large', label: 'Groß' }
+  ];
+
+  const calculateTotalPrice = () => {
+    let price = product.price;
+    if (isVeggie) price -= 1;
+    price += portionSize === 'Small' ? -1 : portionSize === 'Large' ? 1 : 0;
+    return price;
+  };
 
   return (
     <div className="product-card">
@@ -34,11 +50,35 @@ const ProductCard = ({ product, onAddToCart, onCustomize }) => {
       <div className="product-card__content">
         <h3 className="product-card__title">{product.name}</h3>
         <p className="product-card__description">{product.description}</p>
-        <div className="product-card__price">{product.price.toFixed(2)} €</div>
-        
+        <div className="product-card__price">{calculateTotalPrice().toFixed(2)} €</div>
+
+        <div className="product-card__options">
+          <label className="product-card__veggie">
+            <input
+              type="checkbox"
+              checked={isVeggie}
+              onChange={(e) => setIsVeggie(e.target.checked)}
+            />
+            Veggie
+          </label>
+
+          <div className="product-card__portion">
+            {portionSizes.map(opt => (
+              <button
+                key={opt.value}
+                type="button"
+                className={`product-card__portion-btn${portionSize === opt.value ? ' active' : ''}`}
+                onClick={() => setPortionSize(opt.value)}
+              >
+                {opt.label}
+              </button>
+            ))}
+          </div>
+        </div>
+
         <div className="product-card__actions">
         {product.categoryName !== 'getranke' && (
-          <button 
+          <button
             className="product-card__button product-card__button--customize"
             onClick={() => onCustomize(product)}
             aria-label={`Zutaten für ${product.name} anpassen`}
@@ -46,9 +86,14 @@ const ProductCard = ({ product, onAddToCart, onCustomize }) => {
             Zutaten anpassen
           </button>
         )}
-          <button 
+          <button
             className="product-card__button product-card__button--add"
-            onClick={() => onAddToCart(product)}
+            onClick={() => onAddToCart({
+              ...product,
+              isVeggie,
+              portionSize,
+              price: calculateTotalPrice()
+            })}
             aria-label={`${product.name} zum Warenkorb hinzufügen`}
           >
             <span className="product-card__button-icon">+</span>
