@@ -6,6 +6,7 @@
     <SpaProxyLaunchCommand>npm start</SpaProxyLaunchCommand>
     <RootNamespace>HerrBiggie.Web</RootNamespace>
     <AssemblyName>HerrBiggie.Web</AssemblyName>
+    <SkipNSwag>True</SkipNSwag>
   </PropertyGroup>
 
   <ItemGroup>

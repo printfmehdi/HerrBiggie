@@ -1254,6 +1254,8 @@ export class OrderItemDto implements IOrderItemDto {
     productName?: string;
     quantity?: number;
     unitPrice?: number;
+    isVeggie?: boolean;
+    portionSize?: PortionSize;
     ingredientModifications?: OrderItemIngredientModificationDto[];
 
     constructor(data?: IOrderItemDto) {
@@ -1272,6 +1274,8 @@ export class OrderItemDto implements IOrderItemDto {
             this.productName = _data["productName"];
             this.quantity = _data["quantity"];
             this.unitPrice = _data["unitPrice"];
+            this.isVeggie = _data["isVeggie"];
+            this.portionSize = _data["portionSize"];
             if (Array.isArray(_data["ingredientModifications"])) {
                 this.ingredientModifications = [] as any;
                 for (let item of _data["ingredientModifications"])
@@ -1294,6 +1298,8 @@ export class OrderItemDto implements IOrderItemDto {
         data["productName"] = this.productName;
         data["quantity"] = this.quantity;
         data["unitPrice"] = this.unitPrice;
+        data["isVeggie"] = this.isVeggie;
+        data["portionSize"] = this.portionSize;
         if (Array.isArray(this.ingredientModifications)) {
             data["ingredientModifications"] = [];
             for (let item of this.ingredientModifications)
@@ -1309,6 +1315,8 @@ export interface IOrderItemDto {
     productName?: string;
     quantity?: number;
     unitPrice?: number;
+    isVeggie?: boolean;
+    portionSize?: PortionSize;
     ingredientModifications?: OrderItemIngredientModificationDto[];
 }
 

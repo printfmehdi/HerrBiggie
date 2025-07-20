@@ -84,24 +84,39 @@ const MyOrdersPage = () => {
                   </span>
                 </div>
                 <ul className="order-items">
-                  {order.items.map((item, index) => (
-                    <li key={index} className="order-item">
-                      <div className="order-item-main">
-                        <span>{item.quantity}× {item.productName}</span>
-                        <span>{(item.unitPrice * item.quantity).toFixed(2)} €</span>
-                      </div>
-                      {item.ingredientModifications && item.ingredientModifications.length > 0 && (
-                        <ul className="order-item-mods">
-                          {item.ingredientModifications.map((mod, idx) => (
-                            <li key={idx} className="order-item-mod">
-                              {mod.modificationType === 1 ? 'Extra' : 'Ohne'} {mod.ingredientName}
-                              {mod.extraPrice ? ` (+${mod.extraPrice.toFixed(2)} €)` : ''}
-                            </li>
-                          ))}
-                        </ul>
-                      )}
-                    </li>
-                  ))}
+                  {order.items.map((item, index) => {
+                    const portionSizeLabels = {
+                      Small: 'Klein',
+                      Normal: 'Normal',
+                      Large: 'Groß',
+                      ExtraLarge: 'Extra Groß'
+                    };
+
+                    return (
+                      <li key={index} className="order-item">
+                        <div className="order-item-main">
+                          <span>{item.quantity}× {item.productName}</span>
+                          <span>{(item.unitPrice * item.quantity).toFixed(2)} €</span>
+                        </div>
+                        {(item.isVeggie || (item.portionSize && item.portionSize !== 'Normal') || (item.ingredientModifications && item.ingredientModifications.length > 0)) && (
+                          <ul className="order-item-mods">
+                            {item.isVeggie && (
+                              <li className="order-item-mod">Veggie</li>
+                            )}
+                            {item.portionSize && item.portionSize !== 'Normal' && (
+                              <li className="order-item-mod">{portionSizeLabels[item.portionSize] || item.portionSize}</li>
+                            )}
+                            {item.ingredientModifications && item.ingredientModifications.map((mod, idx) => (
+                              <li key={idx} className="order-item-mod">
+                                {mod.modificationType === 1 ? 'Extra' : 'Ohne'} {mod.ingredientName}
+                                {mod.extraPrice ? ` (+${mod.extraPrice.toFixed(2)} €)` : ''}
+                              </li>
+                            ))}
+                          </ul>
+                        )}
+                      </li>
+                    );
+                  })}
                 </ul>
                 <div className="order-total">
                   <span>Gesamt:</span>
