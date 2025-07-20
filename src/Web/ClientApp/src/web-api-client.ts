@@ -308,7 +308,12 @@ export class OrdersClient {
     }
 
       protected transformOptions(options: RequestInit): Promise<RequestInit> {
-        options.credentials = "include";
+           options.credentials = "include";
+        const sessionId = getSessionId();
+        options.headers = {
+            ...(options.headers || {}),
+            'X-Session-Id': sessionId,
+        } as any;
         return Promise.resolve(options);
     }
 }
