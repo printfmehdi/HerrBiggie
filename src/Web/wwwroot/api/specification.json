@@ -876,6 +876,12 @@
             "type": "number",
             "format": "decimal"
           },
+          "isVeggie": {
+            "type": "boolean"
+          },
+          "portionSize": {
+            "$ref": "#/components/schemas/PortionSize"
+          },
           "ingredientModifications": {
             "type": "array",
             "items": {
@@ -883,6 +889,22 @@
             }
           }
         }
+      },
+      "PortionSize": {
+        "type": "string",
+        "description": "",
+        "x-enumNames": [
+          "Normal",
+          "Small",
+          "Large",
+          "ExtraLarge"
+        ],
+        "enum": [
+          "Normal",
+          "Small",
+          "Large",
+          "ExtraLarge"
+        ]
       },
       "OrderItemIngredientModificationDto": {
         "type": "object",
@@ -991,22 +1013,6 @@
             "$ref": "#/components/schemas/ModificationType"
           }
         }
-      },
-      "PortionSize": {
-        "type": "string",
-        "description": "",
-        "x-enumNames": [
-          "Normal",
-          "Small",
-          "Large",
-          "ExtraLarge"
-        ],
-        "enum": [
-          "Normal",
-          "Small",
-          "Large",
-          "ExtraLarge"
-        ]
       },
       "VoucherDto": {
         "type": "object",
