@@ -80,3 +80,119 @@ export const updateOrderStatus = async (id: number, status: OrderStatus): Promis
   }
 };
 
+/**
+ * Mock implementation for development
+ */
+export const mockGetOrders = async (status?: OrderStatus): Promise<OrdersResponse> => {
+  // Simulate API delay
+  await new Promise(resolve => setTimeout(resolve, 500));
+  
+  // Mock data
+  const mockOrders: Order[] = [
+    {
+      id: 1,
+      status: 'Pending',
+      items: [
+      { id: 1, name: 'Döner Kebab', quantity: 1, price: 7.50, isVeggie: false, portionSize: 'Normal' },
+      { id: 1, name: 'Döner Kebab', quantity: 1, price: 7.50, isVeggie: false, portionSize: 'Normal'},
+      ],
+      totalPrice: 10.00,
+      createdAt: new Date(Date.now() - 15 * 60000).toISOString(), // 15 minutes ago
+    },
+    {
+      id: 2,
+      status: 'Pending',
+      items: [
+      { id: 1, name: 'Döner Kebab', quantity: 1, price: 7.50, isVeggie: false, portionSize: 'Normal' },
+      ],
+      totalPrice: 7.00,
+      createdAt: new Date(Date.now() - 5 * 60000).toISOString(), // 15 minutes ago
+    },
+    {
+      id: 3,
+      status: 'Preparing',
+      items: [
+      { id: 1, name: 'Döner Kebab', quantity: 1, price: 7.50, isVeggie: false, portionSize: 'Normal' }
+      ],
+      totalPrice: 6.50,
+      createdAt: new Date(Date.now() - 10 * 60000).toISOString(), // 10 minutes ago
+    },
+    {
+      id: 4,
+      status: 'Ready',
+      items: [
+      { id: 1, name: 'Döner Kebab', quantity: 1, price: 7.50, isVeggie: false, portionSize: 'Normal' }
+      ],
+      totalPrice: 12.00,
+      createdAt: new Date(Date.now() - 5 * 60000).toISOString(), // 5 minutes ago
+    }
+  ];
+  
+  // Filter by status if provided
+  const filteredOrders = status 
+    ? mockOrders.filter(order => order.status === status)
+    : mockOrders;
+  
+  return {
+    orders: filteredOrders,
+    totalCount: filteredOrders.length
+  };
+};
+
+/**
+ * Mock implementation for getting a single order
+ */
+export const mockGetOrderById = async (id: number): Promise<Order> => {
+  // Simulate API delay
+  await new Promise(resolve => setTimeout(resolve, 500));
+  
+  // Mock specific order
+  if (id === 2) {
+    return {
+      id: 2,
+      status: 'Preparing',
+      items: [
+        { 
+          id: 3, 
+          name: 'Veggie Döner', 
+          quantity: 1, 
+          price: 6.50, 
+          modifications: [
+            { id: 1, type: 'added', name: 'Käse' },
+            { id: 2, type: 'removed', name: 'Zwiebeln' }
+          ],
+          isVeggie: true,
+          portionSize: 'Normal'
+        }
+      ],
+      totalPrice: 9.50,
+      createdAt: new Date(Date.now() - 10 * 60000).toISOString(), // 10 minutes ago
+      customerName: 'Max Mustermann',
+      customerPhone: '+49 123 4567890',
+      notes: 'Bitte extra scharf!'
+    };
+  }
+  
+  // Generic mock for any other ID
+  return {
+    id,
+    status: 'Pending',
+    items: [
+      { id: 1, name: 'Döner Kebab', quantity: 1, price: 7.50, isVeggie: false, portionSize: 'Normal' }
+    ],
+    totalPrice: 10.00,
+    createdAt: new Date(Date.now() - 15 * 60000).toISOString(), // 15 minutes ago
+  };
+};
+
+/**
+ * Mock implementation for updating order status
+ */
+export const mockUpdateOrderStatus = async (id: number, status: OrderStatus): Promise<void> => {
+  // Simulate API delay
+  await new Promise(resolve => setTimeout(resolve, 500));
+  
+  // In a real implementation, this would update the backend
+  console.log(`Order ${id} status updated to ${status}`);
+};
+
