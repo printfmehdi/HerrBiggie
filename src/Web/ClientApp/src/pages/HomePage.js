@@ -19,7 +19,7 @@ const HomePage = () => {
   const [productIngredients, setProductIngredients] = useState([]);
   const [selectedIngredients, setSelectedIngredients] = useState([]);
   
-  const productsClient = new ProductsClient('https://herrbiggie-backend.onrender.com');
+  const productsClient = new ProductsClient(process.env.REACT_APP_API_BASE_URL);
 
   const categories = [
     { id: 'all', name: 'Alle' },

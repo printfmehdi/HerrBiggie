@@ -26,7 +26,7 @@ const ProductDetailPage = () => {
     { value: 'ExtraLarge', label: 'Extra Gro\u00df' }
   ];
 
-  const productsClient = new ProductsClient('https://herrbiggie-backend.onrender.com');
+  const productsClient = new ProductsClient(process.env.REACT_APP_API_BASE_URL);
 
   useEffect(() => {
     const fetchProductDetails = async () => {

@@ -3,7 +3,7 @@ import * as signalR from '@microsoft/signalr';
 let connection = null;
 const orderUpdatedHandlers = [];
 
-const baseUrl = process.env.REACT_APP_API_BASE_URL || 'https://herrbiggie-backend.onrender.com';
+const baseUrl = process.env.REACT_APP_API_BASE_URL;
 
 export async function initializeSignalR() {
   if (connection && connection.state === signalR.HubConnectionState.Connected) {
