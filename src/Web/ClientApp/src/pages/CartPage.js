@@ -82,6 +82,13 @@ const handleCheckout = async () => {
     }
   }
 
+  const portionSizeMap = {
+    Normal: 0,
+    Small: 1,
+    Large: 2,
+    ExtraLarge: 3
+  };
+
   setIsCheckingOut(true);
 
   const client = new OrdersClient('https://herrbiggie-backend.onrender.com');
@@ -96,7 +103,7 @@ const handleCheckout = async () => {
         : 0
     })),
     isVeggie: item.isVeggie ?? false,
-    portionSize: item.portionSize ?? 'Normal'
+    portionSize: portionSizeMap[item.portionSize] ?? 0 
   }));
 
   const command = {
