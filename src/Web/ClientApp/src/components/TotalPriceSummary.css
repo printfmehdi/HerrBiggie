@@ -18,8 +18,9 @@
 }
 
 .price-summary__content {
-  padding: 1.25rem;
+  padding: 1.25rem 1rem;
 }
+
 
 .price-summary__row {
   display: flex;
@@ -47,7 +48,7 @@
 .price-summary__value--total {
   font-size: 1.25rem;
   font-weight: 700;
-  color: var(--color-yellow);
+  color: var(--color-black);;
 }
 
 .price-summary__free {
@@ -114,6 +115,37 @@
   background-color: #6C757D;
 }
 
+.price-summary__voucher-row {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+  padding: 0;
+}
+
+.price-summary__voucher-input {
+  flex: 1;
+  padding: 0.5rem 0.50rem;
+  border: 1px solid #F5F2EB;
+  border-radius: 0.5rem;
+  font-size: 1rem;
+  height: 2rem; /* Gleichmäßige Höhe */
+}
+
+
+.price-summary__voucher-apply-btn {
+  height: 1.75rem; /* gleiche Höhe wie Input */
+  padding: 0 1rem;
+  font-size: 1rem;
+  border-radius: 0.5rem;
+  background-color: var(--color-yellow);
+  border: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 150ms ease-in-out;
+}
+
+
 .price-summary__loading-spinner {
   display: inline-block;
   width: 1.25rem;
@@ -129,22 +161,29 @@
 }
 
 .price-summary__voucher-input {
-  width: 100%;
+  flex: 1;
   padding: 0.5rem 0.75rem;
-  border: 1px solid #F5F2EB;
-  border-radius: 0.5rem;
+  height: 2.25rem;
   font-size: 1rem;
+  border: 1px solid #ddd;
+  border-radius: 0.375rem;
+  box-sizing: border-box;
+  margin: 0;          /* 👈 entfernt evtl. unerwünschten Abstand */
 }
 
+
 .price-summary__voucher-apply-btn {
-  margin-top: 0.5rem;
-  padding: 0.25rem 0.75rem;
+  height: 2.25rem;          /* exakt gleich wie input */
+  padding: 0 1rem;
+  font-size: 0.9rem;
   background-color: var(--color-yellow);
   border: none;
-  border-radius: 0.5rem;
-  font-size: 0.875rem;
+  border-radius: 0.375rem;
   cursor: pointer;
+  white-space: nowrap;
+  box-sizing: border-box;
 }
+
 
 .price-summary__voucher-message {
   margin-top: 0.25rem;

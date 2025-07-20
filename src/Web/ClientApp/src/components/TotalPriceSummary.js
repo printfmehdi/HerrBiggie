@@ -29,24 +29,26 @@ const TotalPriceSummary = ({
 
       <div className="price-summary__content">
         <div className="price-summary__voucher">
-          <input
-            type="text"
-            className="price-summary__voucher-input"
-            placeholder="Gutscheincode"
-            value={voucherCode}
-            onChange={(e) => onVoucherChange(e.target.value)}
-          />
-          <button
-            className="price-summary__voucher-apply-btn"
-            type="button"
-            onClick={onVoucherApply}
-          >
-            Anwenden
-          </button>
-          {voucherMessage && (
-            <div className="price-summary__voucher-message">{voucherMessage}</div>
-          )}
-        </div>
+  <div className="price-summary__voucher-row">
+    <input
+      type="text"
+      className="price-summary__voucher-input"
+      placeholder="Gutscheincode"
+      value={voucherCode}
+      onChange={(e) => onVoucherChange(e.target.value)}
+    />
+    <button
+      className="price-summary__voucher-apply-btn"
+      type="button"
+      onClick={onVoucherApply}
+    >
+      Anwenden
+    </button>
+  </div>
+  {voucherMessage && (
+    <div className="price-summary__voucher-message">{voucherMessage}</div>
+  )}
+</div>
         {/* <div className="price-summary__row">
           <span className="price-summary__label">Zwischensumme</span>
           <span className="price-summary__value">{subtotal.toFixed(2)} €</span>
