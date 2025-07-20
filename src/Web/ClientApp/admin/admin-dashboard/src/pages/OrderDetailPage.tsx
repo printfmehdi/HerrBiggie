@@ -88,11 +88,17 @@ const OrderDetailPage = () => {
                       <p className="text-sm text-text-gray dark:text-gray-300">
                         Menge: {item.quantity} × {formatCurrency(item.price)}
                       </p>
-                      {item.modifications && item.modifications.length > 0 && (
+                      {(item.isVeggie || item.portionSize !== 'Normal' || (item.modifications && item.modifications.length > 0)) && (
                         <div className="mt-2 flex flex-wrap gap-1">
-                          {item.modifications.map(mod => (
-                            <span 
-                              key={mod.id} 
+                          {item.isVeggie && (
+                            <span className="badge badge-added">vegan</span>
+                          )}
+                          {item.portionSize !== 'Normal' && (
+                            <span className="badge badge-used">{item.portionSize}</span>
+                          )}
+                          {item.modifications?.map(mod => (
+                            <span
+                              key={mod.id}
                               className={`badge ${mod.type === 'added' ? 'badge-added' : 'badge-removed'}`}
                             >
                               {mod.type === 'added' ? '+' : '–'} {mod.name}

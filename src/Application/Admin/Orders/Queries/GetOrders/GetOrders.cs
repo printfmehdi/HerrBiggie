@@ -45,6 +45,8 @@ namespace HerrBiggie.Application.Admin.Orders.Queries.GetOrders
                         Name = i.Product.Name,
                         Quantity = i.Quantity,
                         Price = i.CalculateFinalPrice(),
+                        IsVeggie = i.IsVeggie,
+                        PortionSize = i.PortionSize,
                         Modifications = i.IngredientModifications.Select(m => new IngredientModificationDto
                         {
                             Id = m.IngredientId,

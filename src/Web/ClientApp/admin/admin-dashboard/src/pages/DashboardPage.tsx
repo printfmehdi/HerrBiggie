@@ -63,18 +63,35 @@ const DashboardPage = () => {
         <p className="text-sm text-text-gray dark:text-gray-300 mt-1">
           {order.items.reduce((sum, item) => sum + item.quantity, 0)} Artikel · {formatCurrency(order.totalPrice)}
         </p>
-        {order.items.some(item => item.modifications) && (
+        {(order.items.some(item => item.modifications?.length) ||
+          order.items.some(item => item.isVeggie || item.portionSize !== 'Normal')) && (
           <div className="mt-2 flex flex-wrap gap-1">
-            {order.items.flatMap(item =>
-              item.modifications?.map(mod => (
+            {order.items.flatMap(item => {
+              const extras = [] as JSX.Element[];
+              if (item.isVeggie) {
+                extras.push(
+                  <span key={`veggie-${item.id}`} className="badge badge-added">
+                    vegan
+                  </span>
+                );
+              }
+              if (item.portionSize !== 'Normal') {
+                extras.push(
+                  <span key={`size-${item.id}`} className="badge badge-used">
+                    {item.portionSize}
+                  </span>
+                );
+              }
+              const mods = item.modifications?.map(mod => (
                 <span
                   key={mod.id}
                   className={`badge ${mod.type === 'added' ? 'badge-added' : 'badge-removed'}`}
                 >
                   {mod.type === 'added' ? '+' : '–'} {mod.name}
                 </span>
-              )) || []
-            )}
+              )) || [];
+              return [...extras, ...mods];
+            })}
           </div>
         )}
       </Link>
