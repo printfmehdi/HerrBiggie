@@ -102,12 +102,40 @@
   display: flex;
   align-items: center;
   gap: 0.5rem;
+  font-size: var(--font-size-md);
 }
 
-.product-detail__portion select {
-  margin-left: 0.5rem;
-  padding: 0.25rem 0.5rem;
-  border-radius: 0.375rem;
+.product-detail__veggie input {
+  width: 1.25rem;
+  height: 1.25rem;
+  accent-color: var(--color-green);
+}
+
+.product-detail__portion {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.product-detail__portion-buttons {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.portion-btn {
+  padding: 0.5rem 0.75rem;
+  background-color: transparent;
+  border: 1px solid var(--color-purple);
+  border-radius: var(--radius-sm);
+  color: var(--color-purple);
+  font-size: var(--font-size-sm);
+  transition: background-color var(--transition-fast), color var(--transition-fast);
+}
+
+.portion-btn.active,
+.portion-btn:hover {
+  background-color: var(--color-purple);
+  color: #fff;
 }
 
 .product-detail__ingredients {

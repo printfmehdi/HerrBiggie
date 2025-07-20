@@ -20,10 +20,10 @@ const ProductDetailPage = () => {
   const [portionSize, setPortionSize] = useState('Normal');
 
   const portionSizes = [
-    { value: 'Normal', label: 'Normal' },
     { value: 'Small', label: 'Klein' },
-    { value: 'Large', label: 'Gro\u00df' },
-    { value: 'ExtraLarge', label: 'Extra Gro\u00df' }
+    { value: 'Normal', label: 'Normal' },
+    { value: 'Large', label: 'Groß' },
+    { value: 'ExtraLarge', label: 'Extra Groß' }
   ];
 
   const productsClient = new ProductsClient(process.env.REACT_APP_API_BASE_URL);
@@ -197,7 +197,7 @@ const ProductDetailPage = () => {
 
               <p className="product-detail__description">{product.description}</p>
 
-              <div className="product-detail__options">
+              {/* <div className="product-detail__options">
                 <label className="product-detail__veggie">
                   <input
                     type="checkbox"
@@ -207,18 +207,22 @@ const ProductDetailPage = () => {
                   Veggie
                 </label>
 
-                <label className="product-detail__portion">
-                  Portionsgr\u00f6\u00dfe:
-                  <select
-                    value={portionSize}
-                    onChange={(e) => setPortionSize(e.target.value)}
-                  >
+                <div className="product-detail__portion">
+                  <span className="product-detail__portion-label">Größe :</span>
+                  <div className="product-detail__portion-buttons">
                     {portionSizes.map(opt => (
-                      <option key={opt.value} value={opt.value}>{opt.label}</option>
+                      <button
+                        key={opt.value}
+                        type="button"
+                        className={`portion-btn${portionSize === opt.value ? ' active' : ''}`}
+                        onClick={() => setPortionSize(opt.value)}
+                      >
+                        {opt.label}
+                      </button>
                     ))}
-                  </select>
-                </label>
-              </div>
+                  </div>
+                </div>
+              </div> */}
 
               <div className="product-detail__ingredients">
                 <IngredientToggleList
