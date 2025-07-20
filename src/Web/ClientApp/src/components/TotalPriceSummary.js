@@ -102,7 +102,7 @@ const TotalPriceSummary = ({
         {isLoading ? (
           <span className="price-summary__loading-spinner"></span>
         ) : (
-          'Zur Kasse'
+          'Bestellung aufgeben'
         )}
       </button>
     </div>
