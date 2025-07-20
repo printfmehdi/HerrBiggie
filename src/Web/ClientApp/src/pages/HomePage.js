@@ -63,8 +63,9 @@ const HomePage = () => {
 
   const navigate = useNavigate();
 
-  const handleCustomize = (product) => {
-    navigate(`/product/${product.id}`);
+  const handleCustomize = (product, isVeggie, portionSize) => {
+    const vegParam = isVeggie ? '1' : '0';
+    navigate(`/product/${product.id}?veggie=${vegParam}&size=${portionSize}`);
   };
 
   const toggleIngredient = (ingredient) => {
