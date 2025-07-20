@@ -47,6 +47,8 @@ public class GetOrdersBySessionIdQueryHandler : IRequestHandler<GetOrdersBySessi
                 oi.Product.Name,
                 oi.Quantity,
                 oi.CalculateFinalPrice(),
+                oi.IsVeggie,
+                oi.PortionSize,
                 oi.IngredientModifications.Select(im => new OrderItemIngredientModificationDto(
                     im.IngredientId,
                     im.Ingredient.Name,

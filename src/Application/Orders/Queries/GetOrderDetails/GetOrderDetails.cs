@@ -38,6 +38,8 @@ public class GetOrderDetailsQueryHandler : IRequestHandler<GetOrderDetailsQuery,
                 ProductName: oi.Product.Name,
                 Quantity: oi.Quantity,
                 UnitPrice: oi.CalculateFinalPrice(),
+                IsVeggie: oi.IsVeggie,
+                PortionSize: oi.PortionSize,
                 IngredientModifications: oi.IngredientModifications.Select(im => new OrderItemIngredientModificationDto(
                     im.IngredientId,
                     im.Ingredient.Name,
