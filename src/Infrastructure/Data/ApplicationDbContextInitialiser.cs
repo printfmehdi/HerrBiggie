@@ -135,7 +135,6 @@ public class ApplicationDbContextInitialiser
                 var categoryDoener = new Category { Name = "doner" };
                 var categoryDrinks = new Category { Name = "getranke" };
 
-                var ingredientFleisch = new Ingredient { Name = "Fleisch" };
                 var ingredientSalat = new Ingredient { Name = "Salat" };
                 var ingredientTomaten = new Ingredient { Name = "Tomaten" };
                 var ingredientZwiebeln = new Ingredient { Name = "Zwiebeln" };
@@ -143,7 +142,6 @@ public class ApplicationDbContextInitialiser
                 var ingredientKraeutersauce = new Ingredient { Name = "Kräutersauce" };
                 var ingredientScharfeSosse = new Ingredient { Name = "Scharfe Sauce" };
                 var ingredientExtraKaease = new Ingredient { Name = "Extra Käse", ExtraPrice = 1.00m };
-                var ingredientExtraFleisch = new Ingredient { Name = "Extra Fleisch", ExtraPrice = 2.00m };
 
                 var doenerClassic = new Product
                 {
@@ -192,7 +190,6 @@ public class ApplicationDbContextInitialiser
 
                 var productIngredients = new List<ProductIngredient>
                 {
-                    new ProductIngredient { Product = doenerClassic, Ingredient = ingredientFleisch},
                     new ProductIngredient { Product = doenerClassic, Ingredient = ingredientSalat},
                     new ProductIngredient { Product = doenerClassic, Ingredient = ingredientTomaten},
                     new ProductIngredient { Product = doenerClassic, Ingredient = ingredientZwiebeln},
@@ -200,7 +197,6 @@ public class ApplicationDbContextInitialiser
                     new ProductIngredient { Product = doenerClassic, Ingredient = ingredientKraeutersauce },
                     new ProductIngredient { Product = doenerClassic, Ingredient = ingredientScharfeSosse },
                     new ProductIngredient { Product = doenerClassic, Ingredient = ingredientExtraKaease, IsDefault = false },
-                    new ProductIngredient { Product = doenerClassic, Ingredient = ingredientExtraFleisch, IsDefault = false },
                     new ProductIngredient { Product = doenerVegan, Ingredient = ingredientSalat},
                     new ProductIngredient { Product = doenerVegan, Ingredient = ingredientTomaten},
                     new ProductIngredient { Product = doenerVegan, Ingredient = ingredientZwiebeln},
@@ -208,27 +204,22 @@ public class ApplicationDbContextInitialiser
                     new ProductIngredient { Product = doenerVegan, Ingredient = ingredientKraeutersauce },
                     new ProductIngredient { Product = doenerVegan, Ingredient = ingredientScharfeSosse },
                     new ProductIngredient { Product = doenerVegan, Ingredient = ingredientExtraKaease, IsDefault = false },
-                    new ProductIngredient { Product = doenerVegan, Ingredient = ingredientExtraFleisch, IsDefault = false },
-                    new ProductIngredient { Product = doenerBox, Ingredient = ingredientFleisch},
                     new ProductIngredient { Product = doenerBox, Ingredient = ingredientKnoblauchsauce },
                     new ProductIngredient { Product = doenerBox, Ingredient = ingredientKraeutersauce },
                     new ProductIngredient { Product = doenerBox, Ingredient = ingredientScharfeSosse },
                     new ProductIngredient { Product = doenerBox, Ingredient = ingredientExtraKaease, IsDefault = false },
-                    new ProductIngredient { Product = doenerBox, Ingredient = ingredientExtraFleisch, IsDefault = false },
                 };
 
                 _context.Categories.AddRange(categoryDoener, categoryDrinks);
                 _context.Products.AddRange(doenerClassic, doenerVegan, doenerBox, cola, productAyran);
                 _context.Ingredients.AddRange(
-                    ingredientFleisch,
                     ingredientSalat,
                     ingredientTomaten,
                     ingredientZwiebeln,
                     ingredientKnoblauchsauce,
                     ingredientKraeutersauce,
                     ingredientScharfeSosse,
-                    ingredientExtraKaease,
-                    ingredientExtraFleisch
+                    ingredientExtraKaease
                 );
                 _context.ProductIngredients.AddRange(productIngredients);
 

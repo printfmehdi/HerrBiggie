@@ -197,7 +197,7 @@ const ProductDetailPage = () => {
 
               <p className="product-detail__description">{product.description}</p>
 
-              <div className="product-detail__options">
+              {/* <div className="product-detail__options">
                 <label className="product-detail__veggie">
                   <input
                     type="checkbox"
@@ -208,7 +208,7 @@ const ProductDetailPage = () => {
                 </label>
 
                 <div className="product-detail__portion">
-                  <span className="product-detail__portion-label">Portionsgr\u00f6\u00dfe:</span>
+                  <span className="product-detail__portion-label">Größe :</span>
                   <div className="product-detail__portion-buttons">
                     {portionSizes.map(opt => (
                       <button
@@ -222,7 +222,7 @@ const ProductDetailPage = () => {
                     ))}
                   </div>
                 </div>
-              </div>
+              </div> */}
 
               <div className="product-detail__ingredients">
                 <IngredientToggleList
