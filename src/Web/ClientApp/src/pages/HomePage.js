@@ -58,7 +58,7 @@ const HomePage = () => {
   const handleAddToCart = (product) => {
     addToCart(product);
     setCartItems(getCart());
-    toast.success(`${product.name} wurde zum Warenkorb hinzugefügt!`);
+    // toast.success(`${product.name} wurde zum Warenkorb hinzugefügt!`);
   };
 
   const navigate = useNavigate();
