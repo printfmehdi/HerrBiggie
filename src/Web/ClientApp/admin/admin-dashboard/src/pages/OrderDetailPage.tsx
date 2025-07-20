@@ -22,6 +22,11 @@ const OrderDetailPage = () => {
     }
   };
 
+  const portionSizeLabels: Record<number, string> = {
+        1: '🥄 Klein',
+        2: '🍽️ Groß',
+      };
+
   if (isLoading) {
     return (
       <Layout>
@@ -93,9 +98,11 @@ const OrderDetailPage = () => {
                           {item.isVeggie && (
                             <span className="badge badge-added">vegan</span>
                           )}
-                          {item.portionSize !== 'Normal' && (
-                            <span className="badge badge-used">{item.portionSize}</span>
-                          )}
+                         {[1, 2].includes(Number(item.portionSize)) && (
+                        <span className="badge badge-used">
+                          {portionSizeLabels[Number(item.portionSize)]}
+                        </span>
+                        )}
                           {item.modifications?.map(mod => (
                             <span
                               key={mod.id}
