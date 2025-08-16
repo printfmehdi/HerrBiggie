@@ -103,25 +103,6 @@ public class ApplicationDbContextInitialiser
             }
         }
 
-        // Default data
-        // Seed, if necessary
-        if (!_context.TodoLists.Any())
-        {
-            _context.TodoLists.Add(new TodoList
-            {
-                Title = "Todo List",
-                Items =
-                {
-                    new TodoItem { Title = "Make a todo list 📃" },
-                    new TodoItem { Title = "Check off the first item ✅" },
-                    new TodoItem { Title = "Realise you've already done two things on the list! 🤯"},
-                    new TodoItem { Title = "Reward yourself with a nice, long nap 🏆" },
-                }
-            });
-
-            await _context.SaveChangesAsync();
-        }
-
         // Seed products
         await TrySeedProductsAsync();
     }
@@ -130,101 +111,55 @@ public class ApplicationDbContextInitialiser
     {
         try
         {
-            if (!_context.Products.Any())
+            if (_context.Products.Any())
+                return;
+
+            var catFladenbrot = new Category { Name = "Fladenbrot" };
+            var catDuerum = new Category { Name = "Dürüm & Lahmacun" };
+            var catBox = new Category { Name = "Box" };
+            var catPommes = new Category { Name = "Pommes & Co" };
+            var catSalate = new Category { Name = "Salate" };
+            var catDrinks = new Category { Name = "Getränke" };
+
+            _context.Categories.AddRange(catFladenbrot, catDuerum, catBox, catPommes, catSalate, catDrinks);
+
+            var allIngredients = new List<Ingredient>
             {
-                var categoryDoener = new Category { Name = "doner" };
-                var categoryDrinks = new Category { Name = "getranke" };
+                new Ingredient { Name = "Hackfleisch-Drehspieß" },
+                new Ingredient { Name = "Kichererbsen (Nohut)" },
+                new Ingredient { Name = "Hirtenkäse" },
+                new Ingredient { Name = "Schmelzkäse" },
 
-                var ingredientSalat = new Ingredient { Name = "Salat" };
-                var ingredientTomaten = new Ingredient { Name = "Tomaten" };
-                var ingredientZwiebeln = new Ingredient { Name = "Zwiebeln" };
-                var ingredientKnoblauchsauce = new Ingredient { Name = "Knoblauchsauce" };
-                var ingredientKraeutersauce = new Ingredient { Name = "Kräutersauce" };
-                var ingredientScharfeSosse = new Ingredient { Name = "Scharfe Sauce" };
-                var ingredientExtraKaease = new Ingredient { Name = "Extra Käse", ExtraPrice = 1.00m };
+                new Ingredient { Name = "Eisbergsalat" },
+                new Ingredient { Name = "Tomaten" },
+                new Ingredient { Name = "Gurken" },
+                new Ingredient { Name = "Zwiebeln" },
+                new Ingredient { Name = "Rotkraut" },
 
-                var doenerClassic = new Product
-                {
-                    Name = "Döner Classic",
-                    Description = "Unser traditioneller Döner mit frischem Gemüse und hausgemachter Sauce.",
-                    Price = 6,
-                    Category = categoryDoener,
-                    ImageUrl = "https://images.unsplash.com/photo-1633896949673-1eb9d131a9b4?q=80&w=2574&auto=format&fit=crop"
-                };
+                new Ingredient { Name = "Knoblauchsauce" },
+                new Ingredient { Name = "Kräutersauce" },
+                new Ingredient { Name = "Scharfe Sauce" },
+                new Ingredient { Name = "Joghurt Sauce" },
+                new Ingredient { Name = "Ketchup" },
+                new Ingredient { Name = "Mayonnaise" },
+                new Ingredient { Name = "Curry Sauce" },
+                new Ingredient { Name = "Süß-Sauer Sauce" },
 
-                var doenerVegan = new Product
-                {
-                    Name = "Veganer Döner",
-                    Description = "Pflanzliche Alternative mit Falafel und extra Gemüse.",
-                    Price = 7,
-                    Category = categoryDoener,
-                    ImageUrl = "https://images.unsplash.com/photo-1570461226513-e08b58a52c53?q=80&w=2674&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D"
-                };
+                new Ingredient { Name = "Ananas" },
+                new Ingredient { Name = "Jalapenos" },
+                new Ingredient { Name = "Peperoni" },
+            };
 
-                var doenerBox = new Product
-                {
-                    Name = "Döner Box",
-                    Description = "Döner Fleisch mit Pommes und Sauce in einer praktischen Box.",
-                    Price = 6,
-                    Category = categoryDoener,
-                    ImageUrl = "https://images.unsplash.com/photo-1529006557810-274b9b2fc783?q=80&w=2574&auto=format&fit=crop"
-                };
+            _context.Ingredients.AddRange(allIngredients);
+            await _context.SaveChangesAsync();
 
-                var cola = new Product
-                {
-                    Name = "Cola",
-                    Description = "Erfrischendes Cola Getränk, 0.5L.",
-                    Price = 2,
-                    Category = categoryDrinks,
-                    ImageUrl = "https://images.unsplash.com/photo-1622483767028-3f66f32aef97?q=80&w=2574&auto=format&fit=crop"
-                };
+            var fladenbrotProducts = SeedFladenbrotProdukte(catFladenbrot, allIngredients);
+            var drinksProducts = SeedDrinks(catDrinks);
 
-                var productAyran = new Product
-                {
-                    Name = "Ayran",
-                    Description = "Erfrischendes Joghurtgetränk.",
-                    Price = 1.50m,
-                    Category = categoryDrinks,
-                    ImageUrl = "https://images.unsplash.com/photo-1563636619-e9143da7973b?q=80&w=1965&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D"
-                };
+            await _context.Products.AddRangeAsync(fladenbrotProducts);
+            await _context.Products.AddRangeAsync(drinksProducts);
 
-                var productIngredients = new List<ProductIngredient>
-                {
-                    new ProductIngredient { Product = doenerClassic, Ingredient = ingredientSalat},
-                    new ProductIngredient { Product = doenerClassic, Ingredient = ingredientTomaten},
-                    new ProductIngredient { Product = doenerClassic, Ingredient = ingredientZwiebeln},
-                    new ProductIngredient { Product = doenerClassic, Ingredient = ingredientKnoblauchsauce },
-                    new ProductIngredient { Product = doenerClassic, Ingredient = ingredientKraeutersauce },
-                    new ProductIngredient { Product = doenerClassic, Ingredient = ingredientScharfeSosse },
-                    new ProductIngredient { Product = doenerClassic, Ingredient = ingredientExtraKaease, IsDefault = false },
-                    new ProductIngredient { Product = doenerVegan, Ingredient = ingredientSalat},
-                    new ProductIngredient { Product = doenerVegan, Ingredient = ingredientTomaten},
-                    new ProductIngredient { Product = doenerVegan, Ingredient = ingredientZwiebeln},
-                    new ProductIngredient { Product = doenerVegan, Ingredient = ingredientKnoblauchsauce},
-                    new ProductIngredient { Product = doenerVegan, Ingredient = ingredientKraeutersauce },
-                    new ProductIngredient { Product = doenerVegan, Ingredient = ingredientScharfeSosse },
-                    new ProductIngredient { Product = doenerVegan, Ingredient = ingredientExtraKaease, IsDefault = false },
-                    new ProductIngredient { Product = doenerBox, Ingredient = ingredientKnoblauchsauce },
-                    new ProductIngredient { Product = doenerBox, Ingredient = ingredientKraeutersauce },
-                    new ProductIngredient { Product = doenerBox, Ingredient = ingredientScharfeSosse },
-                    new ProductIngredient { Product = doenerBox, Ingredient = ingredientExtraKaease, IsDefault = false },
-                };
-
-                _context.Categories.AddRange(categoryDoener, categoryDrinks);
-                _context.Products.AddRange(doenerClassic, doenerVegan, doenerBox, cola, productAyran);
-                _context.Ingredients.AddRange(
-                    ingredientSalat,
-                    ingredientTomaten,
-                    ingredientZwiebeln,
-                    ingredientKnoblauchsauce,
-                    ingredientKraeutersauce,
-                    ingredientScharfeSosse,
-                    ingredientExtraKaease
-                );
-                _context.ProductIngredients.AddRange(productIngredients);
-
-                await _context.SaveChangesAsync();
-            }
+            await _context.SaveChangesAsync();
         }
         catch (Exception ex)
         {
@@ -232,5 +167,113 @@ public class ApplicationDbContextInitialiser
 
             throw;
         }
+    }
+
+    private List<Product> SeedFladenbrotProdukte(
+        Category catFladenbrot,
+        List<Ingredient> allIngredients)
+    {
+        var products = new List<Product>();
+
+        Ingredient Ing(string name) => allIngredients.First(i => i.Name == name);
+
+        Product Create(string name, string desc, decimal price, string imageUrl, params string[] defaults)
+        {
+            var p = new Product
+            {
+                Name = name,
+                Description = desc,
+                Price = price,
+                Category = catFladenbrot,
+                ImageUrl = imageUrl
+            };
+
+            foreach (var d in defaults)
+            {
+                p.ProductIngredients.Add(new ProductIngredient
+                {
+                    Product = p,
+                    Ingredient = Ing(d),
+                    IsDefault = true
+                });
+            }
+            return p;
+        }
+
+        products.Add(Create(
+            "Klassik",
+            "Hackfleisch-Drehspieß, Salat, Soße",
+            6.50m,
+            "https://images.unsplash.com/photo-1633896949673-1eb9d131a9b4?q=80&w=2574&auto=format&fit=crop",
+            "Hackfleisch-Drehspieß", "Eisbergsalat", "Tomaten", "Gurken", "Zwiebeln", "Rotkraut",
+            "Knoblauchsauce", "Kräutersauce", "Scharfe Sauce"
+        ));
+
+        products.Add(Create(
+            "Spezial",
+            "Hackfleisch-Drehspieß, Salat, Soße, Hirtenkäse",
+            7.00m,
+            "https://images.unsplash.com/photo-1633896949673-1eb9d131a9b4?q=80&w=2574&auto=format&fit=crop",
+            "Hackfleisch-Drehspieß", "Eisbergsalat", "Tomaten", "Gurken", "Zwiebeln", "Rotkraut",
+            "Hirtenkäse", "Knoblauchsauce", "Kräutersauce", "Scharfe Sauce"
+        ));
+
+        products.Add(Create(
+            "Hawaii",
+            "Hackfleisch-Drehspieß, Salat, Soße, Ananas",
+            7.00m,
+            "https://images.unsplash.com/photo-1633896949673-1eb9d131a9b4?q=80&w=2574&auto=format&fit=crop",
+            "Hackfleisch-Drehspieß", "Eisbergsalat", "Tomaten", "Gurken", "Zwiebeln", "Rotkraut",
+            "Ananas", "Knoblauchsauce", "Kräutersauce", "Scharfe Sauce"
+        ));
+
+        products.Add(Create(
+            "Cheese",
+            "Hackfleisch-Drehspieß, Salat, Soße, Schmelzkäse",
+            7.50m,
+            "https://images.unsplash.com/photo-1633896949673-1eb9d131a9b4?q=80&w=2574&auto=format&fit=crop",
+            "Hackfleisch-Drehspieß", "Eisbergsalat", "Tomaten", "Gurken", "Zwiebeln", "Rotkraut",
+            "Schmelzkäse", "Knoblauchsauce", "Kräutersauce", "Scharfe Sauce"
+        ));
+
+        products.Add(Create(
+            "Chilli Cheese",
+            "Hackfleisch-Drehspieß, Salat, Soße, Jalapenos, Schmelzkäse",
+            7.50m,
+            "https://images.unsplash.com/photo-1633896949673-1eb9d131a9b4?q=80&w=2574&auto=format&fit=crop",
+            "Hackfleisch-Drehspieß", "Eisbergsalat", "Tomaten", "Gurken", "Zwiebeln", "Rotkraut",
+            "Jalapenos", "Schmelzkäse", "Knoblauchsauce", "Kräutersauce", "Scharfe Sauce"
+        ));
+
+        return products;
+    }
+
+    private List<Product> SeedDrinks(Category catDrinks)
+    {
+        var products = new List<Product>();
+
+        var cola = new Product
+        {
+            Name = "Cola",
+            Description = "Erfrischendes Cola Getränk, 0.5L.",
+            Price = 2,
+            Category = catDrinks,
+            ImageUrl = "https://images.unsplash.com/photo-1622483767028-3f66f32aef97?q=80&w=2574&auto=format&fit=crop"
+        };
+
+        products.Add(cola);
+
+        var productAyran = new Product
+        {
+            Name = "Ayran",
+            Description = "Erfrischendes Joghurtgetränk.",
+            Price = 1.50m,
+            Category = catDrinks,
+            ImageUrl = "https://images.unsplash.com/photo-1563636619-e9143da7973b?q=80&w=1965&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D"
+        };
+
+        products.Add(productAyran);
+
+        return products;
     }
 }
