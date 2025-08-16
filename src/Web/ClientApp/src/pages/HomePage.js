@@ -9,6 +9,7 @@ import 'react-toastify/dist/ReactToastify.css';
 import { ProductsClient } from "../web-api-client.ts";
 import IngredientToggleList from '../components/IngredientToggleList';
 import { useNavigate } from 'react-router-dom';
+import { useRef } from 'react';
 
 const HomePage = () => {
   const [products, setProducts] = useState([]);
@@ -21,11 +22,15 @@ const HomePage = () => {
   
   const productsClient = new ProductsClient(process.env.REACT_APP_API_BASE_URL);
 
-  const categories = [
-    { id: 'all', name: 'Alle' },
-    { id: 'doner', name: 'Döner' },
-    { id: 'getranke', name: 'Getränke' }
-  ];
+ const categories = [
+  { id: 'all', name: 'Alle' },
+  { id: 'Fladenbrot', name: 'Fladenbrot' },
+  { id: 'Getränke', name: 'Getränke' }, 
+  { id: 'Dürüm', name: 'Dürüm' },
+  { id: 'Box', name: 'Box' },
+  { id: 'Pommes & Co', name: 'Pommes & Co' },
+  { id: 'Salate', name: 'Salate' },
+];
 
   // Fetch products from backend
   useEffect(() => {
@@ -104,6 +109,12 @@ const HomePage = () => {
     });
   };
 
+   const scrollRef = useRef(null);
+
+  const scrollBy = (px) => {
+    if (scrollRef.current) scrollRef.current.scrollBy({ left: px, behavior: 'smooth' });
+  };
+
   return (
     <div className="home-page">
       <Header cartItemCount={cartItems.length} />
@@ -114,18 +125,22 @@ const HomePage = () => {
         </div>
 
         <div className="home-page__category-filter">
-          <div className="home-page__category-scroll">
-            {categories.map(category => (
-              <button
-                key={category.id}
-                className={`home-page__category-btn ${activeCategory === category.id ? 'home-page__category-btn--active' : ''}`}
-                onClick={() => setActiveCategory(category.id)}
-              >
-                {category.name}
-              </button>
-            ))}
-          </div>
+        <button className="cat-arrow left" onClick={() => scrollBy(-220)} aria-label="Left">‹</button>
+
+        <div className="home-page__category-scroll" ref={scrollRef}>
+          {categories.map(c => (
+            <button
+              key={c.id}
+              className={`home-page__category-btn ${activeCategory === c.id ? 'home-page__category-btn--active' : ''}`}
+              onClick={() => setActiveCategory(c.id)}
+            >
+              {c.name}
+            </button>
+          ))}
         </div>
+
+        <button className="cat-arrow right" onClick={() => scrollBy(220)} aria-label="Right">›</button>
+      </div>
 
         <div className="home-page__content">
           {isLoading ? (

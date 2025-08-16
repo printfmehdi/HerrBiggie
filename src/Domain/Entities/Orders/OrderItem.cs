@@ -24,7 +24,7 @@ public class OrderItem : BaseAuditableEntity
     /// <see cref="IsVeggie"/> and <see cref="PortionSize"/> adjustments.
     /// </summary>
     /// <returns>The price after all adjustments.</returns>
-    public decimal CalculateFinalPrice()
+    public decimal  CalculateFinalPrice()
     {
         decimal price = UnitPrice;
 

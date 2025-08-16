@@ -148,15 +148,18 @@ public class ApplicationDbContextInitialiser
                 new Ingredient { Name = "Ananas" },
                 new Ingredient { Name = "Jalapenos" },
                 new Ingredient { Name = "Peperoni" },
+                new Ingredient { Name = "Pommes"},
             };
 
             _context.Ingredients.AddRange(allIngredients);
             await _context.SaveChangesAsync();
 
-            var fladenbrotProducts = SeedFladenbrotProdukte(catFladenbrot, allIngredients);
+            var fladenbrotProducts = SeedStandardProducts(catFladenbrot, allIngredients);
+            var duruemProducts = SeedStandardProducts(catDuerum, allIngredients);
             var drinksProducts = SeedDrinks(catDrinks);
 
             await _context.Products.AddRangeAsync(fladenbrotProducts);
+            await _context.Products.AddRangeAsync(duruemProducts);
             await _context.Products.AddRangeAsync(drinksProducts);
 
             await _context.SaveChangesAsync();
@@ -169,7 +172,7 @@ public class ApplicationDbContextInitialiser
         }
     }
 
-    private List<Product> SeedFladenbrotProdukte(
+    private List<Product> SeedStandardProducts(
         Category catFladenbrot,
         List<Ingredient> allIngredients)
     {
@@ -244,6 +247,60 @@ public class ApplicationDbContextInitialiser
             "Hackfleisch-Drehspieß", "Eisbergsalat", "Tomaten", "Gurken", "Zwiebeln", "Rotkraut",
             "Jalapenos", "Schmelzkäse", "Knoblauchsauce", "Kräutersauce", "Scharfe Sauce"
         ));
+
+        products.Add(Create(
+           "Potato",
+           "Hackfleisch-Drehspieß, Soße, Pommes",
+           6.50m,
+            "https://images.unsplash.com/photo-1633896949673-1eb9d131a9b4?q=80&w=2574&auto=format&fit=crop",
+           "Hackfleisch-Drehspieß", "Pommes", "Knoblauchsauce", "Kräutersauce", "Scharfe Sauce"
+        ));
+
+        products.Add(Create(
+            "Potato Klassik",
+            "Hackfleisch-Drehspieß, Salat, Soße, Pommes",
+            7.00m,
+            "https://images.unsplash.com/photo-1633896949673-1eb9d131a9b4?q=80&w=2574&auto=format&fit=crop",
+            "Hackfleisch-Drehspieß", "Eisbergsalat", "Tomaten", "Gurken", "Zwiebeln", "Rotkraut",
+            "Pommes", "Knoblauchsauce", "Kräutersauce", "Scharfe Sauce"
+        ));
+
+        products.Add(Create(
+            "Potato Spezial",
+            "Hackfleisch-Drehspieß, Salat, Soße, Hirtenkäse, Pommes",
+            7.50m,
+            "https://images.unsplash.com/photo-1633896949673-1eb9d131a9b4?q=80&w=2574&auto=format&fit=crop",
+            "Hackfleisch-Drehspieß", "Eisbergsalat", "Tomaten", "Gurken", "Zwiebeln", "Rotkraut",
+            "Hirtenkäse", "Pommes", "Knoblauchsauce", "Kräutersauce", "Scharfe Sauce"
+        ));
+
+        products.Add(Create(
+            "Potato Hawaii",
+            "Hackfleisch-Drehspieß, Salat, Soße, Ananas, Pommes",
+            7.50m,
+            "https://images.unsplash.com/photo-1633896949673-1eb9d131a9b4?q=80&w=2574&auto=format&fit=crop",
+            "Hackfleisch-Drehspieß", "Eisbergsalat", "Tomaten", "Gurken", "Zwiebeln", "Rotkraut",
+            "Ananas", "Pommes", "Knoblauchsauce", "Kräutersauce", "Scharfe Sauce"
+        ));
+
+        products.Add(Create(
+            "Cheese Potato",
+            "Hackfleisch-Drehspieß, Salat, Soße, Schmelzkäse, Pommes",
+            7.50m,
+            "https://images.unsplash.com/photo-1633896949673-1eb9d131a9b4?q=80&w=2574&auto=format&fit=crop",
+            "Hackfleisch-Drehspieß", "Eisbergsalat", "Tomaten", "Gurken", "Zwiebeln", "Rotkraut",
+            "Schmelzkäse", "Pommes", "Knoblauchsauce", "Kräutersauce", "Scharfe Sauce"
+        ));
+
+        products.Add(Create(
+            "Chilli Cheese Potato",
+            "Hackfleisch-Drehspieß, Salat, Soße, Jalapenos, Schmelzkäse, Pommes",
+            8.00m,
+            "https://images.unsplash.com/photo-1633896949673-1eb9d131a9b4?q=80&w=2574&auto=format&fit=crop",
+            "Hackfleisch-Drehspieß", "Eisbergsalat", "Tomaten", "Gurken", "Zwiebeln", "Rotkraut",
+            "Jalapenos", "Schmelzkäse", "Pommes", "Knoblauchsauce", "Kräutersauce", "Scharfe Sauce"
+        ));
+
 
         return products;
     }
