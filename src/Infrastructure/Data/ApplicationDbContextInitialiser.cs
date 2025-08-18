@@ -30,7 +30,11 @@ public class ApplicationDbContextInitialiser
     private readonly UserManager<ApplicationUser> _userManager;
     private readonly RoleManager<IdentityRole> _roleManager;
 
-    public ApplicationDbContextInitialiser(ILogger<ApplicationDbContextInitialiser> logger, ApplicationDbContext context, UserManager<ApplicationUser> userManager, RoleManager<IdentityRole> roleManager)
+    public ApplicationDbContextInitialiser(
+        ILogger<ApplicationDbContextInitialiser> logger,
+        ApplicationDbContext context,
+        UserManager<ApplicationUser> userManager,
+        RoleManager<IdentityRole> roleManager)
     {
         _logger = logger;
         _context = context;
@@ -106,326 +110,232 @@ public class ApplicationDbContextInitialiser
         await TrySeedProductsAsync();
     }
 
-    private async Task TrySeedProductsAsync()
+    public async Task TrySeedProductsAsync()
     {
+        if (await _context.Products.AsNoTracking().AnyAsync())
+            return;
+
+        await using var transaction = await _context.Database.BeginTransactionAsync();
+
         try
         {
-            if (_context.Products.Any())
-                return;
+            var categoriesByName = await EnsureCategoriesAsync();
+            var ingredientsByName = await EnsureIngredientsAsync();
 
-            var catFladenbrot = new Category { Name = "Fladenbrot" };
-            var catDuerum = new Category { Name = "Dürüm" };
-            var catBox = new Category { Name = "Box" };
-            var catPommes = new Category { Name = "Pommes & Co" };
-            var catSalate = new Category { Name = "Salate" };
-            var catDrinks = new Category { Name = "Getränke" };
+            var productsToEnsure = BuildProducts(
+                categoriesByName,
+                ingredientsByName);
 
-            _context.Categories.AddRange(catFladenbrot, catDuerum, catBox, catPommes, catSalate, catDrinks);
+            await UpsertProductsAsync(productsToEnsure);
 
-            var allIngredients = new List<Ingredient>
-            {
-                new Ingredient { Name = "Hackfleisch-Drehspieß" },
-                new Ingredient { Name = "Kichererbsen (Nohut)" },
-                new Ingredient { Name = "Hirtenkäse" },
-                new Ingredient { Name = "Schmelzkäse" },
-
-                new Ingredient { Name = "Eisbergsalat" },
-                new Ingredient { Name = "Tomaten" },
-                new Ingredient { Name = "Gurken" },
-                new Ingredient { Name = "Zwiebeln" },
-                new Ingredient { Name = "Rotkraut" },
-
-                new Ingredient { Name = "Knoblauchsauce" },
-                new Ingredient { Name = "Kräutersauce" },
-                new Ingredient { Name = "Scharfe Sauce" },
-                new Ingredient { Name = "Joghurt Sauce" },
-                new Ingredient { Name = "Ketchup" },
-                new Ingredient { Name = "Mayonnaise" },
-                new Ingredient { Name = "Curry Sauce" },
-                new Ingredient { Name = "Süß-Sauer Sauce" },
-
-                new Ingredient { Name = "Ananas" },
-                new Ingredient { Name = "Jalapenos" },
-                new Ingredient { Name = "Peperoni" },
-                new Ingredient { Name = "Pommes"},
-            };
-
-            _context.Ingredients.AddRange(allIngredients);
-            await _context.SaveChangesAsync();
-
-            var fladenbrotProducts = SeedStandardProducts(catFladenbrot, allIngredients);
-            var duruemProducts = SeedStandardProducts(catDuerum, allIngredients);
-            var boxProducts = SeedBoxProducts(catBox, allIngredients);
-            var drinksAndPommesProducts = SeedPommesAndDrinks(catPommes, catDrinks);
-
-            await _context.Products.AddRangeAsync(fladenbrotProducts);
-            await _context.Products.AddRangeAsync(duruemProducts);
-            await _context.Products.AddRangeAsync(boxProducts);
-            await _context.Products.AddRangeAsync(drinksAndPommesProducts);
-
-            await _context.SaveChangesAsync();
+            await transaction.CommitAsync();
         }
         catch (Exception ex)
         {
             _logger.LogError(ex, "An error occurred while seeding products.");
-
+            await transaction.RollbackAsync();
             throw;
         }
     }
 
-    private List<Product> SeedStandardProducts(
-        Category category,
-        List<Ingredient> allIngredients)
+    private async Task<Dictionary<string, Category>> EnsureCategoriesAsync()
     {
-        var products = new List<Product>();
-
-        Ingredient Ing(string name) => allIngredients.First(i => i.Name == name);
-
-        Product Create(string name, string desc, decimal price, string imageUrl, params string[] defaults)
+        var categoryNames = new[]
         {
-            var p = new Product
+            "Fladenbrot", "Dürüm", "Box", "Pommes & Co", "Salate", "Getränke"
+        };
+
+        var existing = await _context.Categories
+            .Where(c => categoryNames.Contains(c.Name))
+            .ToListAsync();
+
+        var dict = existing.ToDictionary(c => c.Name);
+
+        foreach (var name in categoryNames)
+        {
+            if (!dict.ContainsKey(name))
+            {
+                var created = new Category { Name = name };
+                _context.Categories.Add(created);
+                dict[name] = created;
+            }
+        }
+
+        await _context.SaveChangesAsync();
+
+        return dict;
+    }
+
+    private async Task<Dictionary<string, Ingredient>> EnsureIngredientsAsync()
+    {
+        var ingredientNames = new[]
+        {
+            "Hackfleisch-Drehspieß", "Kichererbsen (Nohut)", "Hirtenkäse", "Schmelzkäse",
+            "Eisbergsalat", "Tomaten", "Gurken", "Zwiebeln", "Rotkraut",
+            "Knoblauchsauce", "Kräutersauce", "Scharfe Sauce", "Joghurt Sauce",
+            "Ketchup", "Mayonnaise", "Curry Sauce", "Süß-Sauer Sauce",
+            "Ananas", "Jalapenos", "Peperoni", "Pommes"
+        };
+
+        var existing = await _context.Ingredients
+            .Where(i => ingredientNames.Contains(i.Name))
+            .ToListAsync();
+
+        var dict = existing.ToDictionary(i => i.Name);
+
+        foreach (var name in ingredientNames)
+        {
+            if (!dict.ContainsKey(name))
+            {
+                var created = new Ingredient { Name = name };
+                _context.Ingredients.Add(created);
+                dict[name] = created;
+            }
+        }
+
+        await _context.SaveChangesAsync();
+        return dict;
+    }
+
+    private List<Product> BuildProducts(
+        Dictionary<string, Category> categoriesByName,
+        Dictionary<string, Ingredient> ingredientsByName)
+    {
+        Product MakeProduct(Category category, string name, string desc, decimal price, string imageUrl)
+            => new Product
             {
                 Name = name,
                 Description = desc,
                 Price = price,
+                CategoryId = category.Id,
                 Category = category,
-                ImageUrl = imageUrl
+                ImageUrl = imageUrl,
+                ProductIngredients = new List<ProductIngredient>()
             };
 
-            foreach (var d in defaults)
+        void AttachDefaults(Product product, IEnumerable<string> ingredientNames)
+        {
+            foreach (var n in ingredientNames)
             {
-                p.ProductIngredients.Add(new ProductIngredient
+                if (!ingredientsByName.TryGetValue(n, out var ing))
+                    continue;
+
+                product.ProductIngredients.Add(new ProductIngredient
                 {
-                    Product = p,
-                    Ingredient = Ing(d),
+                    IngredientId = ing.Id,
+                    Ingredient = ing,
                     IsDefault = true
                 });
             }
-            return p;
         }
 
-        #region : Products
+        void AddProducts(
+            string categoryName,
+            (string Name, string Desc, decimal Price, string[] Defaults)[] defs,
+            string defaultImage,
+            List<Product> sink)
+        {
+            var category = categoriesByName[categoryName];
 
-        products.Add(Create(
-            "Klassik",
-            "Hackfleisch-Drehspieß, Salat, Soße",
-            6.50m,
-            "https://images.unsplash.com/photo-1633896949673-1eb9d131a9b4?q=80&w=2574&auto=format&fit=crop",
-            "Hackfleisch-Drehspieß", "Eisbergsalat", "Tomaten", "Gurken", "Zwiebeln", "Rotkraut",
-            "Knoblauchsauce", "Kräutersauce", "Scharfe Sauce"
-        ));
+            foreach (var d in defs)
+            {
+                var p = MakeProduct(category, d.Name, d.Desc, d.Price, defaultImage);
+                AttachDefaults(p, d.Defaults);
+                sink.Add(p);
+            }
+        }
 
-        products.Add(Create(
-            "Spezial",
-            "Hackfleisch-Drehspieß, Salat, Soße, Hirtenkäse",
-            7.00m,
-            "https://images.unsplash.com/photo-1633896949673-1eb9d131a9b4?q=80&w=2574&auto=format&fit=crop",
-            "Hackfleisch-Drehspieß", "Eisbergsalat", "Tomaten", "Gurken", "Zwiebeln", "Rotkraut",
-            "Hirtenkäse", "Knoblauchsauce", "Kräutersauce", "Scharfe Sauce"
-        ));
+        var imgDoner = "https://unsplash.com/de/fotos/eine-nahaufnahme-einer-person-mit-einem-hot-dog-hw1BHHTgwx8";
+        var imgMeatBox = "https://images.unsplash.com/photo-1544025162-d76694265947?q=80&w=1600&auto=format&fit=crop";
+        var imgFries = "https://images.unsplash.com/photo-1541592106381-b31e9677c0e5?q=80&w=1600&auto=format&fit=crop";
+        var imgCola = "https://images.unsplash.com/photo-1622483767028-3f66f32aef97?q=80&w=1600&auto=format&fit=crop";
+        var imgAyran = "https://images.unsplash.com/photo-1563636619-e9143da7973b?q=80&w=1600&auto=format&fit=crop";
 
-        products.Add(Create(
-            "Hawaii",
-            "Hackfleisch-Drehspieß, Salat, Soße, Ananas",
-            7.00m,
-            "https://images.unsplash.com/photo-1633896949673-1eb9d131a9b4?q=80&w=2574&auto=format&fit=crop",
-            "Hackfleisch-Drehspieß", "Eisbergsalat", "Tomaten", "Gurken", "Zwiebeln", "Rotkraut",
-            "Ananas", "Knoblauchsauce", "Kräutersauce", "Scharfe Sauce"
-        ));
+        var standardItems = new (string Name, string Desc, decimal Price, string[] Defaults)[]
+        {
+        ("Klassik",              "Hackfleisch-Drehspieß, Salat, Soße",                                   6.50m, new[]{"Hackfleisch-Drehspieß","Eisbergsalat","Tomaten","Gurken","Zwiebeln","Rotkraut","Knoblauchsauce","Kräutersauce","Scharfe Sauce"}),
+        ("Spezial",              "Hackfleisch-Drehspieß, Salat, Soße, Hirtenkäse",                       7.00m, new[]{"Hackfleisch-Drehspieß","Eisbergsalat","Tomaten","Gurken","Zwiebeln","Rotkraut","Hirtenkäse","Knoblauchsauce","Kräutersauce","Scharfe Sauce"}),
+        ("Hawaii",               "Hackfleisch-Drehspieß, Salat, Soße, Ananas",                           7.00m, new[]{"Hackfleisch-Drehspieß","Eisbergsalat","Tomaten","Gurken","Zwiebeln","Rotkraut","Ananas","Knoblauchsauce","Kräutersauce","Scharfe Sauce"}),
+        ("Cheese",               "Hackfleisch-Drehspieß, Salat, Soße, Schmelzkäse",                      7.50m, new[]{"Hackfleisch-Drehspieß","Eisbergsalat","Tomaten","Gurken","Zwiebeln","Rotkraut","Schmelzkäse","Knoblauchsauce","Kräutersauce","Scharfe Sauce"}),
+        ("Chilli Cheese",        "Hackfleisch-Drehspieß, Salat, Soße, Jalapenos, Schmelzkäse",           7.50m, new[]{"Hackfleisch-Drehspieß","Eisbergsalat","Tomaten","Gurken","Zwiebeln","Rotkraut","Jalapenos","Schmelzkäse","Knoblauchsauce","Kräutersauce","Scharfe Sauce"}),
+        ("Potato",               "Hackfleisch-Drehspieß, Soße, Pommes",                                  6.50m, new[]{"Hackfleisch-Drehspieß","Pommes","Knoblauchsauce","Kräutersauce","Scharfe Sauce"}),
+        ("Potato Klassik",       "Hackfleisch-Drehspieß, Salat, Soße, Pommes",                           7.00m, new[]{"Hackfleisch-Drehspieß","Eisbergsalat","Tomaten","Gurken","Zwiebeln","Rotkraut","Pommes","Knoblauchsauce","Kräutersauce","Scharfe Sauce"}),
+        ("Potato Spezial",       "Hackfleisch-Drehspieß, Salat, Soße, Hirtenkäse, Pommes",               7.50m, new[]{"Hackfleisch-Drehspieß","Eisbergsalat","Tomaten","Gurken","Zwiebeln","Rotkraut","Hirtenkäse","Pommes","Knoblauchsauce","Kräutersauce","Scharfe Sauce"}),
+        ("Potato Hawaii",        "Hackfleisch-Drehspieß, Salat, Soße, Ananas, Pommes",                   7.50m, new[]{"Hackfleisch-Drehspieß","Eisbergsalat","Tomaten","Gurken","Zwiebeln","Rotkraut","Ananas","Pommes","Knoblauchsauce","Kräutersauce","Scharfe Sauce"}),
+        ("Cheese Potato",        "Hackfleisch-Drehspieß, Salat, Soße, Schmelzkäse, Pommes",              7.50m, new[]{"Hackfleisch-Drehspieß","Eisbergsalat","Tomaten","Gurken","Zwiebeln","Rotkraut","Schmelzkäse","Pommes","Knoblauchsauce","Kräutersauce","Scharfe Sauce"}),
+        ("Chilli Cheese Potato", "Hackfleisch-Drehspieß, Salat, Soße, Jalapenos, Schmelzkäse, Pommes",   8.00m, new[]{"Hackfleisch-Drehspieß","Eisbergsalat","Tomaten","Gurken","Zwiebeln","Rotkraut","Jalapenos","Schmelzkäse","Pommes","Knoblauchsauce","Kräutersauce","Scharfe Sauce"}),
+        };
 
-        products.Add(Create(
-            "Cheese",
-            "Hackfleisch-Drehspieß, Salat, Soße, Schmelzkäse",
-            7.50m,
-            "https://images.unsplash.com/photo-1633896949673-1eb9d131a9b4?q=80&w=2574&auto=format&fit=crop",
-            "Hackfleisch-Drehspieß", "Eisbergsalat", "Tomaten", "Gurken", "Zwiebeln", "Rotkraut",
-            "Schmelzkäse", "Knoblauchsauce", "Kräutersauce", "Scharfe Sauce"
-        ));
+        var boxItems = new (string Name, string Desc, decimal Price, string[] Defaults)[]
+        {
+        ("Fleisch Portion", "Hackfleisch-Drehspieß mit Soße",                           10.00m, new[]{"Hackfleisch-Drehspieß","Knoblauchsauce","Kräutersauce","Scharfe Sauce"}),
+        ("Box Klassik",     "Hackfleisch-Drehspieß, Pommes, Salat, Soße",                5.00m, new[]{"Hackfleisch-Drehspieß","Pommes","Eisbergsalat","Tomaten","Gurken","Zwiebeln","Rotkraut","Knoblauchsauce","Kräutersauce","Scharfe Sauce"}),
+        ("Box Potato",      "Hackfleisch-Drehspieß, Pommes, Soße",                       5.00m, new[]{"Hackfleisch-Drehspieß","Pommes","Knoblauchsauce","Kräutersauce","Scharfe Sauce"}),
+        ("Box Salat",       "Hackfleisch-Drehspieß, Salat, Soße",                        5.00m, new[]{"Hackfleisch-Drehspieß","Eisbergsalat","Tomaten","Gurken","Zwiebeln","Rotkraut","Knoblauchsauce","Kräutersauce","Scharfe Sauce"}),
+        ("Box Veggie",      "Kichererbsen (Nohut), Pommes, Salat, Soße",                 5.00m, new[]{"Kichererbsen (Nohut)","Pommes","Eisbergsalat","Tomaten","Gurken","Zwiebeln","Rotkraut","Knoblauchsauce","Kräutersauce","Scharfe Sauce"}),
+        };
 
-        products.Add(Create(
-            "Chilli Cheese",
-            "Hackfleisch-Drehspieß, Salat, Soße, Jalapenos, Schmelzkäse",
-            7.50m,
-            "https://images.unsplash.com/photo-1633896949673-1eb9d131a9b4?q=80&w=2574&auto=format&fit=crop",
-            "Hackfleisch-Drehspieß", "Eisbergsalat", "Tomaten", "Gurken", "Zwiebeln", "Rotkraut",
-            "Jalapenos", "Schmelzkäse", "Knoblauchsauce", "Kräutersauce", "Scharfe Sauce"
-        ));
+        var pommesAndDrinks = new (string Name, string Desc, decimal Price, string Image, string Category)[]
+        {
+        ("Cola",   "Erfrischendes Cola Getränk, 0.5L.", 2.00m, imgCola,  "Getränke"),
+        ("Ayran",  "Erfrischendes Joghurtgetränk.",     1.50m, imgAyran, "Getränke"),
+        ("Pommes", "Knusprige Pommes Frites.",          3.00m, imgFries, "Pommes & Co"),
+        };
 
-        products.Add(Create(
-           "Potato",
-           "Hackfleisch-Drehspieß, Soße, Pommes",
-           6.50m,
-            "https://images.unsplash.com/photo-1633896949673-1eb9d131a9b4?q=80&w=2574&auto=format&fit=crop",
-           "Hackfleisch-Drehspieß", "Pommes", "Knoblauchsauce", "Kräutersauce", "Scharfe Sauce"
-        ));
+        var products = new List<Product>();
 
-        products.Add(Create(
-            "Potato Klassik",
-            "Hackfleisch-Drehspieß, Salat, Soße, Pommes",
-            7.00m,
-            "https://images.unsplash.com/photo-1633896949673-1eb9d131a9b4?q=80&w=2574&auto=format&fit=crop",
-            "Hackfleisch-Drehspieß", "Eisbergsalat", "Tomaten", "Gurken", "Zwiebeln", "Rotkraut",
-            "Pommes", "Knoblauchsauce", "Kräutersauce", "Scharfe Sauce"
-        ));
+        AddProducts("Fladenbrot", standardItems, imgDoner, products);
+        AddProducts("Dürüm", standardItems, imgDoner, products);
+        AddProducts("Box", boxItems, imgMeatBox, products);
 
-        products.Add(Create(
-            "Potato Spezial",
-            "Hackfleisch-Drehspieß, Salat, Soße, Hirtenkäse, Pommes",
-            7.50m,
-            "https://images.unsplash.com/photo-1633896949673-1eb9d131a9b4?q=80&w=2574&auto=format&fit=crop",
-            "Hackfleisch-Drehspieß", "Eisbergsalat", "Tomaten", "Gurken", "Zwiebeln", "Rotkraut",
-            "Hirtenkäse", "Pommes", "Knoblauchsauce", "Kräutersauce", "Scharfe Sauce"
-        ));
-
-        products.Add(Create(
-            "Potato Hawaii",
-            "Hackfleisch-Drehspieß, Salat, Soße, Ananas, Pommes",
-            7.50m,
-            "https://images.unsplash.com/photo-1633896949673-1eb9d131a9b4?q=80&w=2574&auto=format&fit=crop",
-            "Hackfleisch-Drehspieß", "Eisbergsalat", "Tomaten", "Gurken", "Zwiebeln", "Rotkraut",
-            "Ananas", "Pommes", "Knoblauchsauce", "Kräutersauce", "Scharfe Sauce"
-        ));
-
-        products.Add(Create(
-            "Cheese Potato",
-            "Hackfleisch-Drehspieß, Salat, Soße, Schmelzkäse, Pommes",
-            7.50m,
-            "https://images.unsplash.com/photo-1633896949673-1eb9d131a9b4?q=80&w=2574&auto=format&fit=crop",
-            "Hackfleisch-Drehspieß", "Eisbergsalat", "Tomaten", "Gurken", "Zwiebeln", "Rotkraut",
-            "Schmelzkäse", "Pommes", "Knoblauchsauce", "Kräutersauce", "Scharfe Sauce"
-        ));
-
-        products.Add(Create(
-            "Chilli Cheese Potato",
-            "Hackfleisch-Drehspieß, Salat, Soße, Jalapenos, Schmelzkäse, Pommes",
-            8.00m,
-            "https://images.unsplash.com/photo-1633896949673-1eb9d131a9b4?q=80&w=2574&auto=format&fit=crop",
-            "Hackfleisch-Drehspieß", "Eisbergsalat", "Tomaten", "Gurken", "Zwiebeln", "Rotkraut",
-            "Jalapenos", "Schmelzkäse", "Pommes", "Knoblauchsauce", "Kräutersauce", "Scharfe Sauce"
-        ));
-
-        #endregion
+        foreach (var d in pommesAndDrinks)
+        {
+            var cat = categoriesByName[d.Category];
+            var p = MakeProduct(cat, d.Name, d.Desc, d.Price, d.Image);
+            products.Add(p);
+        }
 
         return products;
     }
 
-    private List<Product> SeedBoxProducts(
-        Category catBox,
-        List<Ingredient> allIngredients)
+    private async Task UpsertProductsAsync(List<Product> productsToEnsure)
     {
-        var products = new List<Product>();
+        var targetCategoryIds = productsToEnsure.Select(x => x.CategoryId).Distinct().ToArray();
+        var targetNames = productsToEnsure.Select(x => x.Name).Distinct().ToArray();
 
-        Ingredient Ing(string name) => allIngredients.First(i => i.Name == name);
+        var existingProducts = await _context.Products
+            .Where(p => targetCategoryIds.Contains(p.CategoryId) && targetNames.Contains(p.Name))
+            .Include(p => p.ProductIngredients)
+            .ToListAsync();
 
-        Product Create(string name, string desc, decimal price, string imageUrl, params string[] defaults)
+        foreach (var candidate in productsToEnsure)
         {
-            var p = new Product
-            {
-                Name = name,
-                Description = desc,
-                Price = price,
-                Category = catBox,
-                ImageUrl = imageUrl
-            };
+            var exists = existingProducts
+                .FirstOrDefault(p => p.CategoryId == candidate.CategoryId && p.Name == candidate.Name);
 
-            foreach (var d in defaults)
+            if (exists is null)
             {
-                p.ProductIngredients.Add(new ProductIngredient
-                {
-                    Product = p,
-                    Ingredient = Ing(d),
-                    IsDefault = true
-                });
+                _context.Products.Add(candidate);
             }
-            return p;
+            else
+            {
+                exists.Description = candidate.Description;
+                exists.Price = candidate.Price;
+                exists.ImageUrl = candidate.ImageUrl;
+
+                exists.ProductIngredients.Clear();
+
+                foreach (var pi in candidate.ProductIngredients)
+                {
+                    exists.ProductIngredients.Add(new ProductIngredient
+                    {
+                        IngredientId = pi.IngredientId,
+                        IsDefault = pi.IsDefault
+                    });
+                }
+            }
         }
 
-        products.Add(Create(
-            "Fleisch Portion",
-            "Hackfleisch-Drehspieß mit Soße",
-            10.00m,
-            "https://unsplash.com/de/fotos/brauner-holzpfosten-mit-feuer-tagsuber-eDTqOGCdtCw",
-            "Hackfleisch-Drehspieß", "Knoblauchsauce", "Kräutersauce", "Scharfe Sauce"
-        ));
-
-        products.Add(Create(
-            "Box Klassik",
-            "Hackfleisch-Drehspieß, Pommes, Salat, Soße",
-            5.00m,
-            "https://unsplash.com/de/fotos/brauner-holzpfosten-mit-feuer-tagsuber-eDTqOGCdtCw",
-            "Hackfleisch-Drehspieß", "Pommes",
-            "Eisbergsalat", "Tomaten", "Gurken", "Zwiebeln", "Rotkraut",
-            "Knoblauchsauce", "Kräutersauce", "Scharfe Sauce"
-        ));
-
-        products.Add(Create(
-            "Box Potato",
-            "Hackfleisch-Drehspieß, Pommes, Soße",
-            5.00m,
-            "https://unsplash.com/de/fotos/brauner-holzpfosten-mit-feuer-tagsuber-eDTqOGCdtCw",
-            "Hackfleisch-Drehspieß", "Pommes",
-            "Knoblauchsauce", "Kräutersauce", "Scharfe Sauce"
-        ));
-
-        products.Add(Create(
-            "Box Salat",
-            "Hackfleisch-Drehspieß, Salat, Soße",
-            5.00m,
-            "https://unsplash.com/de/fotos/brauner-holzpfosten-mit-feuer-tagsuber-eDTqOGCdtCw",
-            "Hackfleisch-Drehspieß",
-            "Eisbergsalat", "Tomaten", "Gurken", "Zwiebeln", "Rotkraut",
-            "Knoblauchsauce", "Kräutersauce", "Scharfe Sauce"
-        ));
-
-        products.Add(Create(
-            "Box Veggie",
-            "Kichererbsen (Nohut), Pommes, Salat, Soße",
-            5.00m,
-            "https://unsplash.com/de/fotos/brauner-holzpfosten-mit-feuer-tagsuber-eDTqOGCdtCw",
-            "Kichererbsen (Nohut)", "Pommes",
-            "Eisbergsalat", "Tomaten", "Gurken", "Zwiebeln", "Rotkraut",
-            "Knoblauchsauce", "Kräutersauce", "Scharfe Sauce"
-        ));
-
-        return products;
-    }
-
-    private List<Product> SeedPommesAndDrinks(
-        Category catPommes,
-        Category catDrinks)
-    {
-        var products = new List<Product>();
-
-        var cola = new Product
-        {
-            Name = "Cola",
-            Description = "Erfrischendes Cola Getränk, 0.5L.",
-            Price = 2,
-            Category = catDrinks,
-            ImageUrl = "https://images.unsplash.com/photo-1622483767028-3f66f32aef97?q=80&w=2574&auto=format&fit=crop"
-        };
-        products.Add(cola);
-
-        var productAyran = new Product
-        {
-            Name = "Ayran",
-            Description = "Erfrischendes Joghurtgetränk.",
-            Price = 1.50m,
-            Category = catDrinks,
-            ImageUrl = "https://images.unsplash.com/photo-1563636619-e9143da7973b?q=80&w=1965&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D"
-        };
-        products.Add(productAyran);
-
-        var productPommes = new Product
-        {
-            Name = "Pommes",
-            Description = "Erfrischendes Joghurtgetränk.",
-            Price = 3m,
-            Category = catPommes,
-            ImageUrl = "https://unsplash.com/de/fotos/ein-stapel-pommes-frites-auf-einem-tisch-6rqOm32oHvo"
-        };
-        products.Add(productPommes);
-
-        return products;
+        await _context.SaveChangesAsync();
     }
 }
