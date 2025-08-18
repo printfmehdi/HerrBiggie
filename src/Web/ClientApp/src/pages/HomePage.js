@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import './HomePage.css';
 import ProductCard from '../components/ProductCard';
 import Header from '../components/Header';
@@ -9,7 +9,6 @@ import 'react-toastify/dist/ReactToastify.css';
 import { ProductsClient } from "../web-api-client.ts";
 import IngredientToggleList from '../components/IngredientToggleList';
 import { useNavigate } from 'react-router-dom';
-import { useRef } from 'react';
 
 const HomePage = () => {
   const [products, setProducts] = useState([]);
@@ -19,20 +18,56 @@ const HomePage = () => {
   const [customizeProduct, setCustomizeProduct] = useState(null);
   const [productIngredients, setProductIngredients] = useState([]);
   const [selectedIngredients, setSelectedIngredients] = useState([]);
-  
+
   const productsClient = new ProductsClient(process.env.REACT_APP_API_BASE_URL);
 
- const categories = [
-  { id: 'all', name: 'Alle' },
-  { id: 'Fladenbrot', name: 'Fladenbrot' },
-  { id: 'Dürüm', name: 'Dürüm' },
-  { id: 'Box', name: 'Box' },
-  { id: 'Pommes & Co', name: 'Pommes & Co' },
-  { id: 'Getränke', name: 'Getränke' }, 
-  // { id: 'Salate', name: 'Salate' },
-];
+  const categories = [
+    { id: 'all', name: 'Alle' },
+    { id: 'Fladenbrot', name: 'Fladenbrot' },
+    { id: 'Dürüm', name: 'Dürüm' },
+    { id: 'Box', name: 'Box' },
+    { id: 'Pommes & Co', name: 'Pommes & Co' },
+    { id: 'Getränke', name: 'Getränke' },
+  ];
 
-  // Fetch products from backend
+  // 🔥 Hero-Bilder (Unsplash)
+  const heroImages = [
+    "https://images.unsplash.com/photo-1504113888839-1c8eb50233d3?q=80&w=1600&auto=format&fit=crop",
+    "https://images.unsplash.com/photo-1504674900247-0877df9cc836?q=80&w=1600&auto=format&fit=crop",
+    "https://images.unsplash.com/photo-1516685018646-549198525c1b?q=80&w=1600&auto=format&fit=crop",
+    "https://images.unsplash.com/photo-1496116218417-1a781b1c416c?q=80&w=1600&auto=format&fit=crop",
+    "https://images.unsplash.com/photo-1544025162-d76694265947?q=80&w=1600&auto=format&fit=crop"
+  ];
+
+  const [heroIndex, setHeroIndex] = useState(0);
+  const [heroNext, setHeroNext] = useState(1);
+  const [fade, setFade] = useState(false);
+
+  // Hintergrund automatisch wechseln
+  useEffect(() => {
+    // Preload
+    heroImages.forEach(src => { const img = new Image(); img.src = src; });
+
+    const intervalMs = 6000;
+    const durationMs = 900;
+
+    let t1, t2;
+    t1 = setInterval(() => {
+      setFade(true);
+      t2 = setTimeout(() => {
+        setHeroIndex(i => (i + 1) % heroImages.length);
+        setHeroNext(n => (n + 1) % heroImages.length);
+        setFade(false);
+      }, durationMs);
+    }, intervalMs);
+
+    return () => {
+      clearInterval(t1);
+      clearTimeout(t2);
+    };
+  }, []);
+
+  // Produkte laden
   useEffect(() => {
     const fetchProducts = async () => {
       setIsLoading(true);
@@ -46,16 +81,14 @@ const HomePage = () => {
         setIsLoading(false);
       }
     };
-
     fetchProducts();
   }, []);
 
-  // Load cart from local storage
+  // Warenkorb laden
   useEffect(() => {
     setCartItems(getCart());
   }, []);
 
-  // Filter products by selected category
   const filteredProducts = activeCategory === 'all'
     ? products
     : products.filter(product => product.categoryName === activeCategory);
@@ -63,7 +96,6 @@ const HomePage = () => {
   const handleAddToCart = (product) => {
     addToCart(product);
     setCartItems(getCart());
-    // toast.success(`${product.name} wurde zum Warenkorb hinzugefügt!`);
   };
 
   const navigate = useNavigate();
@@ -85,7 +117,6 @@ const HomePage = () => {
               : i
           );
         }
-
         if (existing.modificationType === 'Removed') {
           return prev.map(i =>
             i.ingredientId === ingredient.ingredientId
@@ -93,7 +124,6 @@ const HomePage = () => {
               : i
           );
         }
-
         return prev.filter(i => i.ingredientId !== ingredient.ingredientId);
       }
 
@@ -109,8 +139,7 @@ const HomePage = () => {
     });
   };
 
-   const scrollRef = useRef(null);
-
+  const scrollRef = useRef(null);
   const scrollBy = (px) => {
     if (scrollRef.current) scrollRef.current.scrollBy({ left: px, behavior: 'smooth' });
   };
@@ -121,26 +150,31 @@ const HomePage = () => {
 
       <main className="home-page__main">
         <div className="home-page__hero">
-          <p className="home-page__subtitle">Frisch zubereitet, schnell geliefert</p>
+          <div
+            className="hero-bg hero-bg--current"
+            style={{ backgroundImage: `linear-gradient(rgba(0,0,0,.35), rgba(0,0,0,.35)), url(${heroImages[heroIndex]})` }}
+          />
+          <div
+            className={`hero-bg hero-bg--next ${fade ? 'is-visible' : ''}`}
+            style={{ backgroundImage: `linear-gradient(rgba(0,0,0,.35), rgba(0,0,0,.35)), url(${heroImages[heroNext]})` }}
+          />
         </div>
 
         <div className="home-page__category-filter">
-        <button className="cat-arrow left" onClick={() => scrollBy(-220)} aria-label="Left">‹</button>
-
-        <div className="home-page__category-scroll" ref={scrollRef}>
-          {categories.map(c => (
-            <button
-              key={c.id}
-              className={`home-page__category-btn ${activeCategory === c.id ? 'home-page__category-btn--active' : ''}`}
-              onClick={() => setActiveCategory(c.id)}
-            >
-              {c.name}
-            </button>
-          ))}
+          <button className="cat-arrow left" onClick={() => scrollBy(-220)} aria-label="Left">‹</button>
+          <div className="home-page__category-scroll" ref={scrollRef}>
+            {categories.map(c => (
+              <button
+                key={c.id}
+                className={`home-page__category-btn ${activeCategory === c.id ? 'home-page__category-btn--active' : ''}`}
+                onClick={() => setActiveCategory(c.id)}
+              >
+                {c.name}
+              </button>
+            ))}
+          </div>
+          <button className="cat-arrow right" onClick={() => scrollBy(220)} aria-label="Right">›</button>
         </div>
-
-        <button className="cat-arrow right" onClick={() => scrollBy(220)} aria-label="Right">›</button>
-      </div>
 
         <div className="home-page__content">
           {isLoading ? (
@@ -171,43 +205,41 @@ const HomePage = () => {
           )}
         </div>
       </main>
-        {customizeProduct && (
-    <div className="modal-overlay">
-      <div className="modal-content">
-        <h2>{customizeProduct.name} – Zutaten</h2>
 
-        <IngredientToggleList
-          ingredients={productIngredients}
-          selectedIngredients={selectedIngredients}
-          onToggle={toggleIngredient}
-        />
+      {customizeProduct && (
+        <div className="modal-overlay">
+          <div className="modal-content">
+            <h2>{customizeProduct.name} – Zutaten</h2>
+            <IngredientToggleList
+              ingredients={productIngredients}
+              selectedIngredients={selectedIngredients}
+              onToggle={toggleIngredient}
+            />
+            <button
+              onClick={() => {
+                const ingredientModifications = selectedIngredients
+                  .filter(i => i.modificationType !== 'Default')
+                  .map(i => ({
+                    ingredientId: i.ingredientId,
+                    ingredientName: i.name,
+                    modificationType: i.modificationType
+                  }));
 
-        <button
-          onClick={() => {
-            const ingredientModifications = selectedIngredients
-              .filter(i => i.modificationType !== 'Default')
-              .map(i => ({
-                ingredientId: i.ingredientId,
-                ingredientName: i.name,
-                modificationType: i.modificationType
-              }));
-
-            addToCart({
-              ...customizeProduct,
-              ingredientModifications
-            });
-            setCartItems(getCart());
-            toast.success(`${customizeProduct.name} mit Zutaten hinzugefügt!`);
-            setCustomizeProduct(null);
-          }}
-        >
-          Hinzufügen & Schließen
-        </button>
-
-        <button onClick={() => setCustomizeProduct(null)}>Abbrechen</button>
-      </div>
-    </div>
-  )}
+                addToCart({
+                  ...customizeProduct,
+                  ingredientModifications
+                });
+                setCartItems(getCart());
+                toast.success(`${customizeProduct.name} mit Zutaten hinzugefügt!`);
+                setCustomizeProduct(null);
+              }}
+            >
+              Hinzufügen & Schließen
+            </button>
+            <button onClick={() => setCustomizeProduct(null)}>Abbrechen</button>
+          </div>
+        </div>
+      )}
       <BottomNavbar cartItemCount={cartItems.length} />
     </div>
   );
