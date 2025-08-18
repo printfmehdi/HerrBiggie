@@ -245,7 +245,8 @@ public class ApplicationDbContextInitialiser
             }
         }
 
-        var imgDoner = "https://unsplash.com/de/fotos/eine-nahaufnahme-einer-person-mit-einem-hot-dog-hw1BHHTgwx8";
+        var imgDuerum = "https://images.unsplash.com/photo-1633896949673-1eb9d131a9b4?q=80&w=1600&auto=format&fit=crop";
+        var imgDoener = "https://images.unsplash.com/photo-1638537125835-82acb38d3531?q=80&w=1170&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D";
         var imgMeatBox = "https://images.unsplash.com/photo-1544025162-d76694265947?q=80&w=1600&auto=format&fit=crop";
         var imgFries = "https://images.unsplash.com/photo-1541592106381-b31e9677c0e5?q=80&w=1600&auto=format&fit=crop";
         var imgCola = "https://images.unsplash.com/photo-1622483767028-3f66f32aef97?q=80&w=1600&auto=format&fit=crop";
@@ -284,8 +285,8 @@ public class ApplicationDbContextInitialiser
 
         var products = new List<Product>();
 
-        AddProducts("Fladenbrot", standardItems, imgDoner, products);
-        AddProducts("Dürüm", standardItems, imgDoner, products);
+        AddProducts("Fladenbrot", standardItems, imgDoener, products);
+        AddProducts("Dürüm", standardItems, imgDuerum, products);
         AddProducts("Box", boxItems, imgMeatBox, products);
 
         foreach (var d in pommesAndDrinks)
