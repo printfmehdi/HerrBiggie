@@ -2,16 +2,30 @@ import React, { useState } from 'react';
 import './ProductCard.css';
 
 const ProductCard = ({ product = {}, onAddToCart, onCustomize }) => {
+  const category = (product.categoryName || '').toLowerCase();
+  const isDrink = category.includes('getr');
+  const isPommes = category.includes('pommes');
+  const isBox = category.includes('box');
+
   const [isVeggie, setIsVeggie] = useState(false);
-  const [portionSize, setPortionSize] = useState('Normal');
+  const [portionSize, setPortionSize] = useState(isPommes ? 'Small' : 'Normal');
 
   if (!product.id && !product.name) return null;
 
-  const portionSizes = [
-    { value: 'Small', label: 'Klein' },
-    { value: 'Normal', label: 'Normal' },
-    { value: 'Large', label: 'Groß' }
-  ];
+  const portionSizes = isPommes
+    ? [
+        { value: 'Small', label: 'Klein' },
+        { value: 'Large', label: 'Groß' }
+      ]
+    : [
+        { value: 'Small', label: 'Klein' },
+        { value: 'Normal', label: 'Normal' },
+        { value: 'Large', label: 'Groß' }
+      ];
+
+  const showOptions = !isDrink;
+  const showVeggie = !isDrink && !isPommes && !isBox;
+  const showCustomize = !isDrink && !isPommes;
 
   const calculateTotalPrice = () => {
     let price = product.price;
@@ -44,17 +58,19 @@ const ProductCard = ({ product = {}, onAddToCart, onCustomize }) => {
         <p className="product-card__description">{product.description}</p>
         <div className="product-card__price">{calculateTotalPrice().toFixed(2)} €</div>
 
-        {product.categoryName !== 'getranke' && (
+        {showOptions && (
           <div className="product-card__options-inline">
-            <label className="product-card__veggie-inline">
-              <input
-                type="checkbox"
-                checked={isVeggie}
-                onChange={(e) => setIsVeggie(e.target.checked)}
-              />
-              <span className="veggie-icon" role="img" aria-label="Veggie">🌱</span>
-              <span>Veggie</span>
-            </label>
+            {showVeggie && (
+              <label className="product-card__veggie-inline">
+                <input
+                  type="checkbox"
+                  checked={isVeggie}
+                  onChange={(e) => setIsVeggie(e.target.checked)}
+                />
+                <span className="veggie-icon" role="img" aria-label="Veggie">🌱</span>
+                <span>Veggie</span>
+              </label>
+            )}
 
             <div className="product-card__portion-inline">
               {portionSizes.map(opt => (
@@ -72,7 +88,7 @@ const ProductCard = ({ product = {}, onAddToCart, onCustomize }) => {
         )}
 
         <div className="product-card__actions">
-          {product.categoryName !== 'getranke' && (
+          {showCustomize && (
             <button
               className="product-card__button product-card__button--customize"
               onClick={() => onCustomize(product, isVeggie, portionSize)}

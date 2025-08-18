@@ -29,6 +29,10 @@ const ProductDetailPage = () => {
 
   const productsClient = new ProductsClient(process.env.REACT_APP_API_BASE_URL);
 
+  const category = (product?.categoryName || '').toLowerCase();
+  const isDrink = category.includes('getr');
+  const isPommes = category.includes('pommes');
+
   useEffect(() => {
     const vegParam = searchParams.get('veggie');
     const sizeParam = searchParams.get('size');
@@ -236,13 +240,15 @@ const ProductDetailPage = () => {
                 </div>
               </div> */}
 
-              <div className="product-detail__ingredients">
-                <IngredientToggleList
-                  ingredients={ingredients}
-                  selectedIngredients={selectedIngredients}
-                  onToggle={handleIngredientToggle}
-                />
-              </div>
+              {!isDrink && !isPommes && (
+                <div className="product-detail__ingredients">
+                  <IngredientToggleList
+                    ingredients={ingredients}
+                    selectedIngredients={selectedIngredients}
+                    onToggle={handleIngredientToggle}
+                  />
+                </div>
+              )}
             </div>
 
             <div className="product-detail__footer">
