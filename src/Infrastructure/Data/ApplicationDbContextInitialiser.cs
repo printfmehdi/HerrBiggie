@@ -1,5 +1,4 @@
 ﻿using HerrBiggie.Domain.Constants;
-using HerrBiggie.Domain.Entities;
 using HerrBiggie.Domain.Entities.Products;
 using HerrBiggie.Infrastructure.Identity;
 using Microsoft.AspNetCore.Builder;
@@ -115,7 +114,7 @@ public class ApplicationDbContextInitialiser
                 return;
 
             var catFladenbrot = new Category { Name = "Fladenbrot" };
-            var catDuerum = new Category { Name = "Dürüm & Lahmacun" };
+            var catDuerum = new Category { Name = "Dürüm" };
             var catBox = new Category { Name = "Box" };
             var catPommes = new Category { Name = "Pommes & Co" };
             var catSalate = new Category { Name = "Salate" };
@@ -156,11 +155,13 @@ public class ApplicationDbContextInitialiser
 
             var fladenbrotProducts = SeedStandardProducts(catFladenbrot, allIngredients);
             var duruemProducts = SeedStandardProducts(catDuerum, allIngredients);
-            var drinksProducts = SeedDrinks(catDrinks);
+            var boxProducts = SeedBoxProducts(catBox, allIngredients);
+            var drinksAndPommesProducts = SeedPommesAndDrinks(catPommes, catDrinks);
 
             await _context.Products.AddRangeAsync(fladenbrotProducts);
             await _context.Products.AddRangeAsync(duruemProducts);
-            await _context.Products.AddRangeAsync(drinksProducts);
+            await _context.Products.AddRangeAsync(boxProducts);
+            await _context.Products.AddRangeAsync(drinksAndPommesProducts);
 
             await _context.SaveChangesAsync();
         }
@@ -173,7 +174,7 @@ public class ApplicationDbContextInitialiser
     }
 
     private List<Product> SeedStandardProducts(
-        Category catFladenbrot,
+        Category category,
         List<Ingredient> allIngredients)
     {
         var products = new List<Product>();
@@ -187,7 +188,7 @@ public class ApplicationDbContextInitialiser
                 Name = name,
                 Description = desc,
                 Price = price,
-                Category = catFladenbrot,
+                Category = category,
                 ImageUrl = imageUrl
             };
 
@@ -202,6 +203,8 @@ public class ApplicationDbContextInitialiser
             }
             return p;
         }
+
+        #region : Products
 
         products.Add(Create(
             "Klassik",
@@ -301,11 +304,95 @@ public class ApplicationDbContextInitialiser
             "Jalapenos", "Schmelzkäse", "Pommes", "Knoblauchsauce", "Kräutersauce", "Scharfe Sauce"
         ));
 
+        #endregion
 
         return products;
     }
 
-    private List<Product> SeedDrinks(Category catDrinks)
+    private List<Product> SeedBoxProducts(
+        Category catBox,
+        List<Ingredient> allIngredients)
+    {
+        var products = new List<Product>();
+
+        Ingredient Ing(string name) => allIngredients.First(i => i.Name == name);
+
+        Product Create(string name, string desc, decimal price, string imageUrl, params string[] defaults)
+        {
+            var p = new Product
+            {
+                Name = name,
+                Description = desc,
+                Price = price,
+                Category = catBox,
+                ImageUrl = imageUrl
+            };
+
+            foreach (var d in defaults)
+            {
+                p.ProductIngredients.Add(new ProductIngredient
+                {
+                    Product = p,
+                    Ingredient = Ing(d),
+                    IsDefault = true
+                });
+            }
+            return p;
+        }
+
+        products.Add(Create(
+            "Fleisch Portion",
+            "Hackfleisch-Drehspieß mit Soße",
+            10.00m,
+            "https://unsplash.com/de/fotos/brauner-holzpfosten-mit-feuer-tagsuber-eDTqOGCdtCw",
+            "Hackfleisch-Drehspieß", "Knoblauchsauce", "Kräutersauce", "Scharfe Sauce"
+        ));
+
+        products.Add(Create(
+            "Box Klassik",
+            "Hackfleisch-Drehspieß, Pommes, Salat, Soße",
+            5.00m,
+            "https://unsplash.com/de/fotos/brauner-holzpfosten-mit-feuer-tagsuber-eDTqOGCdtCw",
+            "Hackfleisch-Drehspieß", "Pommes",
+            "Eisbergsalat", "Tomaten", "Gurken", "Zwiebeln", "Rotkraut",
+            "Knoblauchsauce", "Kräutersauce", "Scharfe Sauce"
+        ));
+
+        products.Add(Create(
+            "Box Potato",
+            "Hackfleisch-Drehspieß, Pommes, Soße",
+            5.00m,
+            "https://unsplash.com/de/fotos/brauner-holzpfosten-mit-feuer-tagsuber-eDTqOGCdtCw",
+            "Hackfleisch-Drehspieß", "Pommes",
+            "Knoblauchsauce", "Kräutersauce", "Scharfe Sauce"
+        ));
+
+        products.Add(Create(
+            "Box Salat",
+            "Hackfleisch-Drehspieß, Salat, Soße",
+            5.00m,
+            "https://unsplash.com/de/fotos/brauner-holzpfosten-mit-feuer-tagsuber-eDTqOGCdtCw",
+            "Hackfleisch-Drehspieß",
+            "Eisbergsalat", "Tomaten", "Gurken", "Zwiebeln", "Rotkraut",
+            "Knoblauchsauce", "Kräutersauce", "Scharfe Sauce"
+        ));
+
+        products.Add(Create(
+            "Box Veggie",
+            "Kichererbsen (Nohut), Pommes, Salat, Soße",
+            5.00m,
+            "https://unsplash.com/de/fotos/brauner-holzpfosten-mit-feuer-tagsuber-eDTqOGCdtCw",
+            "Kichererbsen (Nohut)", "Pommes",
+            "Eisbergsalat", "Tomaten", "Gurken", "Zwiebeln", "Rotkraut",
+            "Knoblauchsauce", "Kräutersauce", "Scharfe Sauce"
+        ));
+
+        return products;
+    }
+
+    private List<Product> SeedPommesAndDrinks(
+        Category catPommes,
+        Category catDrinks)
     {
         var products = new List<Product>();
 
@@ -317,7 +404,6 @@ public class ApplicationDbContextInitialiser
             Category = catDrinks,
             ImageUrl = "https://images.unsplash.com/photo-1622483767028-3f66f32aef97?q=80&w=2574&auto=format&fit=crop"
         };
-
         products.Add(cola);
 
         var productAyran = new Product
@@ -328,8 +414,17 @@ public class ApplicationDbContextInitialiser
             Category = catDrinks,
             ImageUrl = "https://images.unsplash.com/photo-1563636619-e9143da7973b?q=80&w=1965&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D"
         };
-
         products.Add(productAyran);
+
+        var productPommes = new Product
+        {
+            Name = "Pommes",
+            Description = "Erfrischendes Joghurtgetränk.",
+            Price = 3m,
+            Category = catPommes,
+            ImageUrl = "https://unsplash.com/de/fotos/ein-stapel-pommes-frites-auf-einem-tisch-6rqOm32oHvo"
+        };
+        products.Add(productPommes);
 
         return products;
     }

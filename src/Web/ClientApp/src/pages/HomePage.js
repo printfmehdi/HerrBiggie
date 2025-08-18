@@ -25,11 +25,11 @@ const HomePage = () => {
  const categories = [
   { id: 'all', name: 'Alle' },
   { id: 'Fladenbrot', name: 'Fladenbrot' },
-  { id: 'Getränke', name: 'Getränke' }, 
   { id: 'Dürüm', name: 'Dürüm' },
   { id: 'Box', name: 'Box' },
   { id: 'Pommes & Co', name: 'Pommes & Co' },
-  { id: 'Salate', name: 'Salate' },
+  { id: 'Getränke', name: 'Getränke' }, 
+  // { id: 'Salate', name: 'Salate' },
 ];
 
   // Fetch products from backend
