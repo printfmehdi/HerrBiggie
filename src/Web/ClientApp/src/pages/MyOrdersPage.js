@@ -103,12 +103,20 @@ const MyOrdersPage = () => {
                             {item.isVeggie && (
                               <li className="order-item-mod">Veggie</li>
                             )}
-                           {item.portionSize && item.portionSize !== 'Normal' && (
-                              <li className="order-item-mod portion-label">
-                                {item.portionSize === 1 && <> Klein</>}
-                                {item.portionSize === 2 && <> Groß</>}
-                              </li>
-                            )}
+                           {(() => {
+                              const ps = item.portionSize;
+
+                              const portionText =
+                                ps === undefined || ps === null
+                                  ? null
+                                  : typeof ps === 'number'
+                                    ? ({ 0: null, 1: 'Klein', 2: 'Groß', 3: 'Extra Groß' }[ps] ?? null)
+                                    : ({ Normal: null, Small: 'Klein', Large: 'Groß', ExtraLarge: 'Extra Groß' }[ps] ?? null);
+
+                              return portionText ? (
+                                <li className="order-item-mod portion-label">{portionText}</li>
+                              ) : null;
+                            })()}
                             {item.ingredientModifications && item.ingredientModifications.map((mod, idx) => (
                               <li key={idx} className="order-item-mod">
                                 {mod.modificationType === 1 ? 'Extra' : 'Ohne'} {mod.ingredientName}
