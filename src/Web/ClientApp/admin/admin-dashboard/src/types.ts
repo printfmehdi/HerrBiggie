@@ -30,7 +30,7 @@ export interface Order {
   customerName?: string;
   customerPhone?: string;
   customerEmail?: string;
-  notes?: string;
+  customerNote?: string;
 }
 
 // API request/response types

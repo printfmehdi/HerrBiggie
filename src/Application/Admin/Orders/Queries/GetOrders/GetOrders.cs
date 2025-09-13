@@ -39,6 +39,7 @@ namespace HerrBiggie.Application.Admin.Orders.Queries.GetOrders
                     TotalPrice = o.TotalPrice,
                     CreatedAt = o.Created,
                     LastModified = o.LastModified,
+                    CustomerNote = o.CustomerNote,
                     Items = o.OrderItems.Select(i => new OrderItemDto
                     {
                         Id = i.Id,

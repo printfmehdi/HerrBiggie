@@ -1185,6 +1185,7 @@ export class OrderDetailsDto implements IOrderDetailsDto {
     customerId?: number;
     totalPrice?: number;
     status?: OrderStatus;
+    customerNote?: string | undefined;
     items?: OrderItemDto[];
 
     constructor(data?: IOrderDetailsDto) {
@@ -1202,6 +1203,7 @@ export class OrderDetailsDto implements IOrderDetailsDto {
             this.customerId = _data["customerId"];
             this.totalPrice = _data["totalPrice"];
             this.status = _data["status"];
+            this.customerNote = _data["customerNote"];
             if (Array.isArray(_data["items"])) {
                 this.items = [] as any;
                 for (let item of _data["items"])
@@ -1223,6 +1225,7 @@ export class OrderDetailsDto implements IOrderDetailsDto {
         data["customerId"] = this.customerId;
         data["totalPrice"] = this.totalPrice;
         data["status"] = this.status;
+        data["customerNote"] = this.customerNote;
         if (Array.isArray(this.items)) {
             data["items"] = [];
             for (let item of this.items)
@@ -1237,6 +1240,7 @@ export interface IOrderDetailsDto {
     customerId?: number;
     totalPrice?: number;
     status?: OrderStatus;
+    customerNote?: string | undefined;
     items?: OrderItemDto[];
 }
 
@@ -2358,6 +2362,7 @@ export interface IAdminOrdersDto {
 export class OrderDto implements IOrderDto {
     id?: number;
     customerId?: number;
+    customerNote?: string | undefined;
     status?: string;
     totalPrice?: number;
     createdAt?: Date;
@@ -2377,6 +2382,7 @@ export class OrderDto implements IOrderDto {
         if (_data) {
             this.id = _data["id"];
             this.customerId = _data["customerId"];
+            this.customerNote = _data["customerNote"];
             this.status = _data["status"];
             this.totalPrice = _data["totalPrice"];
             this.createdAt = _data["createdAt"] ? new Date(_data["createdAt"].toString()) : <any>undefined;
@@ -2400,6 +2406,7 @@ export class OrderDto implements IOrderDto {
         data = typeof data === 'object' ? data : {};
         data["id"] = this.id;
         data["customerId"] = this.customerId;
+        data["customerNote"] = this.customerNote;
         data["status"] = this.status;
         data["totalPrice"] = this.totalPrice;
         data["createdAt"] = this.createdAt ? this.createdAt.toISOString() : <any>undefined;
@@ -2416,6 +2423,7 @@ export class OrderDto implements IOrderDto {
 export interface IOrderDto {
     id?: number;
     customerId?: number;
+    customerNote?: string | undefined;
     status?: string;
     totalPrice?: number;
     createdAt?: Date;

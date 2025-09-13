@@ -129,6 +129,11 @@ const MyOrdersPage = () => {
                     );
                   })}
                 </ul>
+                {order.customerNote && (
+                  <div className="order-note">
+                    <strong>Hinweis:</strong> {order.customerNote}
+                  </div>
+                )}
                 <div className="order-total">
                   <span>Gesamt:</span>
                   <strong>

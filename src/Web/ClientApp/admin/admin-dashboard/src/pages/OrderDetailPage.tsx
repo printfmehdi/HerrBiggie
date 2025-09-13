@@ -121,6 +121,12 @@ const OrderDetailPage = () => {
                 </div>
               ))}
             </div>
+            {order.customerNote && (
+              <div className="mt-4 p-4 bg-gray-50 dark:bg-gray-800 rounded-md">
+                <h3 className="font-semibold mb-1">Kundennotiz</h3>
+                <p className="text-sm text-text-gray dark:text-gray-300">{order.customerNote}</p>
+              </div>
+            )}
             <div className="mt-4 pt-4 border-t border-gray-200 dark:border-gray-700 flex justify-between">
               <p className="font-semibold">Gesamt</p>
               <p className="font-semibold">{formatCurrency(order.totalPrice)}</p>

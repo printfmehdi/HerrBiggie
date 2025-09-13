@@ -827,6 +827,10 @@
           "status": {
             "$ref": "#/components/schemas/OrderStatus"
           },
+          "customerNote": {
+            "type": "string",
+            "nullable": true
+          },
           "items": {
             "type": "array",
             "items": {
@@ -964,6 +968,10 @@
             "nullable": true
           },
           "voucherCode": {
+            "type": "string",
+            "nullable": true
+          },
+          "customerNote": {
             "type": "string",
             "nullable": true
           },
@@ -1350,6 +1358,10 @@
           "customerId": {
             "type": "integer",
             "format": "int32"
+          },
+          "customerNote": {
+            "type": "string",
+            "nullable": true
           },
           "status": {
             "type": "string"
