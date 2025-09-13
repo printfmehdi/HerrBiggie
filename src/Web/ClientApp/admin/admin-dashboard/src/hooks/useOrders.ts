@@ -1,10 +1,12 @@
 import { useQuery, useQueryClient, useMutation } from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
 import { Order, OrderStatus } from '../types';
-import { 
-  mockGetOrders, 
+import {
+  mockGetOrders,
   mockUpdateOrderStatus,
   getOrders,
+  getOrderById,
+  mockGetOrderById,
   updateOrderStatus
 } from '../services/orderService';
 import { 
@@ -154,13 +156,11 @@ export const useOrders = (status?: OrderStatus) => {
  */
 export const useOrder = (id: number) => {
   const queryClient = useQueryClient();
-  
+
   // Fetch order
   const { data, isLoading, error, refetch } = useQuery({
     queryKey: ['order', id],
-    queryFn: () => USE_MOCK 
-      ? mockGetOrders().then(res => res.orders.find(o => o.id === id) || mockGetOrders().then(res => res.orders[0]))
-      : getOrders().then(res => res.orders.find(o => o.id === id)),
+    queryFn: () => USE_MOCK ? mockGetOrderById(id) : getOrderById(id),
   });
   
   // Mutation for updating order status
