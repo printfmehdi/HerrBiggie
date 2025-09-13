@@ -78,10 +78,11 @@
 }
 
 .product-detail__price {
-  font-size: 1.5rem;
+  font-size: 1.25rem;
   font-weight: 700;
-  color: var(--color-yellow);
-  margin: 0;
+  color: #000000;
+  padding: 0.25rem 0.75rem;
+  border-radius: 0.5rem;
 }
 
 .product-detail__description {

@@ -14,7 +14,9 @@ public record CreateOrderCommand : IRequest<int>
 
     public string? VoucherCode { get; set; }
 
-    public List<CreateOrderItemDto> OrderItems { get; init; } = new();
+    public string? CustomerNote { get; init; }
+
+    public List<CreateOrderItemDto> OrderItems { get; init; } = [];
 }
 
 public class CreateOrderCommandHandler : IRequestHandler<CreateOrderCommand, int>
@@ -135,6 +137,8 @@ public class CreateOrderCommandHandler : IRequestHandler<CreateOrderCommand, int
             Voucher = voucher,
             TotalPrice = totalPrice,
         };
+
+        order.SetCustomerNote(request.CustomerNote);
 
         order.AddCreatedEvent();
 

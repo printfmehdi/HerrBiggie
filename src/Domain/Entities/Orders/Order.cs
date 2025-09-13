@@ -9,10 +9,13 @@ public class Order : BaseAuditableEntity
     public int CustomerId { get; set; }
     public Customer Customer { get; set; } = null!;
 
-    public decimal TotalPrice { get; set; }
-
     public int? VoucherId { get; set; }
     public Voucher? Voucher { get; set; }
+
+    public decimal TotalPrice { get; set; }
+
+    public string? CustomerNote { get; private set; }
+
 
     private OrderStatus _status = OrderStatus.Pending;
     public OrderStatus Status
@@ -27,6 +30,22 @@ public class Order : BaseAuditableEntity
                 AddDomainEvent(new OrderStatusUpdatedEvent(this, oldStatus, value));
             }
         }
+    }
+
+    public void SetCustomerNote(string? note)
+    {
+        if (string.IsNullOrWhiteSpace(note))
+        {
+            CustomerNote = null;
+
+            return;
+        }
+
+        note = note.Trim();
+
+        if (note.Length > 500) note = note[..500];
+
+        CustomerNote = note;
     }
 
     public ICollection<OrderItem> OrderItems { get; set; } = new List<OrderItem>();
