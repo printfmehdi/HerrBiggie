@@ -15,6 +15,7 @@ const CartPage = () => {
   const [voucherCode, setVoucherCode] = useState('');
   const [voucherMessage, setVoucherMessage] = useState('');
   const [discountPercentage, setDiscountPercentage] = useState(0);
+  const [customerNote, setCustomerNote] = useState('');
 
   // Get cart items
   useEffect(() => {
@@ -108,6 +109,7 @@ const handleCheckout = async () => {
 
   const command = {
     voucherCode: discountPercentage > 0 ? voucherCode : undefined,
+    customerNote: customerNote.trim()  || undefined, 
     orderItems: orderItems
   };
 
@@ -181,6 +183,8 @@ const handleCheckout = async () => {
                   onVoucherApply={applyVoucher}
                   voucherMessage={voucherMessage}
                   discountPercentage={discountPercentage}
+                  customerNote={customerNote}
+                  onCustomerNoteChange={setCustomerNote}
                 />
               </div>
             </div>

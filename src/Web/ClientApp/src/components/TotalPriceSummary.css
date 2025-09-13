@@ -184,6 +184,34 @@
   box-sizing: border-box;
 }
 
+.price-summary__note { margin-bottom: 1rem; }
+.price-summary__note-label {
+  font-weight: 600;
+  display: block;
+  margin-bottom: .25rem;
+  color: #212529;
+}
+.price-summary__note-textarea {
+  width: 100%;
+  border: 1px solid #ddd;
+  border-radius: 0.5rem;
+  padding: .5rem .75rem;
+  font: inherit;
+  resize: vertical;
+  min-height: 3.5rem;
+  box-sizing: border-box;
+}
+.price-summary__note-textarea:focus {
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(42,157,143,.25);
+  border-color: #a7d8cf;
+}
+.price-summary__note-hint {
+  margin-top: .25rem;
+  font-size: .8rem;
+  color: #6C757D;
+}
+
 
 .price-summary__voucher-message {
   margin-top: 0.25rem;

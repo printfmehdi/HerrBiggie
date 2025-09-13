@@ -1424,6 +1424,7 @@ export interface IGetOrdersBySessionIdDto {
 export class CreateOrderCommand implements ICreateOrderCommand {
     sessionId?: string | undefined;
     voucherCode?: string | undefined;
+    customerNote?: string | undefined; 
     orderItems?: CreateOrderItemDto[];
 
     constructor(data?: ICreateOrderCommand) {
@@ -1439,6 +1440,7 @@ export class CreateOrderCommand implements ICreateOrderCommand {
         if (_data) {
             this.sessionId = _data["sessionId"];
             this.voucherCode = _data["voucherCode"];
+            this.customerNote = _data["customerNote"];
             if (Array.isArray(_data["orderItems"])) {
                 this.orderItems = [] as any;
                 for (let item of _data["orderItems"])
@@ -1458,6 +1460,7 @@ export class CreateOrderCommand implements ICreateOrderCommand {
         data = typeof data === 'object' ? data : {};
         data["sessionId"] = this.sessionId;
         data["voucherCode"] = this.voucherCode;
+        data["customerNote"] = this.customerNote;
         if (Array.isArray(this.orderItems)) {
             data["orderItems"] = [];
             for (let item of this.orderItems)
@@ -1470,6 +1473,7 @@ export class CreateOrderCommand implements ICreateOrderCommand {
 export interface ICreateOrderCommand {
     sessionId?: string | undefined;
     voucherCode?: string | undefined;
+    customerNote?: string | undefined;
     orderItems?: CreateOrderItemDto[];
 }
 
