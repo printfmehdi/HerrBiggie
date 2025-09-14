@@ -55,22 +55,29 @@ const CartPage = () => {
     setDiscountPercentage(0);
   };
 
-  const applyVoucher = async () => {
-    if (!voucherCode) return false;
-    try {
-      const client = new OrdersClient(process.env.REACT_APP_API_BASE_URL);
-      const data = await client.validateVoucher(voucherCode);
-      const discount = data.discountPercentage || 0;
-      setVoucherMessage(`${discount || 0}% Rabatt angewendet`);
+const applyVoucher = async () => {
+  if (!voucherCode) return false;
+  try {
+    const client = new OrdersClient(process.env.REACT_APP_API_BASE_URL);
+    const data = await client.validateVoucher(voucherCode);
+    const discount = data.discountPercentage || 0;
+
+    if (discount > 0) {
+      setVoucherMessage(`${discount}% Rabatt angewendet`);
       setDiscountPercentage(discount);
       return true;
-    } catch (err) {
-      console.error('Voucher invalid:', err);
+    } else {
       setVoucherMessage('Voucher is invalid or expired');
       setDiscountPercentage(0);
       return false;
     }
-  };
+  } catch (err) {
+    console.error('Voucher invalid:', err);
+    setVoucherMessage('Voucher is invalid or expired');
+    setDiscountPercentage(0);
+    return false;
+  }
+};
 
   // Handle checkout
 const handleCheckout = async () => {
