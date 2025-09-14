@@ -40,7 +40,7 @@ public class GetAdminOrderQueryHandler : IRequestHandler<GetAdminOrderQuery, Ord
             TotalPrice = order.TotalPrice,
             CreatedAt = order.Created,
             LastModified = order.LastModified,
-            CusomerNote = order.CustomerNote,
+            CustomerNote = order.CustomerNote,
             Items = [.. order.OrderItems.Select(i => new OrderItemDto
             {
                 Id = i.Id,

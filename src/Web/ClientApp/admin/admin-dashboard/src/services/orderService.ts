@@ -30,6 +30,7 @@ export const getOrders = async (status?: OrderStatus): Promise<OrdersResponse> =
     orders: data.orders.map((o: any) => ({
       ...o,
       updatedAt: o.lastModified,
+      customerNote: o.customerNote,
     })),
   } as OrdersResponse;
 };
@@ -51,7 +52,7 @@ export const getOrderById = async (id: number): Promise<Order> => {
   }
 
   const data = await response.json();
-  return { ...data, updatedAt: data.lastModified } as Order;
+  return { ...data, updatedAt: data.lastModified, customerNote: data.customerNote } as Order;
 };
 
 /**
@@ -98,6 +99,7 @@ export const mockGetOrders = async (status?: OrderStatus): Promise<OrdersRespons
       ],
       totalPrice: 10.00,
       createdAt: new Date(Date.now() - 15 * 60000).toISOString(), // 15 minutes ago
+      customerNote: 'Testnotiz',
     },
     {
       id: 2,
@@ -169,7 +171,7 @@ export const mockGetOrderById = async (id: number): Promise<Order> => {
       createdAt: new Date(Date.now() - 10 * 60000).toISOString(), // 10 minutes ago
       customerName: 'Max Mustermann',
       customerPhone: '+49 123 4567890',
-      notes: 'Bitte extra scharf!'
+      customerNote: 'Bitte extra scharf!'
     };
   }
   
