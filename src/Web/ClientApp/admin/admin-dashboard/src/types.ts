@@ -14,6 +14,7 @@ export interface OrderItem {
   name: string;
   quantity: number;
   price: number;
+  category: string;
   isVeggie: boolean;
   portionSize: 'Normal' | 'Small' | 'Large' | 'ExtraLarge';
   modifications?: Modification[];
