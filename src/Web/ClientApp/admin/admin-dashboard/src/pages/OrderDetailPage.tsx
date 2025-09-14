@@ -57,6 +57,12 @@ const OrderDetailPage = () => {
     );
   }
 
+  const categories = Array.from(new Set(order.items.map(item => item.category)));
+  const groupedItems = categories.map(category => ({
+    category,
+    items: order.items.filter(item => item.category === category)
+  }));
+
   return (
     <Layout>
       <div className="mb-6">
@@ -79,60 +85,86 @@ const OrderDetailPage = () => {
         </div>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        {/* Bestellpositionen */}
-        <div className="lg:col-span-2">
-          <div className="card">
-            <h2 className="text-xl font-semibold mb-4">Bestellartikel</h2>
-            <div className="space-y-4">
-              {order.items.map(item => (
-                <div key={item.id} className="border-b border-gray-200 dark:border-gray-700 pb-4 last:border-0 last:pb-0">
-                  <div className="flex justify-between">
-                    <div>
-                      <h3 className="font-medium">{item.name}</h3>
-                      <p className="text-sm text-text-gray dark:text-gray-300">
-                        Menge: {item.quantity} × {formatCurrency(item.price)}
-                      </p>
-                      {(item.isVeggie || item.portionSize !== 'Normal' || (item.modifications && item.modifications.length > 0)) && (
-                        <div className="mt-2 flex flex-wrap gap-1">
-                          {item.isVeggie && (
-                            <span className="badge badge-added">vegan</span>
-                          )}
-                         {[1, 2].includes(Number(item.portionSize)) && (
-                        <span className="badge badge-used">
-                          {portionSizeLabels[Number(item.portionSize)]}
-                        </span>
-                        )}
-                          {item.modifications?.map(mod => (
-                            <span
-                              key={mod.id}
-                              className={`badge ${mod.type === 'added' ? 'badge-added' : 'badge-removed'}`}
-                            >
-                              {mod.type === 'added' ? '+' : '–'} {mod.name}
-                            </span>
-                          ))}
-                        </div>
-                      )}
-                    </div>
-                    <div className="text-right">
-                      <p className="font-medium">{formatCurrency(item.price * item.quantity)}</p>
-                    </div>
+    <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+  {/* Bestellpositionen */}
+  <div className="lg:col-span-2">
+    <div className="card">
+      <h2 className="text-xl font-semibold mb-4">Bestellartikel</h2>
+
+    <div>
+  {groupedItems.map((group, idx) => (
+    <div
+      key={group.category}
+      className={`pt-6 ${idx > 0 ? 'border-t border-gray-300 dark:border-gray-600 mt-6' : ''}`}
+    >
+      <div className="bg-gray-100 dark:bg-gray-800 rounded-md px-4 py-2 mb-3 flex items-center gap-2">
+        <span className="text-lg">📦</span>
+        <h3 className="text-lg font-semibold tracking-wide uppercase text-gray-800 dark:text-white">
+          {group.category} ({group.items.reduce((sum, i) => sum + i.quantity, 0)})
+        </h3>
+      </div>
+
+      <div className="space-y-4">
+        {group.items.map(item => (
+          <div key={item.id} className="pb-4 last:pb-0">
+            <div className="flex justify-between">
+              <div>
+                <h4 className="font-medium">{item.name}</h4>
+                <p className="text-sm text-text-gray dark:text-gray-300">
+                  Menge: {item.quantity} × {formatCurrency(item.price)}
+                </p>
+
+                {(item.isVeggie || item.portionSize !== 'Normal' || (item.modifications && item.modifications.length > 0)) && (
+                  <div className="mt-2 flex flex-wrap gap-1">
+                    {item.isVeggie && (
+                      <span className="badge badge-added">vegan</span>
+                    )}
+
+                    {[1, 2].includes(Number(item.portionSize)) && (
+                      <span className="badge badge-used">
+                        {portionSizeLabels[Number(item.portionSize)]}
+                      </span>
+                    )}
+
+                    {item.modifications?.map(mod => (
+                      <span
+                        key={mod.id}
+                        className={`badge ${mod.type === 'added' ? 'badge-added' : 'badge-removed'}`}
+                      >
+                        {mod.type === 'added' ? '+' : '–'} {mod.name}
+                      </span>
+                    ))}
                   </div>
-                </div>
-              ))}
-            </div>
-            {order.customerNote && (
-              <div className="mt-4 p-4 bg-gray-50 dark:bg-gray-800 rounded-md">
-                <h3 className="font-semibold mb-1">Kundennotiz</h3>
-                <p className="text-sm text-text-gray dark:text-gray-300">{order.customerNote}</p>
+                )}
               </div>
-            )}
-            <div className="mt-4 pt-4 border-t border-gray-200 dark:border-gray-700 flex justify-between">
-              <p className="font-semibold">Gesamt</p>
-              <p className="font-semibold">{formatCurrency(order.totalPrice)}</p>
+
+              <div className="text-right">
+                <p className="font-medium">
+                  {formatCurrency(item.price * item.quantity)}
+                </p>
+              </div>
             </div>
           </div>
+        ))}
+      </div>
+    </div>
+  ))}
+</div>
+
+
+      {order.customerNote && (
+        <div className="mt-4 p-4 bg-gray-50 dark:bg-gray-800 rounded-md">
+          <h3 className="font-semibold mb-1">Kundennotiz</h3>
+          <p className="text-sm text-text-gray dark:text-gray-300">{order.customerNote}</p>
         </div>
+      )}
+
+      <div className="mt-4 pt-4 border-t border-gray-200 dark:border-gray-700 flex justify-between">
+        <p className="font-semibold">Gesamt</p>
+        <p className="font-semibold">{formatCurrency(order.totalPrice)}</p>
+      </div>
+    </div>
+  </div>
 
         {/* Aktionen */}
         <div className="space-y-6">
