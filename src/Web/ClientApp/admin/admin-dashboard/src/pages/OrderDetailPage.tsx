@@ -57,6 +57,14 @@ const OrderDetailPage = () => {
     );
   }
 
+  const categoryOrder = ['Fladenbrot', 'Dürüm', 'Box', 'Pommes & Co', 'Salate', 'Getränke'];
+  const groupedItems = categoryOrder
+    .map(category => ({
+      category,
+      items: order.items.filter(item => item.category === category)
+    }))
+    .filter(group => group.items.length > 0);
+
   return (
     <Layout>
       <div className="mb-6">
@@ -84,39 +92,48 @@ const OrderDetailPage = () => {
         <div className="lg:col-span-2">
           <div className="card">
             <h2 className="text-xl font-semibold mb-4">Bestellartikel</h2>
-            <div className="space-y-4">
-              {order.items.map(item => (
-                <div key={item.id} className="border-b border-gray-200 dark:border-gray-700 pb-4 last:border-0 last:pb-0">
-                  <div className="flex justify-between">
-                    <div>
-                      <h3 className="font-medium">{item.name}</h3>
-                      <p className="text-sm text-text-gray dark:text-gray-300">
-                        Menge: {item.quantity} × {formatCurrency(item.price)}
-                      </p>
-                      {(item.isVeggie || item.portionSize !== 'Normal' || (item.modifications && item.modifications.length > 0)) && (
-                        <div className="mt-2 flex flex-wrap gap-1">
-                          {item.isVeggie && (
-                            <span className="badge badge-added">vegan</span>
-                          )}
-                         {[1, 2].includes(Number(item.portionSize)) && (
-                        <span className="badge badge-used">
-                          {portionSizeLabels[Number(item.portionSize)]}
-                        </span>
-                        )}
-                          {item.modifications?.map(mod => (
-                            <span
-                              key={mod.id}
-                              className={`badge ${mod.type === 'added' ? 'badge-added' : 'badge-removed'}`}
-                            >
-                              {mod.type === 'added' ? '+' : '–'} {mod.name}
-                            </span>
-                          ))}
+            <div className="space-y-6">
+              {groupedItems.map(group => (
+                <div key={group.category}>
+                  <h3 className="font-semibold mb-2">
+                    {group.category} ({group.items.reduce((sum, i) => sum + i.quantity, 0)})
+                  </h3>
+                  <div className="space-y-4">
+                    {group.items.map(item => (
+                      <div key={item.id} className="border-b border-gray-200 dark:border-gray-700 pb-4 last:border-0 last:pb-0">
+                        <div className="flex justify-between">
+                          <div>
+                            <h4 className="font-medium">{item.name}</h4>
+                            <p className="text-sm text-text-gray dark:text-gray-300">
+                              Menge: {item.quantity} × {formatCurrency(item.price)}
+                            </p>
+                            {(item.isVeggie || item.portionSize !== 'Normal' || (item.modifications && item.modifications.length > 0)) && (
+                              <div className="mt-2 flex flex-wrap gap-1">
+                                {item.isVeggie && (
+                                  <span className="badge badge-added">vegan</span>
+                                )}
+                               {[1, 2].includes(Number(item.portionSize)) && (
+                              <span className="badge badge-used">
+                                {portionSizeLabels[Number(item.portionSize)]}
+                              </span>
+                              )}
+                                {item.modifications?.map(mod => (
+                                  <span
+                                    key={mod.id}
+                                    className={`badge ${mod.type === 'added' ? 'badge-added' : 'badge-removed'}`}
+                                  >
+                                    {mod.type === 'added' ? '+' : '–'} {mod.name}
+                                  </span>
+                                ))}
+                              </div>
+                            )}
+                          </div>
+                          <div className="text-right">
+                            <p className="font-medium">{formatCurrency(item.price * item.quantity)}</p>
+                          </div>
                         </div>
-                      )}
-                    </div>
-                    <div className="text-right">
-                      <p className="font-medium">{formatCurrency(item.price * item.quantity)}</p>
-                    </div>
+                      </div>
+                    ))}
                   </div>
                 </div>
               ))}
