@@ -23,6 +23,7 @@ public class GetAdminOrderQueryHandler : IRequestHandler<GetAdminOrderQuery, Ord
         var order = await _context.Orders
             .Include(o => o.OrderItems)
                 .ThenInclude(oi => oi.Product)
+                    .ThenInclude(p => p.Category)
             .Include(o => o.OrderItems)
                 .ThenInclude(oi => oi.IngredientModifications)
                     .ThenInclude(im => im.Ingredient)
@@ -47,6 +48,7 @@ public class GetAdminOrderQueryHandler : IRequestHandler<GetAdminOrderQuery, Ord
                 Name = i.Product.Name,
                 Quantity = i.Quantity,
                 Price = i.CalculateFinalPrice(),
+                Category = i.Product.Category.Name,
                 IsVeggie = i.IsVeggie,
                 PortionSize = i.PortionSize,
                 Modifications = [.. i.IngredientModifications.Select(m => new IngredientModificationDto
