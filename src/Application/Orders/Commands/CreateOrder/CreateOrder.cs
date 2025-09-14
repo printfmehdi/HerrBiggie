@@ -60,6 +60,7 @@ public class CreateOrderCommandHandler : IRequestHandler<CreateOrderCommand, int
         foreach (var item in request.OrderItems)
         {
             var product = await _context.Products
+                .Include(p => p.Category)
                 .SingleOrDefaultAsync(p =>
                     p.Id == item.ProductId,
                     cancellationToken);
@@ -105,6 +106,7 @@ public class CreateOrderCommandHandler : IRequestHandler<CreateOrderCommand, int
                 UnitPrice = product.Price + ingredientCosts,
                 IsVeggie = item.IsVeggie,
                 PortionSize = item.PortionSize,
+                Product = product,
                 IngredientModifications = ingredientModifications
             };
 

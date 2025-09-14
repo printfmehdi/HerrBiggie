@@ -23,6 +23,7 @@ public class GetAdminOrderQueryHandler : IRequestHandler<GetAdminOrderQuery, Ord
         var order = await _context.Orders
             .Include(o => o.OrderItems)
                 .ThenInclude(oi => oi.Product)
+                    .ThenInclude(p => p.Category)
             .Include(o => o.OrderItems)
                 .ThenInclude(oi => oi.IngredientModifications)
                     .ThenInclude(im => im.Ingredient)
