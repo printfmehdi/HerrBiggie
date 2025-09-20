@@ -7,5 +7,6 @@ public record OrderDetailsDto(
     int CustomerId,
     decimal TotalPrice,
     OrderStatus Status,
+    string? CustomerNote,
     List<OrderItemDto> Items
 );

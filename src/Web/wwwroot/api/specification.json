@@ -827,6 +827,10 @@
           "status": {
             "$ref": "#/components/schemas/OrderStatus"
           },
+          "customerNote": {
+            "type": "string",
+            "nullable": true
+          },
           "items": {
             "type": "array",
             "items": {
@@ -876,6 +880,12 @@
             "type": "number",
             "format": "decimal"
           },
+          "isVeggie": {
+            "type": "boolean"
+          },
+          "portionSize": {
+            "$ref": "#/components/schemas/PortionSize"
+          },
           "ingredientModifications": {
             "type": "array",
             "items": {
@@ -883,6 +893,22 @@
             }
           }
         }
+      },
+      "PortionSize": {
+        "type": "string",
+        "description": "",
+        "x-enumNames": [
+          "Normal",
+          "Small",
+          "Large",
+          "ExtraLarge"
+        ],
+        "enum": [
+          "Normal",
+          "Small",
+          "Large",
+          "ExtraLarge"
+        ]
       },
       "OrderItemIngredientModificationDto": {
         "type": "object",
@@ -945,6 +971,10 @@
             "type": "string",
             "nullable": true
           },
+          "customerNote": {
+            "type": "string",
+            "nullable": true
+          },
           "orderItems": {
             "type": "array",
             "items": {
@@ -970,6 +1000,12 @@
             "items": {
               "$ref": "#/components/schemas/IngredientModificationDto"
             }
+          },
+          "isVeggie": {
+            "type": "boolean"
+          },
+          "portionSize": {
+            "$ref": "#/components/schemas/PortionSize"
           }
         }
       },
@@ -1322,6 +1358,10 @@
           "customerId": {
             "type": "integer",
             "format": "int32"
+          },
+          "customerNote": {
+            "type": "string",
+            "nullable": true
           },
           "status": {
             "type": "string"

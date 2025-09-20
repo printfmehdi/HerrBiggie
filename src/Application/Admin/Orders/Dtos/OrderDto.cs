@@ -4,6 +4,7 @@
     {
         public int Id { get; set; }
         public int CustomerId { get; set; }
+        public string? CustomerNote { get; set; }
         public required string Status { get; set; }
         public decimal TotalPrice { get; set; }
         public DateTimeOffset CreatedAt { get; set; }

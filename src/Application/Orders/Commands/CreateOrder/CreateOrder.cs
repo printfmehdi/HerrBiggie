@@ -14,7 +14,9 @@ public record CreateOrderCommand : IRequest<int>
 
     public string? VoucherCode { get; set; }
 
-    public List<CreateOrderItemDto> OrderItems { get; init; } = new();
+    public string? CustomerNote { get; init; }
+
+    public List<CreateOrderItemDto> OrderItems { get; init; } = [];
 }
 
 public class CreateOrderCommandHandler : IRequestHandler<CreateOrderCommand, int>
@@ -58,6 +60,7 @@ public class CreateOrderCommandHandler : IRequestHandler<CreateOrderCommand, int
         foreach (var item in request.OrderItems)
         {
             var product = await _context.Products
+                .Include(p => p.Category)
                 .SingleOrDefaultAsync(p =>
                     p.Id == item.ProductId,
                     cancellationToken);
@@ -66,9 +69,14 @@ public class CreateOrderCommandHandler : IRequestHandler<CreateOrderCommand, int
                 item.ProductId,
                 product);
 
+            if (!product!.IsAvailable)
+            {
+                throw new InvalidOperationException($"Product '{product.Name}' is currently unavailable.");
+            }
+
             var ingredientModifications = new List<OrderItemIngredientModification>();
 
-            decimal extraCosts = 0m;
+            decimal ingredientCosts = 0m;
 
             foreach (var modification in item.IngredientModifications)
             {
@@ -83,7 +91,7 @@ public class CreateOrderCommandHandler : IRequestHandler<CreateOrderCommand, int
 
                     if (extraPrice.HasValue)
                     {
-                        extraCosts += extraPrice.Value;
+                        ingredientCosts += extraPrice.Value;
                     }
                 }
 
@@ -100,14 +108,17 @@ public class CreateOrderCommandHandler : IRequestHandler<CreateOrderCommand, int
             {
                 ProductId = product.Id,
                 Quantity = item.Quantity,
-                UnitPrice = product.Price + extraCosts,
+                UnitPrice = product.Price + ingredientCosts,
+                IsVeggie = item.IsVeggie,
+                PortionSize = item.PortionSize,
+                Product = product,
                 IngredientModifications = ingredientModifications
             };
 
             orderItems.Add(orderItem);
         }
 
-        decimal totalPrice = orderItems.Sum(i => i.UnitPrice * i.Quantity);
+        decimal totalPrice = orderItems.Sum(i => i.CalculateFinalPrice() * i.Quantity);
 
         Voucher? voucher = null;
         if (!string.IsNullOrWhiteSpace(request.VoucherCode))
@@ -133,6 +144,8 @@ public class CreateOrderCommandHandler : IRequestHandler<CreateOrderCommand, int
             Voucher = voucher,
             TotalPrice = totalPrice,
         };
+
+        order.SetCustomerNote(request.CustomerNote);
 
         order.AddCreatedEvent();
 

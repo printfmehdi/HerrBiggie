@@ -15,7 +15,7 @@ const SettingsPage = () => {
   const [newDiscount, setNewDiscount] = useState(0);
   const [newExpiry, setNewExpiry] = useState('');
   const [newUsed, setNewUsed] = useState(false);
-  const [searchTerm, setSearchTerm] = useState('');
+  const [voucherSearchTerm, setVoucherSearchTerm] = useState('');
   const [sortKey, setSortKey] = useState<'code' | 'discount' | 'expiry'>('code');
   const [sortDir, setSortDir] = useState<'asc' | 'desc'>('asc');
   const [deleteId, setDeleteId] = useState<number | null>(null);
@@ -51,7 +51,7 @@ const SettingsPage = () => {
   }, []);
 
   const filteredVouchers = vouchers
-    .filter(v => v.code.toLowerCase().includes(searchTerm.toLowerCase()))
+    .filter(v => v.code.toLowerCase().includes(voucherSearchTerm.toLowerCase()))
     .sort((a, b) => {
       let valA: string | number | undefined;
       let valB: string | number | undefined;
@@ -218,7 +218,6 @@ const SettingsPage = () => {
   </div>
 </div>
 
-
         <div className="card mb-6">
         <h2 className="text-xl font-semibold mb-4">Gutscheine</h2>
 
@@ -268,8 +267,8 @@ const SettingsPage = () => {
     <input
       type="text"
       placeholder="Suchen..."
-      value={searchTerm}
-      onChange={(e) => setSearchTerm(e.target.value)}
+      value={voucherSearchTerm}
+      onChange={(e) => setVoucherSearchTerm(e.target.value)}
       className="w-full px-2 py-1 border border-gray-300 dark:border-gray-700 rounded-md bg-white dark:bg-neutral-800"
     />
   </div>

@@ -6,8 +6,9 @@ import { useState, useEffect } from 'react';
 import LoginPage from './pages/LoginPage';
 import DashboardPage from './pages/DashboardPage';
 import OrderDetailPage from './pages/OrderDetailPage';
-import SettingsPage from './pages/SettingsPage';
 import MetricsPage from './pages/MetricsPage';
+import SettingsPage from './pages/SettingsPage';
+import MenuAvailabilityPage from './pages/MenuAvailabilityPage';
 
 // Import context providers
 import { AuthProvider } from './contexts/AuthContext';
@@ -69,6 +70,7 @@ function App() {
                 <Route path="/admin/metrics" element={<ProtectedRoute element={<MetricsPage />} />} />
                 <Route path="/admin/orders/:id" element={<ProtectedRoute element={<OrderDetailPage />} />} />
                 <Route path="/admin/settings" element={<ProtectedRoute element={<SettingsPage />} />} />
+                <Route path="/admin/menu-availability" element={<ProtectedRoute element={<MenuAvailabilityPage />} />} />
                 <Route path="/admin" element={<Navigate to="/admin/dashboard" replace />} />
                 <Route path="*" element={<Navigate to="/admin/dashboard" replace />} />
               </Routes>

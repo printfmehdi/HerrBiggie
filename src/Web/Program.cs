@@ -8,7 +8,8 @@ builder.Services.AddCors(options =>
     {
         policy.WithOrigins(
             "http://localhost:5173", // lokal
-            "https://strong-entremet-9805df.netlify.app" // Netlify Frontend URL
+            "https://herrbiggie.netlify.app", // Netlify Frontend URL
+            "https://herrbiggie-admin.netlify.app" // Netlify Frontend Admin URL
         )
         .AllowAnyHeader()
         .AllowAnyMethod()
@@ -36,27 +37,13 @@ app.UseHsts();
 
 app.Use(async (context, next) =>
 {
-    const string cookieName = "sessionId";
+    const string headerName = "X-Session-Id";
 
-    var sessionId = context.Request.Cookies[cookieName];
-    if (string.IsNullOrEmpty(sessionId))
-    {
-        sessionId = Guid.NewGuid().ToString();
+    context.Items["SessionId"] = context
+        .Request
+        .Headers[headerName]
+        .FirstOrDefault();
 
-        var cookieOptions = new CookieOptions
-        {
-            HttpOnly = true,
-            Secure = !app.Environment.IsDevelopment(),
-            SameSite = app.Environment.IsDevelopment()
-                ? SameSiteMode.Lax
-                : SameSiteMode.None,
-            MaxAge = TimeSpan.FromDays(30)
-        };
-
-        context.Response.Cookies.Append(cookieName, sessionId, cookieOptions);
-    }
-
-    context.Items["SessionId"] = sessionId;
     await next();
 });
 

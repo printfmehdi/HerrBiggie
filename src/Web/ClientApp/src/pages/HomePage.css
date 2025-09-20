@@ -33,10 +33,72 @@
 }
 
 .home-page__hero {
-  background-color: #F5F2EB;
-  padding: 2rem 1.5rem;
+  position: relative;
+  overflow: hidden;
+  /* Höhe anpassen */
+  min-height: 140px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2.5rem 1.5rem;
   text-align: center;
+  border-bottom: 1px solid #eee;
 }
+
+/* Hintergrund-Ebenen */
+.hero-bg {
+  position: absolute;
+  inset: 0;
+  background-size: cover;
+  background-position: center;
+  transform: scale(1.02); /* leichter Zoom-Effekt */
+  transition: opacity 0.9s ease, transform 0.9s ease;
+  will-change: opacity, transform;
+}
+
+/* aktuelle Ebene immer sichtbar */
+.hero-bg--current {
+  opacity: 1;
+}
+
+/* nächste Ebene, standard unsichtbar */
+.hero-bg--next {
+  opacity: 0;
+}
+
+/* beim Wechsel einblenden (gleichzeitig zoom leicht reduzieren) */
+.hero-bg--next.is-visible {
+  opacity: 1;
+  transform: scale(1.0);
+}
+
+/* Text */
+.home-page__subtitle {
+  position: relative; /* über dem Bild */
+  margin: 0;
+  font-size: 1.125rem;
+  color: #fff;
+  font-weight: 700;
+  text-shadow: 0 2px 6px rgba(0,0,0,.6);
+  z-index: 1;
+}
+
+@media (min-width: 768px) {
+  .home-page__hero {
+    min-height: 180px;
+    padding: 3.5rem 2rem;
+  }
+  .home-page__subtitle {
+    font-size: 1.4rem;
+  }
+}
+
+/* Optional: wenn Nutzer reduzierte Animation wünscht */
+@media (prefers-reduced-motion: reduce) {
+  .hero-bg { transition: none; transform: none; }
+  .hero-bg--next { opacity: 0; }
+}
+
 
 .home-page__title {
   margin: 0 0 0.5rem;

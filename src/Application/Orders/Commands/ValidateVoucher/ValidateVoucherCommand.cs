@@ -1,5 +1,6 @@
 ﻿using HerrBiggie.Application.Common.Interfaces;
 using HerrBiggie.Application.Orders.Dtos;
+using Microsoft.Extensions.Logging;
 
 namespace HerrBiggie.Application.Orders.Commands.ValidateVoucher
 {
@@ -7,9 +8,13 @@ namespace HerrBiggie.Application.Orders.Commands.ValidateVoucher
 
     public class ValidateVoucherCommandHandler : IRequestHandler<ValidateVoucherCommand, VoucherDto>
     {
+        private readonly ILogger<ValidateVoucherCommandHandler> _logger;
         private readonly IApplicationDbContext _context;
-        public ValidateVoucherCommandHandler(IApplicationDbContext context)
+        public ValidateVoucherCommandHandler(
+            ILogger<ValidateVoucherCommandHandler> logger,
+            IApplicationDbContext context)
         {
+            _logger = logger;
             _context = context;
         }
         public async Task<VoucherDto> Handle(
@@ -18,14 +23,25 @@ namespace HerrBiggie.Application.Orders.Commands.ValidateVoucher
         {
             var voucher = await _context.Vouchers
                 .AsNoTracking()
-                .SingleOrDefaultAsync(v => v.Code == request.Code);
+                .SingleOrDefaultAsync(v => v.Code == request.Code, cancellationToken: cancellationToken);
 
-            Guard.Against.Null(voucher, nameof(voucher), $"Voucher with code '{request.Code}' not found.");
+            if (voucher is null)
+            {
+                _logger.LogWarning("Voucher '{VoucherCode}' not found.", request.Code);
+
+                return new VoucherDto(
+                    DiscountPercentage: 0
+                );
+            }
 
             if (voucher.IsUsed ||
                 voucher.ExpiryDate < DateTime.UtcNow)
             {
-                throw new InvalidOperationException($"Voucher '{request.Code}' is either used or expired.");
+                _logger.LogWarning("Voucher '{VoucherCode}' is either used or expired.", request.Code);
+
+                return new VoucherDto(
+                    DiscountPercentage: 0
+                );
             }
 
             return new VoucherDto

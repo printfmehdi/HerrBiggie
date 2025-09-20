@@ -15,19 +15,41 @@ const ShoppingCartItem = ({ item, onIncrease, onDecrease, onRemove }) => {
 
   // Format modifications for display
   const formatModifications = (item) => {
-    if (!item.ingredientModifications || item.ingredientModifications.length === 0) {
-      return null;
+    const mods = [];
+
+    const portionSizeLabels = {
+      Small: 'Klein',
+      Normal: 'Normal',
+      Large: 'Groß',
+      ExtraLarge: 'Extra Groß'
+    };
+
+    if (item.isVeggie) {
+      mods.push(
+        <span key="veggie" className="cart-item__modification">Veggie</span>
+      );
     }
 
-    return (
-      <div className="cart-item__modifications">
-        {item.ingredientModifications.map((mod, index) => (
+    if (item.portionSize && item.portionSize !== 'Normal') {
+      const label = portionSizeLabels[item.portionSize] || item.portionSize;
+      mods.push(
+        <span key="portion" className="cart-item__modification">{label}</span>
+      );
+    }
+
+    if (item.ingredientModifications && item.ingredientModifications.length > 0) {
+      item.ingredientModifications.forEach((mod, index) => {
+        mods.push(
           <span key={index} className="cart-item__modification">
             {mod.modificationType === 'Added' ? 'Extra' : 'Ohne'} {mod.ingredientName}
           </span>
-        ))}
-      </div>
-    );
+        );
+      });
+    }
+
+    return mods.length > 0 ? (
+      <div className="cart-item__modifications">{mods}</div>
+    ) : null;
   };
 
   return (

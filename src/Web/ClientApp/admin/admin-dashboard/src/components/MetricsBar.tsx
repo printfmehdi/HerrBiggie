@@ -191,7 +191,19 @@ const MetricsBar = ({ orientation = 'horizontal', orders, isSignalRConnected }: 
                 {statusCounts.map((entry, index) => (
                   <Cell key={`cell-${index}`} fill={STATUS_COLORS[entry.status]} />
                 ))}
-                <LabelList dataKey="count" content={(props) => <StatusBarLabel {...props} />} />
+                <LabelList
+                dataKey="count"
+                content={(props) => {
+                  const { x, y, width, height, value } = props as {
+                    x?: number;
+                    y?: number;
+                    width?: number;
+                    height?: number;
+                    value?: number;
+                  };
+                  return <StatusBarLabel x={x} y={y} width={width} height={height} value={value} />;
+                }}
+              />
               </Bar>
             </BarChart>
           </ResponsiveContainer>

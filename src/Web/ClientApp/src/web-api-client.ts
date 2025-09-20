@@ -9,6 +9,8 @@
 // ReSharper disable InconsistentNaming
 
 import followIfLoginRedirect from './components/api-authorization/followIfLoginRedirect';
+import { getSessionId } from './services/sessionService';
+
 
 export class OrderItemsClient {
     private http: { fetch(url: RequestInfo, init?: RequestInit): Promise<Response> };
@@ -163,8 +165,8 @@ export class OrdersClient {
             headers: {
             }
         };
-         
-        return this.transformOptions(options_).then(transformedOptions => 
+
+           return this.transformOptions(options_).then(transformedOptions => 
             this.http.fetch(url_, transformedOptions).then((_response: Response) => {
                 return this.processDeleteOrder(_response);
             })
@@ -198,7 +200,7 @@ export class OrdersClient {
             }
         };
 
-        return this.transformOptions(options_).then(transformedOptions => 
+              return this.transformOptions(options_).then(transformedOptions => 
             this.http.fetch(url_, transformedOptions).then((_response: Response) => {
                 return this.processGetOrdersBySessionId(_response);
             })
@@ -239,8 +241,7 @@ export class OrdersClient {
             }
         };
 
-
-        return this.transformOptions(options_).then(transformedOptions => 
+          return this.transformOptions(options_).then(transformedOptions => 
             this.http.fetch(url_, transformedOptions).then((_response: Response) => {
                 return this.processCreateOrder(_response);
             })
@@ -281,7 +282,7 @@ export class OrdersClient {
             }
         };
 
-        return this.transformOptions(options_).then(transformedOptions => 
+           return this.transformOptions(options_).then(transformedOptions => 
             this.http.fetch(url_, transformedOptions).then((_response: Response) => {
                 return this.processValidateVoucher(_response);
             })
@@ -307,8 +308,13 @@ export class OrdersClient {
         return Promise.resolve<VoucherDto>(null as any);
     }
 
-    protected transformOptions(options: RequestInit): Promise<RequestInit> {
-        options.credentials = "include";
+      protected transformOptions(options: RequestInit): Promise<RequestInit> {
+           options.credentials = "include";
+        const sessionId = getSessionId();
+        options.headers = {
+            ...(options.headers || {}),
+            'X-Session-Id': sessionId,
+        } as any;
         return Promise.resolve(options);
     }
 }
@@ -1179,6 +1185,7 @@ export class OrderDetailsDto implements IOrderDetailsDto {
     customerId?: number;
     totalPrice?: number;
     status?: OrderStatus;
+    customerNote?: string | undefined;
     items?: OrderItemDto[];
 
     constructor(data?: IOrderDetailsDto) {
@@ -1196,6 +1203,7 @@ export class OrderDetailsDto implements IOrderDetailsDto {
             this.customerId = _data["customerId"];
             this.totalPrice = _data["totalPrice"];
             this.status = _data["status"];
+            this.customerNote = _data["customerNote"];
             if (Array.isArray(_data["items"])) {
                 this.items = [] as any;
                 for (let item of _data["items"])
@@ -1217,6 +1225,7 @@ export class OrderDetailsDto implements IOrderDetailsDto {
         data["customerId"] = this.customerId;
         data["totalPrice"] = this.totalPrice;
         data["status"] = this.status;
+        data["customerNote"] = this.customerNote;
         if (Array.isArray(this.items)) {
             data["items"] = [];
             for (let item of this.items)
@@ -1231,6 +1240,7 @@ export interface IOrderDetailsDto {
     customerId?: number;
     totalPrice?: number;
     status?: OrderStatus;
+    customerNote?: string | undefined;
     items?: OrderItemDto[];
 }
 
@@ -1248,6 +1258,8 @@ export class OrderItemDto implements IOrderItemDto {
     productName?: string;
     quantity?: number;
     unitPrice?: number;
+    isVeggie?: boolean;
+    portionSize?: PortionSize;
     ingredientModifications?: OrderItemIngredientModificationDto[];
 
     constructor(data?: IOrderItemDto) {
@@ -1266,6 +1278,8 @@ export class OrderItemDto implements IOrderItemDto {
             this.productName = _data["productName"];
             this.quantity = _data["quantity"];
             this.unitPrice = _data["unitPrice"];
+            this.isVeggie = _data["isVeggie"];
+            this.portionSize = _data["portionSize"];
             if (Array.isArray(_data["ingredientModifications"])) {
                 this.ingredientModifications = [] as any;
                 for (let item of _data["ingredientModifications"])
@@ -1288,6 +1302,8 @@ export class OrderItemDto implements IOrderItemDto {
         data["productName"] = this.productName;
         data["quantity"] = this.quantity;
         data["unitPrice"] = this.unitPrice;
+        data["isVeggie"] = this.isVeggie;
+        data["portionSize"] = this.portionSize;
         if (Array.isArray(this.ingredientModifications)) {
             data["ingredientModifications"] = [];
             for (let item of this.ingredientModifications)
@@ -1303,6 +1319,8 @@ export interface IOrderItemDto {
     productName?: string;
     quantity?: number;
     unitPrice?: number;
+    isVeggie?: boolean;
+    portionSize?: PortionSize;
     ingredientModifications?: OrderItemIngredientModificationDto[];
 }
 
@@ -1410,6 +1428,7 @@ export interface IGetOrdersBySessionIdDto {
 export class CreateOrderCommand implements ICreateOrderCommand {
     sessionId?: string | undefined;
     voucherCode?: string | undefined;
+    customerNote?: string | undefined; 
     orderItems?: CreateOrderItemDto[];
 
     constructor(data?: ICreateOrderCommand) {
@@ -1425,6 +1444,7 @@ export class CreateOrderCommand implements ICreateOrderCommand {
         if (_data) {
             this.sessionId = _data["sessionId"];
             this.voucherCode = _data["voucherCode"];
+            this.customerNote = _data["customerNote"];
             if (Array.isArray(_data["orderItems"])) {
                 this.orderItems = [] as any;
                 for (let item of _data["orderItems"])
@@ -1444,6 +1464,7 @@ export class CreateOrderCommand implements ICreateOrderCommand {
         data = typeof data === 'object' ? data : {};
         data["sessionId"] = this.sessionId;
         data["voucherCode"] = this.voucherCode;
+        data["customerNote"] = this.customerNote;
         if (Array.isArray(this.orderItems)) {
             data["orderItems"] = [];
             for (let item of this.orderItems)
@@ -1456,6 +1477,7 @@ export class CreateOrderCommand implements ICreateOrderCommand {
 export interface ICreateOrderCommand {
     sessionId?: string | undefined;
     voucherCode?: string | undefined;
+    customerNote?: string | undefined;
     orderItems?: CreateOrderItemDto[];
 }
 
@@ -1463,6 +1485,8 @@ export class CreateOrderItemDto implements ICreateOrderItemDto {
     productId?: number;
     quantity?: number;
     ingredientModifications?: IngredientModificationDto[];
+    isVeggie?: boolean;
+    portionSize?: PortionSize;
 
     constructor(data?: ICreateOrderItemDto) {
         if (data) {
@@ -1482,6 +1506,8 @@ export class CreateOrderItemDto implements ICreateOrderItemDto {
                 for (let item of _data["ingredientModifications"])
                     this.ingredientModifications!.push(IngredientModificationDto.fromJS(item));
             }
+            this.isVeggie = _data["isVeggie"];
+            this.portionSize = _data["portionSize"];
         }
     }
 
@@ -1501,6 +1527,8 @@ export class CreateOrderItemDto implements ICreateOrderItemDto {
             for (let item of this.ingredientModifications)
                 data["ingredientModifications"].push(item.toJSON());
         }
+        data["isVeggie"] = this.isVeggie;
+        data["portionSize"] = this.portionSize;
         return data;
     }
 }
@@ -1509,6 +1537,8 @@ export interface ICreateOrderItemDto {
     productId?: number;
     quantity?: number;
     ingredientModifications?: IngredientModificationDto[];
+    isVeggie?: boolean;
+    portionSize?: PortionSize;
 }
 
 export class IngredientModificationDto implements IIngredientModificationDto {
@@ -1549,6 +1579,13 @@ export class IngredientModificationDto implements IIngredientModificationDto {
 export interface IIngredientModificationDto {
     ingredientId?: number;
     modificationType?: ModificationType;
+}
+
+export enum PortionSize {
+    Normal = "Normal",
+    Small = "Small",
+    Large = "Large",
+    ExtraLarge = "ExtraLarge",
 }
 
 export class VoucherDto implements IVoucherDto {
@@ -1593,6 +1630,7 @@ export class ProductDto implements IProductDto {
     description?: string | undefined;
     price?: number;
     imageUrl?: string | undefined;
+    isAvailable?: boolean;
     categoryName?: string;
 
     constructor(data?: IProductDto) {
@@ -1611,6 +1649,7 @@ export class ProductDto implements IProductDto {
             this.description = _data["description"];
             this.price = _data["price"];
             this.imageUrl = _data["imageUrl"];
+            this.isAvailable = _data["isAvailable"];
             this.categoryName = _data["categoryName"];
         }
     }
@@ -1629,6 +1668,7 @@ export class ProductDto implements IProductDto {
         data["description"] = this.description;
         data["price"] = this.price;
         data["imageUrl"] = this.imageUrl;
+        data["isAvailable"] = this.isAvailable;
         data["categoryName"] = this.categoryName;
         return data;
     }
@@ -1640,6 +1680,7 @@ export interface IProductDto {
     description?: string | undefined;
     price?: number;
     imageUrl?: string | undefined;
+    isAvailable?: boolean;
     categoryName?: string;
 }
 
@@ -2325,6 +2366,7 @@ export interface IAdminOrdersDto {
 export class OrderDto implements IOrderDto {
     id?: number;
     customerId?: number;
+    customerNote?: string | undefined;
     status?: string;
     totalPrice?: number;
     createdAt?: Date;
@@ -2344,6 +2386,7 @@ export class OrderDto implements IOrderDto {
         if (_data) {
             this.id = _data["id"];
             this.customerId = _data["customerId"];
+            this.customerNote = _data["customerNote"];
             this.status = _data["status"];
             this.totalPrice = _data["totalPrice"];
             this.createdAt = _data["createdAt"] ? new Date(_data["createdAt"].toString()) : <any>undefined;
@@ -2367,6 +2410,7 @@ export class OrderDto implements IOrderDto {
         data = typeof data === 'object' ? data : {};
         data["id"] = this.id;
         data["customerId"] = this.customerId;
+        data["customerNote"] = this.customerNote;
         data["status"] = this.status;
         data["totalPrice"] = this.totalPrice;
         data["createdAt"] = this.createdAt ? this.createdAt.toISOString() : <any>undefined;
@@ -2383,6 +2427,7 @@ export class OrderDto implements IOrderDto {
 export interface IOrderDto {
     id?: number;
     customerId?: number;
+    customerNote?: string | undefined;
     status?: string;
     totalPrice?: number;
     createdAt?: Date;

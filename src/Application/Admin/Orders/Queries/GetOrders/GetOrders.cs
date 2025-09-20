@@ -39,12 +39,16 @@ namespace HerrBiggie.Application.Admin.Orders.Queries.GetOrders
                     TotalPrice = o.TotalPrice,
                     CreatedAt = o.Created,
                     LastModified = o.LastModified,
+                    CustomerNote = o.CustomerNote,
                     Items = o.OrderItems.Select(i => new OrderItemDto
                     {
                         Id = i.Id,
                         Name = i.Product.Name,
                         Quantity = i.Quantity,
-                        Price = i.UnitPrice,
+                        Price = i.CalculateFinalPrice(),
+                        Category = i.Product.Category.Name,
+                        IsVeggie = i.IsVeggie,
+                        PortionSize = i.PortionSize,
                         Modifications = i.IngredientModifications.Select(m => new IngredientModificationDto
                         {
                             Id = m.IngredientId,

@@ -1,9 +1,18 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import './SuccessPage.css';
 import Header from '../components/Header';
+import confetti from 'canvas-confetti';
 
 const SuccessPage = () => {
+  useEffect(() => {
+    confetti({
+      particleCount: 100,
+      spread: 70,
+      origin: { y: 0.6 },
+    });
+  }, []);
+
   return (
     <div className="success-page">
       <Header cartItemCount={0} />

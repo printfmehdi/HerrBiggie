@@ -12,8 +12,5 @@ public class OrderItemIngredientModification : BaseAuditableEntity
 
     public ModificationType ModificationType { get; set; }
 
-    /// <summary>
-    /// Optional extra price charged for this modification when ingredient was added.
-    /// </summary>
     public decimal? ExtraPrice { get; set; }
 }

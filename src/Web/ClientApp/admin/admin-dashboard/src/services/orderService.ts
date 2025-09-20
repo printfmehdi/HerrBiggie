@@ -1,7 +1,8 @@
 import { Order, OrderStatus, OrdersResponse, UpdateOrderStatusCommand } from '../types';
+import { API_BASE_URL } from './api';
 
 // Base API URL
-const API_URL = '/api/AdminOrders';
+const API_URL = `${API_BASE_URL}/api/AdminOrders`;
 
 /**
  * Get all orders with optional status filter
@@ -29,6 +30,7 @@ export const getOrders = async (status?: OrderStatus): Promise<OrdersResponse> =
     orders: data.orders.map((o: any) => ({
       ...o,
       updatedAt: o.lastModified,
+      customerNote: o.customerNote,
     })),
   } as OrdersResponse;
 };
@@ -50,7 +52,7 @@ export const getOrderById = async (id: number): Promise<Order> => {
   }
 
   const data = await response.json();
-  return { ...data, updatedAt: data.lastModified } as Order;
+  return { ...data, updatedAt: data.lastModified, customerNote: data.customerNote } as Order;
 };
 
 /**
@@ -92,17 +94,18 @@ export const mockGetOrders = async (status?: OrderStatus): Promise<OrdersRespons
       id: 1,
       status: 'Pending',
       items: [
-        { id: 1, name: 'Döner Kebab', quantity: 1, price: 7.50 },
-        { id: 2, name: 'Cola', quantity: 1, price: 2.50 }
+      { id: 1, name: 'Döner Kebab', quantity: 1, price: 7.50, category: 'Fladenbrot', isVeggie: false, portionSize: 'Normal' },
+      { id: 1, name: 'Döner Kebab', quantity: 1, price: 7.50, category: 'Fladenbrot', isVeggie: false, portionSize: 'Normal'},
       ],
       totalPrice: 10.00,
       createdAt: new Date(Date.now() - 15 * 60000).toISOString(), // 15 minutes ago
+      customerNote: 'Testnotiz',
     },
     {
       id: 2,
       status: 'Pending',
       items: [
-        { id: 1, name: 'Döner Kebab', quantity: 1, price: 7.50 },
+      { id: 1, name: 'Döner Kebab', quantity: 1, price: 7.50, category: 'Fladenbrot', isVeggie: false, portionSize: 'Normal' },
       ],
       totalPrice: 7.00,
       createdAt: new Date(Date.now() - 5 * 60000).toISOString(), // 15 minutes ago
@@ -111,12 +114,7 @@ export const mockGetOrders = async (status?: OrderStatus): Promise<OrdersRespons
       id: 3,
       status: 'Preparing',
       items: [
-        { id: 3, name: 'Veggie Döner', quantity: 1, price: 6.50, 
-          modifications: [
-            { id: 1, type: 'added', name: 'Käse' },
-            { id: 2, type: 'removed', name: 'Zwiebeln' }
-          ]
-        }
+      { id: 1, name: 'Döner Kebab', quantity: 1, price: 7.50, category: 'Fladenbrot', isVeggie: false, portionSize: 'Normal' }
       ],
       totalPrice: 6.50,
       createdAt: new Date(Date.now() - 10 * 60000).toISOString(), // 10 minutes ago
@@ -125,7 +123,7 @@ export const mockGetOrders = async (status?: OrderStatus): Promise<OrdersRespons
       id: 4,
       status: 'Ready',
       items: [
-        { id: 4, name: 'Döner Box', quantity: 2, price: 6.00 }
+      { id: 1, name: 'Döner Kebab', quantity: 1, price: 7.50, category: 'Fladenbrot', isVeggie: false, portionSize: 'Normal' }
       ],
       totalPrice: 12.00,
       createdAt: new Date(Date.now() - 5 * 60000).toISOString(), // 5 minutes ago
@@ -156,28 +154,25 @@ export const mockGetOrderById = async (id: number): Promise<Order> => {
       id: 2,
       status: 'Preparing',
       items: [
-        { 
-          id: 3, 
-          name: 'Veggie Döner', 
-          quantity: 1, 
-          price: 6.50, 
+        {
+          id: 3,
+          name: 'Veggie Döner',
+          quantity: 1,
+          price: 6.50,
+          category: 'Fladenbrot',
           modifications: [
             { id: 1, type: 'added', name: 'Käse' },
             { id: 2, type: 'removed', name: 'Zwiebeln' }
-          ]
-        },
-        { 
-          id: 4, 
-          name: 'Pommes', 
-          quantity: 1, 
-          price: 3.00
+          ],
+          isVeggie: true,
+          portionSize: 'Normal'
         }
       ],
       totalPrice: 9.50,
       createdAt: new Date(Date.now() - 10 * 60000).toISOString(), // 10 minutes ago
       customerName: 'Max Mustermann',
       customerPhone: '+49 123 4567890',
-      notes: 'Bitte extra scharf!'
+      customerNote: 'Bitte extra scharf!'
     };
   }
   
@@ -186,8 +181,7 @@ export const mockGetOrderById = async (id: number): Promise<Order> => {
     id,
     status: 'Pending',
     items: [
-      { id: 1, name: 'Döner Kebab', quantity: 1, price: 7.50 },
-      { id: 2, name: 'Cola', quantity: 1, price: 2.50 }
+      { id: 1, name: 'Döner Kebab', quantity: 1, price: 7.50, category: 'Fladenbrot', isVeggie: false, portionSize: 'Normal' }
     ],
     totalPrice: 10.00,
     createdAt: new Date(Date.now() - 15 * 60000).toISOString(), // 15 minutes ago

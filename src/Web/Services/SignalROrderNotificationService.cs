@@ -25,20 +25,23 @@ public class SignalROrderNotificationService : IOrderNotificationService
             TotalPrice = order.TotalPrice,
             CreatedAt = order.Created,
             LastModified = order.LastModified,
-            Items = order.OrderItems.Select(i => new OrderItemDto
+            Items = [.. order.OrderItems.Select(i => new OrderItemDto
             {
                 Id = i.Id,
                 Name = i.Product.Name,
                 Quantity = i.Quantity,
-                Price = i.UnitPrice,
-                Modifications = i.IngredientModifications.Select(m => new IngredientModificationDto
+                Price = i.CalculateFinalPrice(),
+                Category = i.Product.Category.Name,
+                IsVeggie = i.IsVeggie,
+                PortionSize = i.PortionSize,
+                Modifications = [.. i.IngredientModifications.Select(m => new IngredientModificationDto
                 {
                     Id = m.IngredientId,
                     Name = m.Ingredient.Name,
                     Type = m.ModificationType.ToString(),
                     ExtraPrice = m.ExtraPrice
-                }).ToList()
-            }).ToList()
+                })]
+            })]
         };
     }
 

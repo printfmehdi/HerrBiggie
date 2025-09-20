@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { useParams, useNavigate } from 'react-router-dom';
+import { useParams, useNavigate, useSearchParams } from 'react-router-dom';
 import './ProductDetailPage.css';
 import Header from '../components/Header';
 import BottomNavbar from '../components/BottomNavbar';
@@ -7,17 +7,44 @@ import IngredientToggleList from '../components/IngredientToggleList';
 import { getCart, addToCart } from '../services/cartService';
 import { ProductsClient } from "../web-api-client.ts";
 import { toast } from 'react-toastify';
+import { initializeSignalR, onProductAvailabilityUpdated } from '../services/signalRService';
 
 const ProductDetailPage = () => {
   const { productId } = useParams();
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
   const [product, setProduct] = useState(null);
   const [ingredients, setIngredients] = useState([]);
   const [selectedIngredients, setSelectedIngredients] = useState([]);
   const [cartItems, setCartItems] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
+  const [isVeggie, setIsVeggie] = useState(false);
+  const [portionSize, setPortionSize] = useState('Normal');
 
-  const productsClient = new ProductsClient('https://herrbiggie-backend.onrender.com');
+  const portionSizes = [
+    { value: 'Small', label: 'Klein' },
+    { value: 'Normal', label: 'Normal' },
+    { value: 'Large', label: 'Groß' },
+    { value: 'ExtraLarge', label: 'Extra Groß' }
+  ];
+
+  const productsClient = new ProductsClient(process.env.REACT_APP_API_BASE_URL);
+
+  const category = (product?.categoryName || '').toLowerCase();
+  const isDrink = category.includes('getr');
+  const isPommes = category.includes('pommes');
+  const isAvailable = product?.isAvailable !== false;
+
+  useEffect(() => {
+    const vegParam = searchParams.get('veggie');
+    const sizeParam = searchParams.get('size');
+    if (vegParam !== null) {
+      setIsVeggie(vegParam === '1' || vegParam === 'true');
+    }
+    if (sizeParam) {
+      setPortionSize(sizeParam);
+    }
+  }, [searchParams]);
 
   useEffect(() => {
     const fetchProductDetails = async () => {
@@ -53,6 +80,22 @@ const ProductDetailPage = () => {
 
     fetchProductDetails();
   }, [productId, navigate]);
+
+  useEffect(() => {
+    initializeSignalR();
+
+    const unsubscribe = onProductAvailabilityUpdated(({ productId: updatedId, isAvailable }) => {
+      setProduct(prev => {
+        if (prev && prev.id === updatedId) {
+          return { ...prev, isAvailable };
+        }
+
+        return prev;
+      });
+    });
+
+    return () => unsubscribe();
+  }, [productId]);
 
   useEffect(() => {
     setCartItems(getCart());
@@ -108,12 +151,27 @@ const ProductDetailPage = () => {
     const extraCost = selectedIngredients
       .filter(i => i.modificationType === 'Added')
       .reduce((sum, i) => sum + (i.extraPrice || 0), 0);
+    let price = product.price + extraCost;
 
-    return product.price + extraCost;
+    if (isVeggie) {
+      price -= 1;
+    }
+
+    price += portionSize === 'Small' ? -1
+      : portionSize === 'Large' ? 1
+      : portionSize === 'ExtraLarge' ? 2
+      : 0;
+
+    return price;
   };
 
   const handleAddToCart = () => {
     if (!product) return;
+
+    if (!isAvailable) {
+      toast.info('Dieses Produkt ist momentan nicht verfügbar.');
+      return;
+    }
 
     const ingredientModifications = selectedIngredients
       .filter(item => item.modificationType !== 'Default')
@@ -126,6 +184,8 @@ const ProductDetailPage = () => {
     addToCart({
       ...product,
       ingredientModifications,
+      isVeggie,
+      portionSize,
       price: calculateTotalPrice()
     });
 
@@ -176,19 +236,55 @@ const ProductDetailPage = () => {
 
               <p className="product-detail__description">{product.description}</p>
 
-              <div className="product-detail__ingredients">
-                <IngredientToggleList
-                  ingredients={ingredients}
-                  selectedIngredients={selectedIngredients}
-                  onToggle={handleIngredientToggle}
-                />
-              </div>
+              {!isAvailable && (
+                <div className="product-detail__unavailable">
+                  Momentan nicht verfügbar
+                </div>
+              )}
+
+              {/* <div className="product-detail__options">
+                <label className="product-detail__veggie">
+                  <input
+                    type="checkbox"
+                    checked={isVeggie}
+                    onChange={(e) => setIsVeggie(e.target.checked)}
+                  />
+                  Veggie
+                </label>
+
+                <div className="product-detail__portion">
+                  <span className="product-detail__portion-label">Größe :</span>
+                  <div className="product-detail__portion-buttons">
+                    {portionSizes.map(opt => (
+                      <button
+                        key={opt.value}
+                        type="button"
+                        className={`portion-btn${portionSize === opt.value ? ' active' : ''}`}
+                        onClick={() => setPortionSize(opt.value)}
+                      >
+                        {opt.label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              </div> */}
+
+              {!isDrink && !isPommes && isAvailable && (
+                <div className="product-detail__ingredients">
+                  <IngredientToggleList
+                    ingredients={ingredients}
+                    selectedIngredients={selectedIngredients}
+                    onToggle={handleIngredientToggle}
+                  />
+                </div>
+              )}
             </div>
 
-            <div className="product-detail__footer">
+            <div className={`product-detail__footer${!isAvailable ? ' product-detail__footer--disabled' : ''}`}>
               <button
                 className="product-detail__add-btn"
                 onClick={handleAddToCart}
+                disabled={!isAvailable}
               >
                 Zum Warenkorb hinzufügen
               </button>

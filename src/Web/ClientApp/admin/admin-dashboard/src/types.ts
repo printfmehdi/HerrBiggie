@@ -14,6 +14,9 @@ export interface OrderItem {
   name: string;
   quantity: number;
   price: number;
+  category: string;
+  isVeggie: boolean;
+  portionSize: 'Normal' | 'Small' | 'Large' | 'ExtraLarge';
   modifications?: Modification[];
 }
 
@@ -28,7 +31,7 @@ export interface Order {
   customerName?: string;
   customerPhone?: string;
   customerEmail?: string;
-  notes?: string;
+  customerNote?: string;
 }
 
 // API request/response types
@@ -57,4 +60,14 @@ export interface Voucher {
   discountPercentage: number;
   expiryDate?: string;
   isUsed: boolean;
+}
+
+export interface AdminProduct {
+  id: number;
+  name: string;
+  description?: string;
+  price: number;
+  imageUrl?: string;
+  categoryName: string;
+  isAvailable: boolean;
 }

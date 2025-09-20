@@ -42,7 +42,7 @@ public class UpdateOrderItemQuantityHandler : IRequestHandler<UpdateOrderItemQua
             {
                 order.TotalPrice = order.OrderItems
                     .Where(i => i.Id != orderItem.Id)
-                    .Sum(i => i.UnitPrice * i.Quantity);
+                    .Sum(i => i.CalculateFinalPrice() * i.Quantity);
             }
         }
         else
@@ -50,7 +50,7 @@ public class UpdateOrderItemQuantityHandler : IRequestHandler<UpdateOrderItemQua
             orderItem.Quantity = request.NewQuantity;
 
             order.TotalPrice = order.OrderItems
-                .Sum(i => i.UnitPrice * (i.Id == orderItem.Id ? request.NewQuantity : i.Quantity));
+                .Sum(i => i.CalculateFinalPrice() * (i.Id == orderItem.Id ? request.NewQuantity : i.Quantity));
         }
 
         await _context.SaveChangesAsync(cancellationToken);

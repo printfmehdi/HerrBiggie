@@ -1,4 +1,5 @@
 ﻿using HerrBiggie.Application.Admin.Orders.Dtos;
+using HerrBiggie.Application.Admin.Orders.Queries.GetOrder;
 using HerrBiggie.Application.Admin.Orders.Queries.GetOrders;
 using HerrBiggie.Application.Orders.Commands.UpdateStatus;
 using HerrBiggie.Application.Admin.Vouchers.Commands.CreateVoucher;
@@ -18,6 +19,7 @@ public class AdminOrders : EndpointGroupBase
                 policyBuilder.RequireRole("Kitchen"));
 
         group.MapGet("orders", GetOrders);
+        group.MapGet("orders/{id}", GetOrder);
         group.MapPut(UpdateOrderStatus, "orders/{id}/status");
         group.MapPost(CreateVoucher, "vouchers");
         group.MapGet("vouchers", GetVouchers);
@@ -27,6 +29,15 @@ public class AdminOrders : EndpointGroupBase
     public async Task<Ok<AdminOrdersDto>> GetOrders(ISender sender)
     {
         var result = await sender.Send(new GetAdminOrdersQuery());
+
+        return TypedResults.Ok(result);
+    }
+
+    public async Task<Ok<OrderDto>> GetOrder(
+        ISender sender,
+        int id)
+    {
+        var result = await sender.Send(new GetAdminOrderQuery(id));
 
         return TypedResults.Ok(result);
     }

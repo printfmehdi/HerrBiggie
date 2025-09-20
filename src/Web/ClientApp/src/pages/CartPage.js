@@ -6,7 +6,7 @@ import BottomNavbar from '../components/BottomNavbar';
 import ShoppingCartItem from '../components/ShoppingCartItem';
 import TotalPriceSummary from '../components/TotalPriceSummary';
 import { getCart, saveCart, clearCart } from '../services/cartService';
-import { OrdersClient, CreateOrderCommand, ModificationType } from "../web-api-client.ts";
+import { OrdersClient, ModificationType } from "../web-api-client.ts";
 
 const CartPage = () => {
   const navigate = useNavigate();
@@ -15,6 +15,7 @@ const CartPage = () => {
   const [voucherCode, setVoucherCode] = useState('');
   const [voucherMessage, setVoucherMessage] = useState('');
   const [discountPercentage, setDiscountPercentage] = useState(0);
+  const [customerNote, setCustomerNote] = useState('');
 
   // Get cart items
   useEffect(() => {
@@ -54,22 +55,29 @@ const CartPage = () => {
     setDiscountPercentage(0);
   };
 
-  const applyVoucher = async () => {
-    if (!voucherCode) return false;
-    try {
-      const client = new OrdersClient('https://herrbiggie-backend.onrender.com');
-      const data = await client.validateVoucher(voucherCode);
-      const discount = data.discountPercentage || 0;
-      setVoucherMessage(`${discount || 0}% Rabatt angewendet`);
+const applyVoucher = async () => {
+  if (!voucherCode) return false;
+  try {
+    const client = new OrdersClient(process.env.REACT_APP_API_BASE_URL);
+    const data = await client.validateVoucher(voucherCode);
+    const discount = data.discountPercentage || 0;
+
+    if (discount > 0) {
+      setVoucherMessage(`${discount}% Rabatt angewendet`);
       setDiscountPercentage(discount);
       return true;
-    } catch (err) {
-      console.error('Voucher invalid:', err);
+    } else {
       setVoucherMessage('Voucher is invalid or expired');
       setDiscountPercentage(0);
       return false;
     }
-  };
+  } catch (err) {
+    console.error('Voucher invalid:', err);
+    setVoucherMessage('Voucher is invalid or expired');
+    setDiscountPercentage(0);
+    return false;
+  }
+};
 
   // Handle checkout
 const handleCheckout = async () => {
@@ -82,9 +90,16 @@ const handleCheckout = async () => {
     }
   }
 
+  const portionSizeMap = {
+    Normal: 0,
+    Small: 1,
+    Large: 2,
+    ExtraLarge: 3
+  };
+
   setIsCheckingOut(true);
 
-  const client = new OrdersClient('https://herrbiggie-backend.onrender.com');
+  const client = new OrdersClient(process.env.REACT_APP_API_BASE_URL);
 
   const orderItems = cartItems.map(item => ({
     productId: item.id,
@@ -94,13 +109,16 @@ const handleCheckout = async () => {
       modificationType: mod.modificationType === 'Added'
         ? 1
         : 0
-    }))
+    })),
+    isVeggie: item.isVeggie ?? false,
+    portionSize: portionSizeMap[item.portionSize] ?? 0 
   }));
 
-  const command = CreateOrderCommand.fromJS({
+  const command = {
     voucherCode: discountPercentage > 0 ? voucherCode : undefined,
+    customerNote: customerNote.trim()  || undefined, 
     orderItems: orderItems
-  });
+  };
 
   // 👉 Timeout: Max. 5 Sekunden warten
   const timeoutPromise = new Promise((_, reject) =>
@@ -172,6 +190,8 @@ const handleCheckout = async () => {
                   onVoucherApply={applyVoucher}
                   voucherMessage={voucherMessage}
                   discountPercentage={discountPercentage}
+                  customerNote={customerNote}
+                  onCustomerNoteChange={setCustomerNote}
                 />
               </div>
             </div>

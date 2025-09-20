@@ -78,10 +78,11 @@
 }
 
 .product-detail__price {
-  font-size: 1.5rem;
+  font-size: 1.25rem;
   font-weight: 700;
-  color: var(--color-yellow);
-  margin: 0;
+  color: #000000;
+  padding: 0.25rem 0.75rem;
+  border-radius: 0.5rem;
 }
 
 .product-detail__description {
@@ -89,6 +90,63 @@
   font-size: 1rem;
   line-height: 1.5;
   color: #6C757D;
+}
+
+.product-detail__unavailable {
+  margin: 0 0 1.5rem;
+  padding: 0.85rem 1rem;
+  border-radius: 0.75rem;
+  background-color: rgba(108, 117, 125, 0.15);
+  color: #4a4f55;
+  font-weight: 600;
+  text-align: center;
+}
+
+.product-detail__options {
+  margin-bottom: 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.product-detail__veggie {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: var(--font-size-md);
+}
+
+.product-detail__veggie input {
+  width: 1.25rem;
+  height: 1.25rem;
+  accent-color: var(--color-green);
+}
+
+.product-detail__portion {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.product-detail__portion-buttons {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.portion-btn {
+  padding: 0.5rem 0.75rem;
+  background-color: transparent;
+  border: 1px solid var(--color-purple);
+  border-radius: var(--radius-sm);
+  color: var(--color-purple);
+  font-size: var(--font-size-sm);
+  transition: background-color var(--transition-fast), color var(--transition-fast);
+}
+
+.portion-btn.active,
+.portion-btn:hover {
+  background-color: var(--color-purple);
+  color: #fff;
 }
 
 .product-detail__ingredients {
@@ -106,6 +164,10 @@
   z-index: 90;
 }
 
+.product-detail__footer--disabled {
+  opacity: 0.85;
+}
+
 .product-detail__add-btn {
   width: 100%;
   padding: 1rem;
@@ -117,6 +179,13 @@
   font-weight: 600;
   cursor: pointer;
   transition: background-color 150ms ease-in-out, transform 150ms ease-in-out;
+}
+
+.product-detail__add-btn:disabled {
+  background-color: #d5d5d5;
+  color: #7a7a7a;
+  cursor: not-allowed;
+  transform: none;
 }
 
 .product-detail__add-btn:hover {

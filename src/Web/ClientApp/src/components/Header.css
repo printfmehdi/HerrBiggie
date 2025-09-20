@@ -5,8 +5,6 @@
   background: linear-gradient(to right, var(--color-purple), var(--color-yellow), var(--color-red));
   box-shadow: 0 4px 10px rgba(162, 89, 255, 0.5);
   color: white;
-  border-bottom-left-radius: 1.5rem;
-  border-bottom-right-radius: 1.5rem;
   z-index: 100;
 }
 

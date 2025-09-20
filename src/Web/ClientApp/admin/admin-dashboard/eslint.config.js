@@ -19,6 +19,14 @@ export default tseslint.config(
     },
     rules: {
       ...reactHooks.configs.recommended.rules,
+
+      // 🔧 Warnung statt Fehler bei ungenutzten Variablen
+      'no-unused-vars': 'warn',
+
+      // 🔧 Warnung statt Fehler bei fehlenden Dependencies in useEffect etc.
+      'react-hooks/exhaustive-deps': 'warn',
+
+      // 🔧 Deine bestehende Regel beibehalten
       'react-refresh/only-export-components': [
         'warn',
         { allowConstantExport: true },

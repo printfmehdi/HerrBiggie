@@ -1,6 +1,8 @@
 /**
  * Interface for login request
  */
+import { API_BASE_URL } from './api';
+
 interface LoginRequest {
   email: string;
   password: string;
@@ -22,7 +24,7 @@ interface LoginResponse {
  * @returns Promise with login response
  */
 export const login = async (credentials: LoginRequest): Promise<LoginResponse> => {
-  const response = await fetch('/api/auth/login', {
+  const response = await fetch(`${API_BASE_URL}/api/auth/login`, {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
