@@ -4,7 +4,7 @@ import { AdminProduct } from '../types';
 const API_URL = `${API_BASE_URL}/api/AdminProducts`;
 
 export const getProducts = async (): Promise<AdminProduct[]> => {
-  const response = await fetch(API_URL, {
+  const response = await fetch(`${API_URL}/AdminGetProducts`, {
     headers: {
       'Authorization': `Bearer ${localStorage.getItem('authToken')}`,
     },

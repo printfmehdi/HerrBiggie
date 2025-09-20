@@ -13,7 +13,7 @@ public class AdminProducts : EndpointGroupBase
             .RequireAuthorization(policyBuilder =>
                 policyBuilder.RequireRole("Kitchen"));
 
-        group.MapGet(GetProducts);
+        group.MapGet("AdminGetProducts", GetProducts);
         group.MapPut(UpdateAvailability, "{id}/availability");
     }
 
