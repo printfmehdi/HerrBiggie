@@ -3,8 +3,7 @@ import Layout from '../components/Layout';
 import newOrderSound from '../assets/sounds/newOrder.mp3';
 
 import { getVouchers, createVoucher, deleteVoucher } from '../services/voucherService';
-import { getProducts as getAdminProducts, updateProductAvailability } from '../services/productService';
-import { Voucher, AdminProduct } from '../types';
+import { Voucher } from '../types';
 import ConfirmDialog from '../components/ConfirmDialog';
 const SettingsPage = () => {
   const [soundEnabled, setSoundEnabled] = useState(true);
@@ -12,19 +11,14 @@ const SettingsPage = () => {
   const [refreshInterval, setRefreshInterval] = useState(30);
   const [darkMode, setDarkMode] = useState(false);
   const [vouchers, setVouchers] = useState<Voucher[]>([]);
-  const [products, setProducts] = useState<AdminProduct[]>([]);
   const [newCode, setNewCode] = useState('');
   const [newDiscount, setNewDiscount] = useState(0);
   const [newExpiry, setNewExpiry] = useState('');
   const [newUsed, setNewUsed] = useState(false);
   const [voucherSearchTerm, setVoucherSearchTerm] = useState('');
-  const [productSearchTerm, setProductSearchTerm] = useState('');
   const [sortKey, setSortKey] = useState<'code' | 'discount' | 'expiry'>('code');
   const [sortDir, setSortDir] = useState<'asc' | 'desc'>('asc');
   const [deleteId, setDeleteId] = useState<number | null>(null);
-  const [productsLoading, setProductsLoading] = useState(true);
-  const [productError, setProductError] = useState<string | null>(null);
-  const [updatingProductIds, setUpdatingProductIds] = useState<number[]>([]);
 
   useEffect(() => {
     const savedSoundEnabled = localStorage.getItem('soundEnabled');
@@ -56,24 +50,6 @@ const SettingsPage = () => {
       .catch(() => setVouchers([]));
   }, []);
 
-  useEffect(() => {
-    const fetchProducts = async () => {
-      try {
-        setProductsLoading(true);
-        const loadedProducts = await getAdminProducts();
-        setProducts(loadedProducts);
-        setProductError(null);
-      } catch {
-        setProductError('Produkte konnten nicht geladen werden.');
-        setProducts([]);
-      } finally {
-        setProductsLoading(false);
-      }
-    };
-
-    fetchProducts();
-  }, []);
-
   const filteredVouchers = vouchers
     .filter(v => v.code.toLowerCase().includes(voucherSearchTerm.toLowerCase()))
     .sort((a, b) => {
@@ -95,18 +71,6 @@ const SettingsPage = () => {
       }
       return valA! < valB! ? 1 : -1;
     });
-
-  const filteredProducts = products
-    .filter(p => {
-      const term = productSearchTerm.trim().toLowerCase();
-      if (!term) return true;
-
-      return (
-        p.name.toLowerCase().includes(term) ||
-        p.categoryName.toLowerCase().includes(term)
-      );
-    })
-    .sort((a, b) => a.name.localeCompare(b.name));
 
   const toggleDarkMode = () => {
     const newValue = !darkMode;
@@ -148,24 +112,6 @@ const SettingsPage = () => {
     } else {
       setSortKey(key);
       setSortDir('asc');
-    }
-  };
-
-  const handleToggleAvailability = async (productId: number, nextValue: boolean) => {
-    setUpdatingProductIds(prev => (prev.includes(productId) ? prev : [...prev, productId]));
-
-    try {
-      await updateProductAvailability(productId, nextValue);
-      setProducts(prev =>
-        prev.map(product =>
-          product.id === productId ? { ...product, isAvailable: nextValue } : product
-        )
-      );
-      setProductError(null);
-    } catch {
-      setProductError('Verfügbarkeit konnte nicht aktualisiert werden.');
-    } finally {
-      setUpdatingProductIds(prev => prev.filter(id => id !== productId));
     }
   };
 
@@ -271,78 +217,6 @@ const SettingsPage = () => {
     </div>
   </div>
 </div>
-
-
-        <div className="card mb-6">
-          <h2 className="text-xl font-semibold mb-4">Menü-Verfügbarkeit</h2>
-          <p className="text-sm text-text-gray dark:text-gray-300">
-            Steuere, welche Produkte im Kundenmenü bestellt werden können.
-          </p>
-          <div className="mt-4">
-            <input
-              type="text"
-              value={productSearchTerm}
-              onChange={(e) => setProductSearchTerm(e.target.value)}
-              placeholder="Nach Produkt oder Kategorie suchen..."
-              className="w-full px-3 py-2 border border-gray-300 dark:border-gray-700 rounded-md bg-white dark:bg-neutral-800"
-            />
-          </div>
-          {productError && (
-            <div className="mt-3 text-sm text-red-500 dark:text-red-300">
-              {productError}
-            </div>
-          )}
-          <div className="mt-4 space-y-3 max-h-[360px] overflow-y-auto pr-1">
-            {productsLoading ? (
-              <p className="text-sm text-text-gray dark:text-gray-300">
-                Produkte werden geladen...
-              </p>
-            ) : filteredProducts.length === 0 ? (
-              <p className="text-sm text-text-gray dark:text-gray-300">
-                Keine Produkte gefunden.
-              </p>
-            ) : (
-              filteredProducts.map(product => {
-                const isUpdating = updatingProductIds.includes(product.id);
-                return (
-                  <div
-                    key={product.id}
-                    className="flex items-center justify-between gap-4 border border-gray-200 dark:border-neutral-700 rounded-lg px-3 py-3 bg-white dark:bg-neutral-800"
-                  >
-                    <div className="min-w-0">
-                      <p className="font-medium truncate">{product.name}</p>
-                      <p className="text-xs text-text-gray dark:text-gray-400">
-                        {product.categoryName}
-                      </p>
-                      {!product.isAvailable && (
-                        <span className="mt-1 inline-flex items-center px-2 py-0.5 text-xs font-semibold rounded-full bg-amber-100 text-amber-700 dark:bg-amber-900/60 dark:text-amber-200">
-                          Momentan nicht verfügbar
-                        </span>
-                      )}
-                    </div>
-                    <div className="flex items-center gap-3">
-                      <span className="text-xs text-text-gray dark:text-gray-400 hidden sm:block">
-                        {product.isAvailable ? 'Verfügbar' : 'Offline'}
-                      </span>
-                      <label className="relative inline-flex items-center cursor-pointer">
-                        <input
-                          type="checkbox"
-                          className="sr-only peer"
-                          checked={product.isAvailable}
-                          onChange={(e) => handleToggleAvailability(product.id, e.target.checked)}
-                          disabled={isUpdating}
-                        />
-                        <div className="w-11 h-6 bg-gray-200 dark:bg-gray-700 rounded-full peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-primary/20 peer-disabled:opacity-50 peer-disabled:cursor-not-allowed peer-checked:bg-primary transition"></div>
-                        <div className="absolute top-[3px] left-[3px] w-5 h-5 bg-white rounded-full transition-transform peer-checked:translate-x-5"></div>
-                      </label>
-                    </div>
-                  </div>
-                );
-              })
-            )}
-          </div>
-        </div>
-
 
         <div className="card mb-6">
         <h2 className="text-xl font-semibold mb-4">Gutscheine</h2>
