@@ -41,6 +41,11 @@ public class GetOrdersBySessionIdQueryHandler : IRequestHandler<GetOrdersBySessi
             o.CustomerId,
             o.TotalPrice,
             o.Status,
+            o.PaymentStatus,
+            o.PaymentMethod,
+            o.PaidAt,
+            o.PaymentFailureCode,
+            o.PaymentFailureMessage,
             o.CustomerNote,
             o.OrderItems.Select(oi => new OrderItemDto(
                 oi.Id,

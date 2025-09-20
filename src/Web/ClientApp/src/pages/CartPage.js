@@ -6,15 +6,17 @@ import BottomNavbar from '../components/BottomNavbar';
 import ShoppingCartItem from '../components/ShoppingCartItem';
 import TotalPriceSummary from '../components/TotalPriceSummary';
 import { getCart, saveCart, clearCart } from '../services/cartService';
-import { OrdersClient, ModificationType } from "../web-api-client.ts";
+import { OrdersClient, ModificationType, PaymentMethod, PortionSize } from "../web-api-client.ts";
 
 const CartPage = () => {
   const navigate = useNavigate();
   const [cartItems, setCartItems] = useState([]);
-  const [isCheckingOut, setIsCheckingOut] = useState(false);
+  const [isProcessingCash, setIsProcessingCash] = useState(false);
+  const [isProcessingCard, setIsProcessingCard] = useState(false);
   const [voucherCode, setVoucherCode] = useState('');
   const [voucherMessage, setVoucherMessage] = useState('');
   const [discountPercentage, setDiscountPercentage] = useState(0);
+  const [isApplyingVoucher, setIsApplyingVoucher] = useState(false);
   const [customerNote, setCustomerNote] = useState('');
 
   // Get cart items
@@ -55,96 +57,150 @@ const CartPage = () => {
     setDiscountPercentage(0);
   };
 
-const applyVoucher = async () => {
-  if (!voucherCode) return false;
-  try {
-    const client = new OrdersClient(process.env.REACT_APP_API_BASE_URL);
-    const data = await client.validateVoucher(voucherCode);
-    const discount = data.discountPercentage || 0;
+  const applyVoucher = async () => {
+    if (!voucherCode) return false;
 
-    if (discount > 0) {
-      setVoucherMessage(`${discount}% Rabatt angewendet`);
-      setDiscountPercentage(discount);
-      return true;
-    } else {
+    setIsApplyingVoucher(true);
+    try {
+      const client = new OrdersClient(process.env.REACT_APP_API_BASE_URL);
+      const data = await client.validateVoucher(voucherCode);
+      const discount = data.discountPercentage || 0;
+
+      if (discount > 0) {
+        setVoucherMessage(`${discount}% Rabatt angewendet`);
+        setDiscountPercentage(discount);
+        return true;
+      } else {
+        setVoucherMessage('Voucher is invalid or expired');
+        setDiscountPercentage(0);
+        return false;
+      }
+    } catch (err) {
+      console.error('Voucher invalid:', err);
       setVoucherMessage('Voucher is invalid or expired');
       setDiscountPercentage(0);
       return false;
+    } finally {
+      setIsApplyingVoucher(false);
     }
-  } catch (err) {
-    console.error('Voucher invalid:', err);
-    setVoucherMessage('Voucher is invalid or expired');
-    setDiscountPercentage(0);
-    return false;
-  }
-};
-
-  // Handle checkout
-const handleCheckout = async () => {
-  if (cartItems.length === 0) return;
-
-  if (voucherCode && discountPercentage === 0) {
-    const ok = await applyVoucher();
-    if (!ok) {
-      return;
-    }
-  }
-
-  const portionSizeMap = {
-    Normal: 0,
-    Small: 1,
-    Large: 2,
-    ExtraLarge: 3
   };
 
-  setIsCheckingOut(true);
+  const resolveModificationType = (value) => {
+    if (value === ModificationType.Added || value === 'Added' || value === 1) {
+      return ModificationType.Added;
+    }
 
-  const client = new OrdersClient(process.env.REACT_APP_API_BASE_URL);
-
-  const orderItems = cartItems.map(item => ({
-    productId: item.id,
-    quantity: item.quantity,
-    ingredientModifications: (item.ingredientModifications ?? []).map(mod => ({
-      ingredientId: mod.ingredientId,
-      modificationType: mod.modificationType === 'Added'
-        ? 1
-        : 0
-    })),
-    isVeggie: item.isVeggie ?? false,
-    portionSize: portionSizeMap[item.portionSize] ?? 0 
-  }));
-
-  const command = {
-    voucherCode: discountPercentage > 0 ? voucherCode : undefined,
-    customerNote: customerNote.trim()  || undefined, 
-    orderItems: orderItems
+    return ModificationType.Removed;
   };
 
-  // 👉 Timeout: Max. 5 Sekunden warten
-  const timeoutPromise = new Promise((_, reject) =>
-    setTimeout(() => reject(new Error('Timeout: Server antwortet nicht')), 5000)
-  );
+  const resolvePortionSize = (value) => {
+    if (value === PortionSize.Small || value === 'Small' || value === 1) {
+      return PortionSize.Small;
+    }
 
-  try {
-    const orderId = await Promise.race([
-      client.createOrder(command),
-      timeoutPromise
-    ]);
+    if (value === PortionSize.Large || value === 'Large' || value === 2) {
+      return PortionSize.Large;
+    }
 
-    console.log('✅ Bestellung erfolgreich! Order ID:', orderId);
+    if (value === PortionSize.ExtraLarge || value === 'ExtraLarge' || value === 3) {
+      return PortionSize.ExtraLarge;
+    }
+
+    return PortionSize.Normal;
+  };
+
+  const resetCartState = () => {
     clearCart();
+    setCartItems([]);
     setVoucherCode('');
     setVoucherMessage('');
     setDiscountPercentage(0);
-    navigate('/success');
-  } catch (error) {
-    console.error('❌ Fehler beim Bestellen:', error.message);
+    setIsApplyingVoucher(false);
+    setCustomerNote('');
+  };
 
-    alert('Leider ist ein Fehler aufgetreten oder der Server antwortet nicht.');
-  } finally {
-    setIsCheckingOut(false);
-  }
-};
+  const submitOrder = async (paymentMethod) => {
+    const client = new OrdersClient(process.env.REACT_APP_API_BASE_URL);
+
+    const orderItems = cartItems.map(item => ({
+      productId: item.id,
+      quantity: item.quantity,
+      ingredientModifications: (item.ingredientModifications ?? []).map(mod => ({
+        ingredientId: mod.ingredientId,
+        modificationType: resolveModificationType(mod.modificationType),
+      })),
+      isVeggie: item.isVeggie ?? false,
+      portionSize: resolvePortionSize(item.portionSize),
+    }));
+
+    const command = {
+      voucherCode: discountPercentage > 0 ? voucherCode : undefined,
+      customerNote: customerNote.trim() || undefined,
+      paymentMethod,
+      orderItems,
+    };
+
+    const timeoutPromise = new Promise((_, reject) =>
+      setTimeout(() => reject(new Error('Timeout: Server antwortet nicht')), 5000)
+    );
+
+    const orderId = await Promise.race([
+      client.createOrder(command),
+      timeoutPromise,
+    ]);
+
+    resetCartState();
+
+    return orderId;
+  };
+
+  const handleCashCheckout = async () => {
+    if (cartItems.length === 0) return;
+
+    if (voucherCode && discountPercentage === 0) {
+      const ok = await applyVoucher();
+      if (!ok) {
+        return;
+      }
+    }
+
+    setIsProcessingCash(true);
+
+    try {
+      const orderId = await submitOrder(PaymentMethod.Cash);
+      console.log('✅ Bestellung (Bar) erfolgreich! Order ID:', orderId);
+      navigate('/success', { state: { orderId } });
+    } catch (error) {
+      console.error('❌ Fehler beim Bestellen (Bar):', error?.message || error);
+      alert('Leider ist ein Fehler aufgetreten oder der Server antwortet nicht.');
+    } finally {
+      setIsProcessingCash(false);
+    }
+  };
+
+  const handleCardCheckout = async () => {
+    if (cartItems.length === 0) return;
+
+    if (voucherCode && discountPercentage === 0) {
+      const ok = await applyVoucher();
+      if (!ok) {
+        return;
+      }
+    }
+
+    setIsProcessingCard(true);
+
+    try {
+      const orderId = await submitOrder(PaymentMethod.Card);
+      console.log('✅ Bestellung (Karte) angelegt! Order ID:', orderId);
+      navigate(`/payment/${orderId}`, { state: { orderId } });
+    } catch (error) {
+      console.error('❌ Fehler beim Bestellen (Karte):', error?.message || error);
+      alert('Leider ist ein Fehler aufgetreten oder der Server antwortet nicht.');
+    } finally {
+      setIsProcessingCard(false);
+    }
+  };
 
   return (
     <div className="cart-page">
@@ -183,13 +239,16 @@ const handleCheckout = async () => {
               <div className="cart-page__summary">
                 <TotalPriceSummary
                   items={cartItems}
-                  onCheckout={handleCheckout}
-                  isLoading={isCheckingOut}
+                  onPayWithCard={handleCardCheckout}
+                  onPayWithCash={handleCashCheckout}
+                  isProcessingCard={isProcessingCard}
+                  isProcessingCash={isProcessingCash}
                   voucherCode={voucherCode}
                   onVoucherChange={handleVoucherChange}
                   onVoucherApply={applyVoucher}
                   voucherMessage={voucherMessage}
                   discountPercentage={discountPercentage}
+                  isApplyingVoucher={isApplyingVoucher}
                   customerNote={customerNote}
                   onCustomerNoteChange={setCustomerNote}
                 />

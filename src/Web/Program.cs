@@ -1,3 +1,4 @@
+using System;
 using HerrBiggie.Infrastructure.Data;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -31,7 +32,22 @@ var app = builder.Build();
 
 app.UseCors("AllowLocalFrontend");
 
-await app.InitialiseDatabaseAsync();
+var skipDatabaseInitialization = app.Configuration.GetValue<bool>("SkipDatabaseInitialization")
+    || string.Equals(Environment.GetEnvironmentVariable("SkipDatabaseInitialization"), "true", StringComparison.OrdinalIgnoreCase);
+
+if (string.Equals(app.Environment.EnvironmentName, "NSwag", StringComparison.OrdinalIgnoreCase))
+{
+    skipDatabaseInitialization = true;
+}
+
+if (!skipDatabaseInitialization)
+{
+    await app.InitialiseDatabaseAsync();
+}
+else
+{
+    app.Logger.LogWarning("Skipping database initialization because SkipDatabaseInitialization is enabled.");
+}
 
 app.UseHsts();
 

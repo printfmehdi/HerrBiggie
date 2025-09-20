@@ -3,11 +3,14 @@ import './TotalPriceSummary.css';
 
 const TotalPriceSummary = ({
   items,
-  onCheckout,
-  isLoading = false,
+  onPayWithCard = () => {},
+  onPayWithCash = () => {},
+  isProcessingCard = false,
+  isProcessingCash = false,
   voucherCode = '',
   onVoucherChange = () => {},
   onVoucherApply = () => {},
+  isApplyingVoucher = false,
   voucherMessage = '',
   discountPercentage = 0,
   customerNote = '',
@@ -16,6 +19,9 @@ const TotalPriceSummary = ({
   const subtotal = items.reduce((sum, item) => sum + (item.price * item.quantity), 0);
   const discount = discountPercentage > 0 ? (subtotal * discountPercentage) / 100 : 0;
   const total = subtotal - discount;
+  const hasItems = items.length > 0;
+  const disableCardPayment = !hasItems || isProcessingCard || isProcessingCash;
+  const disableCashPayment = !hasItems || isProcessingCash || isProcessingCard;
 
   return (
     <div className="price-summary">
@@ -39,8 +45,8 @@ const TotalPriceSummary = ({
               className="price-summary__voucher-apply-btn"
               type="button"
               onClick={onVoucherApply}
-              disabled={!voucherCode || isLoading}
-              aria-disabled={!voucherCode || isLoading}
+              disabled={!voucherCode || isApplyingVoucher}
+              aria-disabled={!voucherCode || isApplyingVoucher}
               title={!voucherCode ? 'Bitte Code eingeben' : 'Gutschein anwenden'}
             >
               Anwenden
@@ -87,13 +93,35 @@ const TotalPriceSummary = ({
         </div>
       </div>
 
-      <button
-        className={`price-summary__checkout-btn ${items.length === 0 ? 'price-summary__checkout-btn--disabled' : ''}`}
-        onClick={onCheckout}
-        disabled={items.length === 0 || isLoading}
-      >
-        {isLoading ? <span className="price-summary__loading-spinner"></span> : 'Bestellung aufgeben'}
-      </button>
+      <div className="price-summary__actions">
+        <button
+          type="button"
+          className={`price-summary__payment-btn price-summary__payment-btn--primary ${disableCardPayment ? 'price-summary__payment-btn--disabled' : ''}`}
+          onClick={onPayWithCard}
+          disabled={disableCardPayment}
+        >
+          {isProcessingCard ? (
+            <span className="price-summary__loading-spinner" aria-hidden="true"></span>
+          ) : (
+            'Jetzt bezahlen (Karte)'
+          )}
+        </button>
+        <button
+          type="button"
+          className={`price-summary__payment-btn price-summary__payment-btn--secondary ${disableCashPayment ? 'price-summary__payment-btn--disabled' : ''}`}
+          onClick={onPayWithCash}
+          disabled={disableCashPayment}
+        >
+          {isProcessingCash ? (
+            <span className="price-summary__loading-spinner price-summary__loading-spinner--dark" aria-hidden="true"></span>
+          ) : (
+            'Nur Bestellung aufgeben (Bar vor Ort)'
+          )}
+        </button>
+        <p className="price-summary__payment-hint">
+          Kartenzahlung erfolgt sofort, Barzahlung bitte bei Abholung begleichen.
+        </p>
+      </div>
     </div>
   );
 };

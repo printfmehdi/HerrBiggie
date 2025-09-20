@@ -67,5 +67,17 @@ cd .\src\Web\
 dotnet test
 ```
 
+## Payments Configuration
+
+Card payments require Stripe credentials in both the backend and the React client.
+
+1. Configure the backend in `src/Web/appsettings.{Environment}.json` (or via environment variables):
+   * `Payments:Currency` – ISO currency code (defaults to `eur`).
+   * `Payments:Stripe:ApiKey` – Stripe secret key used to create payment intents.
+   * `Payments:Stripe:WebhookSecret` – Stripe webhook signing secret for validating payment events.
+2. Configure the frontend by setting `REACT_APP_STRIPE_PUBLISHABLE_KEY` before running `npm start` or building the client.
+
+During tooling scenarios where a SQL Server instance is not available (for example, NSwag client generation), set `SkipDatabaseInitialization=true` so the application uses an in-memory database instead.
+
 ## Help
 To learn more about the template go to the [project website](https://github.com/jasontaylordev/CleanArchitecture). Here you can find additional guidance, request new features, report a bug, and discuss the template with other users.

@@ -83,36 +83,63 @@
   transition: width 350ms ease-in-out;
 }
 
-.price-summary__checkout-btn {
+.price-summary__actions {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  margin-top: 1.5rem;
+}
+
+.price-summary__payment-btn {
   display: flex;
   align-items: center;
   justify-content: center;
   width: 100%;
   padding: 1rem;
-  background-color: var(--color-yellow);
-  color: var(--color-dark-bg);
   border: none;
+  border-radius: 0.75rem;
   font-size: 1rem;
   font-weight: 600;
   cursor: pointer;
-  transition: background-color 150ms ease-in-out, transform 150ms ease-in-out;
+  transition: background-color 150ms ease-in-out, transform 150ms ease-in-out, opacity 150ms ease-in-out;
 }
 
-.price-summary__checkout-btn:hover {
+.price-summary__payment-btn--primary {
+  background-color: var(--color-yellow);
+  color: var(--color-dark-bg);
+}
+
+.price-summary__payment-btn--primary:hover:not(.price-summary__payment-btn--disabled) {
   background-color: #ffda3b;
 }
 
-.price-summary__checkout-btn:active {
+.price-summary__payment-btn--secondary {
+  background-color: #F5F2EB;
+  color: #212529;
+}
+
+.price-summary__payment-btn--secondary:hover:not(.price-summary__payment-btn--disabled) {
+  background-color: #e9e6df;
+}
+
+.price-summary__payment-btn:active {
   transform: scale(0.98);
 }
 
-.price-summary__checkout-btn--disabled {
-  background-color: #6C757D;
+.price-summary__payment-btn--disabled {
   cursor: not-allowed;
+  opacity: 0.7;
 }
 
-.price-summary__checkout-btn--disabled:hover {
-  background-color: #6C757D;
+.price-summary__payment-btn--disabled:hover {
+  transform: none;
+}
+
+.price-summary__payment-hint {
+  margin: 0;
+  font-size: 0.85rem;
+  color: #6C757D;
+  text-align: center;
 }
 
 .price-summary__voucher-row {
@@ -154,6 +181,11 @@
   border-radius: 50%;
   border-top-color: white;
   animation: spin 1s ease-in-out infinite;
+}
+
+.price-summary__loading-spinner--dark {
+  border-color: rgba(33, 37, 41, 0.3);
+  border-top-color: var(--color-dark-bg);
 }
 
 .price-summary__voucher {

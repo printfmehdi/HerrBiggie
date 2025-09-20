@@ -3,6 +3,8 @@ import * as signalR from '@microsoft/signalr';
 let connection = null;
 const orderUpdatedHandlers = [];
 const productAvailabilityUpdatedHandlers = [];
+const orderPaymentUpdatedHandlers = [];
+const orderPaidHandlers = [];
 
 const baseUrl = process.env.REACT_APP_API_BASE_URL;
 
@@ -19,6 +21,14 @@ export async function initializeSignalR() {
 
   connection.on('OrderUpdated', order => {
     orderUpdatedHandlers.forEach(handler => handler(order));
+  });
+
+  connection.on('OrderPaymentUpdated', order => {
+    orderPaymentUpdatedHandlers.forEach(handler => handler(order));
+  });
+
+  connection.on('OrderPaid', order => {
+    orderPaidHandlers.forEach(handler => handler(order));
   });
 
   connection.on('ProductAvailabilityUpdated', update => {
@@ -49,6 +59,26 @@ export function onProductAvailabilityUpdated(handler) {
     const idx = productAvailabilityUpdatedHandlers.indexOf(handler);
     if (idx !== -1) {
       productAvailabilityUpdatedHandlers.splice(idx, 1);
+    }
+  };
+}
+
+export function onOrderPaymentUpdated(handler) {
+  orderPaymentUpdatedHandlers.push(handler);
+  return () => {
+    const idx = orderPaymentUpdatedHandlers.indexOf(handler);
+    if (idx !== -1) {
+      orderPaymentUpdatedHandlers.splice(idx, 1);
+    }
+  };
+}
+
+export function onOrderPaid(handler) {
+  orderPaidHandlers.push(handler);
+  return () => {
+    const idx = orderPaidHandlers.indexOf(handler);
+    if (idx !== -1) {
+      orderPaidHandlers.splice(idx, 1);
     }
   };
 }
