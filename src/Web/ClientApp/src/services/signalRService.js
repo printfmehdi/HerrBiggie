@@ -2,6 +2,7 @@ import * as signalR from '@microsoft/signalr';
 
 let connection = null;
 const orderUpdatedHandlers = [];
+const productAvailabilityUpdatedHandlers = [];
 
 const baseUrl = process.env.REACT_APP_API_BASE_URL;
 
@@ -20,6 +21,10 @@ export async function initializeSignalR() {
     orderUpdatedHandlers.forEach(handler => handler(order));
   });
 
+  connection.on('ProductAvailabilityUpdated', update => {
+    productAvailabilityUpdatedHandlers.forEach(handler => handler(update));
+  });
+
   try {
     await connection.start();
     console.log('SignalR connected');
@@ -34,6 +39,16 @@ export function onOrderUpdated(handler) {
     const idx = orderUpdatedHandlers.indexOf(handler);
     if (idx !== -1) {
       orderUpdatedHandlers.splice(idx, 1);
+    }
+  };
+}
+
+export function onProductAvailabilityUpdated(handler) {
+  productAvailabilityUpdatedHandlers.push(handler);
+  return () => {
+    const idx = productAvailabilityUpdatedHandlers.indexOf(handler);
+    if (idx !== -1) {
+      productAvailabilityUpdatedHandlers.splice(idx, 1);
     }
   };
 }

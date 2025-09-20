@@ -9,6 +9,7 @@ import 'react-toastify/dist/ReactToastify.css';
 import { ProductsClient } from "../web-api-client.ts";
 import IngredientToggleList from '../components/IngredientToggleList';
 import { useNavigate } from 'react-router-dom';
+import { initializeSignalR, onProductAvailabilityUpdated } from '../services/signalRService';
 
 const HomePage = () => {
   const [products, setProducts] = useState([]);
@@ -87,6 +88,20 @@ const HomePage = () => {
   // Warenkorb laden
   useEffect(() => {
     setCartItems(getCart());
+  }, []);
+
+  useEffect(() => {
+    initializeSignalR();
+
+    const unsubscribe = onProductAvailabilityUpdated(({ productId, isAvailable }) => {
+      setProducts(prev => prev.map(product => (
+        product.id === productId
+          ? { ...product, isAvailable }
+          : product
+      )));
+    });
+
+    return () => unsubscribe();
   }, []);
 
   const filteredProducts = activeCategory === 'all'

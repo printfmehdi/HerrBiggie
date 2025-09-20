@@ -7,6 +7,7 @@ import IngredientToggleList from '../components/IngredientToggleList';
 import { getCart, addToCart } from '../services/cartService';
 import { ProductsClient } from "../web-api-client.ts";
 import { toast } from 'react-toastify';
+import { initializeSignalR, onProductAvailabilityUpdated } from '../services/signalRService';
 
 const ProductDetailPage = () => {
   const { productId } = useParams();
@@ -79,6 +80,22 @@ const ProductDetailPage = () => {
 
     fetchProductDetails();
   }, [productId, navigate]);
+
+  useEffect(() => {
+    initializeSignalR();
+
+    const unsubscribe = onProductAvailabilityUpdated(({ productId: updatedId, isAvailable }) => {
+      setProduct(prev => {
+        if (prev && prev.id === updatedId) {
+          return { ...prev, isAvailable };
+        }
+
+        return prev;
+      });
+    });
+
+    return () => unsubscribe();
+  }, [productId]);
 
   useEffect(() => {
     setCartItems(getCart());

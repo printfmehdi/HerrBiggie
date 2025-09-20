@@ -20,6 +20,7 @@ public static class DependencyInjection
         builder.Services.AddScoped<IUser, CurrentUser>();
 
         builder.Services.AddScoped<IOrderNotificationService, SignalROrderNotificationService>();
+        builder.Services.AddScoped<IProductNotificationService, SignalRProductNotificationService>();
 
         builder.Services.AddHttpContextAccessor();
 
