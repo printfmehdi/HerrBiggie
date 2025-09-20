@@ -1,4 +1,5 @@
 using HerrBiggie.Application.Common.Interfaces;
+using HerrBiggie.Domain.Events.Products;
 
 namespace HerrBiggie.Application.Admin.Products.Commands.SetProductAvailability;
 
@@ -26,6 +27,7 @@ public class SetProductAvailabilityCommandHandler : IRequestHandler<SetProductAv
         }
 
         product.IsAvailable = request.IsAvailable;
+        product.AddDomainEvent(new ProductAvailabilityUpdatedEvent(product));
 
         await _context.SaveChangesAsync(cancellationToken);
 
