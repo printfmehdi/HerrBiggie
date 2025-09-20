@@ -3,6 +3,7 @@ import './ProductCard.css';
 
 const ProductCard = ({ product = {}, onAddToCart, onCustomize }) => {
   const category = (product.categoryName || '').toLowerCase();
+  const isAvailable = product.isAvailable !== false;
   const isDrink = category.includes('getr');
   const isPommes = category.includes('pommes');
   const isBox = category.includes('box');
@@ -23,9 +24,9 @@ const ProductCard = ({ product = {}, onAddToCart, onCustomize }) => {
         { value: 'Large', label: 'Groß' }
       ];
 
-  const showOptions = !isDrink;
+  const showOptions = !isDrink && isAvailable;
   const showVeggie = !isDrink && !isPommes && !isBox;
-  const showCustomize = !isDrink && !isPommes;
+  const showCustomize = !isDrink && !isPommes && isAvailable;
 
   const calculateTotalPrice = () => {
     let price = product.price;
@@ -34,8 +35,10 @@ const ProductCard = ({ product = {}, onAddToCart, onCustomize }) => {
     return price;
   };
 
+  const cardClassName = `product-card${isAvailable ? '' : ' product-card--unavailable'}`;
+
   return (
-    <div className="product-card">
+    <div className={cardClassName}>
       <div className="product-card__image-container">
         {product.imageUrl ? (
           <img
@@ -57,6 +60,12 @@ const ProductCard = ({ product = {}, onAddToCart, onCustomize }) => {
         <h3 className="product-card__title">{product.name}</h3>
         <p className="product-card__description">{product.description}</p>
         <div className="product-card__price">{calculateTotalPrice().toFixed(2)} €</div>
+
+        {!isAvailable && (
+          <div className="product-card__unavailable-hint">
+            Momentan nicht verfügbar
+          </div>
+        )}
 
         {showOptions && (
           <div className="product-card__options-inline">
@@ -92,18 +101,24 @@ const ProductCard = ({ product = {}, onAddToCart, onCustomize }) => {
             <button
               className="product-card__button product-card__button--customize"
               onClick={() => onCustomize(product, isVeggie, portionSize)}
+              disabled={!isAvailable}
             >
               Zutaten anpassen
             </button>
           )}
           <button
             className="product-card__button product-card__button--add"
-            onClick={() => onAddToCart({
-              ...product,
-              isVeggie,
-              portionSize,
-              price: calculateTotalPrice()
-            })}
+            onClick={() => {
+              if (!isAvailable) return;
+
+              onAddToCart({
+                ...product,
+                isVeggie,
+                portionSize,
+                price: calculateTotalPrice()
+              });
+            }}
+            disabled={!isAvailable}
           >
             <span className="product-card__button-icon">+</span>
             <span className="product-card__button-text">Hinzufügen</span>

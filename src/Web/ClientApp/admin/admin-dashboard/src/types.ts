@@ -61,3 +61,13 @@ export interface Voucher {
   expiryDate?: string;
   isUsed: boolean;
 }
+
+export interface AdminProduct {
+  id: number;
+  name: string;
+  description?: string;
+  price: number;
+  imageUrl?: string;
+  categoryName: string;
+  isAvailable: boolean;
+}

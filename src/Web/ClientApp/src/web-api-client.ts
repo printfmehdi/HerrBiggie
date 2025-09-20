@@ -1630,6 +1630,7 @@ export class ProductDto implements IProductDto {
     description?: string | undefined;
     price?: number;
     imageUrl?: string | undefined;
+    isAvailable?: boolean;
     categoryName?: string;
 
     constructor(data?: IProductDto) {
@@ -1648,6 +1649,7 @@ export class ProductDto implements IProductDto {
             this.description = _data["description"];
             this.price = _data["price"];
             this.imageUrl = _data["imageUrl"];
+            this.isAvailable = _data["isAvailable"];
             this.categoryName = _data["categoryName"];
         }
     }
@@ -1666,6 +1668,7 @@ export class ProductDto implements IProductDto {
         data["description"] = this.description;
         data["price"] = this.price;
         data["imageUrl"] = this.imageUrl;
+        data["isAvailable"] = this.isAvailable;
         data["categoryName"] = this.categoryName;
         return data;
     }
@@ -1677,6 +1680,7 @@ export interface IProductDto {
     description?: string | undefined;
     price?: number;
     imageUrl?: string | undefined;
+    isAvailable?: boolean;
     categoryName?: string;
 }
 

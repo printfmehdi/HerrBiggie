@@ -69,6 +69,11 @@ public class CreateOrderCommandHandler : IRequestHandler<CreateOrderCommand, int
                 item.ProductId,
                 product);
 
+            if (!product!.IsAvailable)
+            {
+                throw new InvalidOperationException($"Product '{product.Name}' is currently unavailable.");
+            }
+
             var ingredientModifications = new List<OrderItemIngredientModification>();
 
             decimal ingredientCosts = 0m;
