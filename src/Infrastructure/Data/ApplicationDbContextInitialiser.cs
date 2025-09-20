@@ -207,6 +207,7 @@ public class ApplicationDbContextInitialiser
                 Name = name,
                 Description = desc,
                 Price = price,
+                IsAvailable = true,
                 CategoryId = category.Id,
                 Category = category,
                 ImageUrl = imageUrl,

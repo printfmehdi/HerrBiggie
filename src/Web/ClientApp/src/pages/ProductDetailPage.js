@@ -32,6 +32,7 @@ const ProductDetailPage = () => {
   const category = (product?.categoryName || '').toLowerCase();
   const isDrink = category.includes('getr');
   const isPommes = category.includes('pommes');
+  const isAvailable = product?.isAvailable !== false;
 
   useEffect(() => {
     const vegParam = searchParams.get('veggie');
@@ -150,6 +151,11 @@ const ProductDetailPage = () => {
   const handleAddToCart = () => {
     if (!product) return;
 
+    if (!isAvailable) {
+      toast.info('Dieses Produkt ist momentan nicht verfügbar.');
+      return;
+    }
+
     const ingredientModifications = selectedIngredients
       .filter(item => item.modificationType !== 'Default')
       .map(item => ({
@@ -213,6 +219,12 @@ const ProductDetailPage = () => {
 
               <p className="product-detail__description">{product.description}</p>
 
+              {!isAvailable && (
+                <div className="product-detail__unavailable">
+                  Momentan nicht verfügbar
+                </div>
+              )}
+
               {/* <div className="product-detail__options">
                 <label className="product-detail__veggie">
                   <input
@@ -240,7 +252,7 @@ const ProductDetailPage = () => {
                 </div>
               </div> */}
 
-              {!isDrink && !isPommes && (
+              {!isDrink && !isPommes && isAvailable && (
                 <div className="product-detail__ingredients">
                   <IngredientToggleList
                     ingredients={ingredients}
@@ -251,10 +263,11 @@ const ProductDetailPage = () => {
               )}
             </div>
 
-            <div className="product-detail__footer">
+            <div className={`product-detail__footer${!isAvailable ? ' product-detail__footer--disabled' : ''}`}>
               <button
                 className="product-detail__add-btn"
                 onClick={handleAddToCart}
+                disabled={!isAvailable}
               >
                 Zum Warenkorb hinzufügen
               </button>

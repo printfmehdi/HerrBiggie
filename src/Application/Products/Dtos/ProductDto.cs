@@ -8,6 +8,7 @@ public record ProductDto(
     string? Description,
     decimal Price,
     string? ImageUrl,
+    bool IsAvailable,
     string CategoryName)
 {
     private class Mapping : Profile
@@ -20,6 +21,7 @@ public record ProductDto(
                 .ForCtorParam(nameof(Description), opt => opt.MapFrom(src => src.Description))
                 .ForCtorParam(nameof(Price), opt => opt.MapFrom(src => src.Price))
                 .ForCtorParam(nameof(ImageUrl), opt => opt.MapFrom(src => src.ImageUrl))
+                .ForCtorParam(nameof(IsAvailable), opt => opt.MapFrom(src => src.IsAvailable))
                 .ForCtorParam(nameof(CategoryName), opt => opt.MapFrom(src => src.Category.Name));
         }
     }

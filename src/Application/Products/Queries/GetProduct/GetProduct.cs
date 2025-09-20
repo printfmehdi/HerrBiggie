@@ -28,6 +28,7 @@ public class GetProductQueryHandler : IRequestHandler<GetProductQuery, ProductDt
             Description: product.Description,
             Price: product.Price,
             ImageUrl: product.ImageUrl,
+            IsAvailable: product.IsAvailable,
             CategoryName: product.Category.Name
         );
     }

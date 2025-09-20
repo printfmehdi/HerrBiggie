@@ -92,6 +92,16 @@
   color: #6C757D;
 }
 
+.product-detail__unavailable {
+  margin: 0 0 1.5rem;
+  padding: 0.85rem 1rem;
+  border-radius: 0.75rem;
+  background-color: rgba(108, 117, 125, 0.15);
+  color: #4a4f55;
+  font-weight: 600;
+  text-align: center;
+}
+
 .product-detail__options {
   margin-bottom: 1rem;
   display: flex;
@@ -154,6 +164,10 @@
   z-index: 90;
 }
 
+.product-detail__footer--disabled {
+  opacity: 0.85;
+}
+
 .product-detail__add-btn {
   width: 100%;
   padding: 1rem;
@@ -165,6 +179,13 @@
   font-weight: 600;
   cursor: pointer;
   transition: background-color 150ms ease-in-out, transform 150ms ease-in-out;
+}
+
+.product-detail__add-btn:disabled {
+  background-color: #d5d5d5;
+  color: #7a7a7a;
+  cursor: not-allowed;
+  transform: none;
 }
 
 .product-detail__add-btn:hover {
