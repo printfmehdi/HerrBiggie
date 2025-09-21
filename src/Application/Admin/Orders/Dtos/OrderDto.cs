@@ -1,4 +1,6 @@
-﻿namespace HerrBiggie.Application.Admin.Orders.Dtos
+﻿using HerrBiggie.Application.Orders.Dtos;
+
+namespace HerrBiggie.Application.Admin.Orders.Dtos
 {
     public record OrderDto
     {

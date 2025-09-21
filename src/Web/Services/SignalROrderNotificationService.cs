@@ -23,7 +23,7 @@ public class SignalROrderNotificationService : IOrderNotificationService
             CustomerId = order.CustomerId,
             Status = order.Status.ToString(),
             CustomerNote = order.CustomerNote,
-            Payment = new OrderPaymentDetailsDto(
+            Payment = new Application.Orders.Dtos.OrderPaymentDetailsDto(
                 order.Payment.PaymentStatus,
                 order.Payment.PaymentMethod,
                 order.Payment.PaymentProvider,

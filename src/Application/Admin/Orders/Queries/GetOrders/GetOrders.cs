@@ -37,7 +37,7 @@ namespace HerrBiggie.Application.Admin.Orders.Queries.GetOrders
                     Id = o.Id,
                     CustomerId = o.CustomerId,
                     Status = o.Status.ToString(),
-                    Payment = new OrderPaymentDetailsDto(
+                    Payment = new Application.Orders.Dtos.OrderPaymentDetailsDto(
                         o.Payment.PaymentStatus,
                         o.Payment.PaymentMethod,
                         o.Payment.PaymentProvider,

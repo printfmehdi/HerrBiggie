@@ -12,8 +12,8 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace HerrBiggie.Infrastructure.Data.Migrations
 {
     [DbContext(typeof(ApplicationDbContext))]
-    [Migration("20250920190113_AddOrderPayments")]
-    partial class AddOrderPayments
+    [Migration("20250921200829_AddNewOrderPaymentEntity")]
+    partial class AddNewOrderPaymentEntity
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -50,27 +50,6 @@ namespace HerrBiggie.Infrastructure.Data.Migrations
 
                     b.Property<string>("LastModifiedBy")
                         .HasColumnType("nvarchar(max)");
-
-                    b.Property<DateTimeOffset?>("PaidAt")
-                        .HasColumnType("datetimeoffset");
-
-                    b.Property<string>("PaymentFailureCode")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("PaymentFailureMessage")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("PaymentIntentId")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<int>("PaymentMethod")
-                        .HasColumnType("int");
-
-                    b.Property<string>("PaymentProvider")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<int>("PaymentStatus")
-                        .HasColumnType("int");
 
                     b.Property<int>("Status")
                         .HasColumnType("int");
@@ -176,6 +155,58 @@ namespace HerrBiggie.Infrastructure.Data.Migrations
                     b.HasIndex("OrderItemId");
 
                     b.ToTable("OrderItemIngredientModifications");
+                });
+
+            modelBuilder.Entity("HerrBiggie.Domain.Entities.Orders.OrderPayment", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTimeOffset>("Created")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<string>("CreatedBy")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("FailureCode")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("FailureMessage")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTimeOffset>("LastModified")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<string>("LastModifiedBy")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("OrderId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTimeOffset?>("PaidAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<string>("PaymentIntentId")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("PaymentMethod")
+                        .HasColumnType("int");
+
+                    b.Property<string>("PaymentProvider")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("PaymentStatus")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("OrderId")
+                        .IsUnique();
+
+                    b.ToTable("OrderPayments");
                 });
 
             modelBuilder.Entity("HerrBiggie.Domain.Entities.Products.Category", b =>
@@ -732,6 +763,17 @@ namespace HerrBiggie.Infrastructure.Data.Migrations
                     b.Navigation("OrderItem");
                 });
 
+            modelBuilder.Entity("HerrBiggie.Domain.Entities.Orders.OrderPayment", b =>
+                {
+                    b.HasOne("HerrBiggie.Domain.Entities.Orders.Order", "Order")
+                        .WithOne("Payment")
+                        .HasForeignKey("HerrBiggie.Domain.Entities.Orders.OrderPayment", "OrderId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Order");
+                });
+
             modelBuilder.Entity("HerrBiggie.Domain.Entities.Products.Product", b =>
                 {
                     b.HasOne("HerrBiggie.Domain.Entities.Products.Category", "Category")
@@ -850,6 +892,9 @@ namespace HerrBiggie.Infrastructure.Data.Migrations
             modelBuilder.Entity("HerrBiggie.Domain.Entities.Orders.Order", b =>
                 {
                     b.Navigation("OrderItems");
+
+                    b.Navigation("Payment")
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("HerrBiggie.Domain.Entities.Orders.OrderItem", b =>

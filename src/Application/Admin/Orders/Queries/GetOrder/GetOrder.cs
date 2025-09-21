@@ -39,7 +39,7 @@ public class GetAdminOrderQueryHandler : IRequestHandler<GetAdminOrderQuery, Ord
             Id = order.Id,
             CustomerId = order.CustomerId,
             Status = order.Status.ToString(),
-            Payment = new OrderPaymentDetailsDto(
+            Payment = new Application.Orders.Dtos.OrderPaymentDetailsDto(
                 order.Payment.PaymentStatus,
                 order.Payment.PaymentMethod,
                 order.Payment.PaymentProvider,
