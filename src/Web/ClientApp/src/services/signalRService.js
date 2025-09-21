@@ -20,15 +20,18 @@ export async function initializeSignalR() {
     .build();
 
   connection.on('OrderUpdated', order => {
-    orderUpdatedHandlers.forEach(handler => handler(order));
+    const normalized = normalizeOrder(order);
+    orderUpdatedHandlers.forEach(handler => handler(normalized));
   });
 
   connection.on('OrderPaymentUpdated', order => {
-    orderPaymentUpdatedHandlers.forEach(handler => handler(order));
+    const normalized = normalizeOrder(order);
+    orderPaymentUpdatedHandlers.forEach(handler => handler(normalized));
   });
 
   connection.on('OrderPaid', order => {
-    orderPaidHandlers.forEach(handler => handler(order));
+    const normalized = normalizeOrder(order);
+    orderPaidHandlers.forEach(handler => handler(normalized));
   });
 
   connection.on('ProductAvailabilityUpdated', update => {
@@ -85,4 +88,37 @@ export function onOrderPaid(handler) {
 
 export function isSignalRConnected() {
   return connection && connection.state === signalR.HubConnectionState.Connected;
+}
+
+function normalizeOrder(order) {
+  if (!order || typeof order !== 'object') {
+    return order;
+  }
+
+  const normalized = { ...order };
+
+  if (order.createdAt) {
+    normalized.createdAt = new Date(order.createdAt);
+  }
+
+  if (order.lastModified) {
+    normalized.lastModified = new Date(order.lastModified);
+  }
+
+  if (Object.prototype.hasOwnProperty.call(order, 'payment')) {
+    const payment = order.payment;
+    if (payment === null || payment === undefined) {
+      normalized.payment = payment;
+    } else {
+      normalized.payment = {
+        ...payment,
+        paidAt:
+          payment.paidAt === null || payment.paidAt === undefined
+            ? payment.paidAt
+            : new Date(payment.paidAt),
+      };
+    }
+  }
+
+  return normalized;
 }

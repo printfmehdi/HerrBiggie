@@ -19,12 +19,13 @@ namespace HerrBiggie.Application.Admin.Orders.Queries.GetOrders
             CancellationToken cancellationToken)
         {
             var query = _context.Orders
-               .Include(o => o.OrderItems)
-                   .ThenInclude(oi => oi.Product)
-               .Include(o => o.OrderItems)
+                .Include(o => o.OrderItems)
+                    .ThenInclude(oi => oi.Product)
+                .Include(o => o.OrderItems)
                     .ThenInclude(oi => oi.IngredientModifications)
-                       .ThenInclude(im => im.Ingredient)
-               .AsQueryable();
+                        .ThenInclude(im => im.Ingredient)
+                .Include(o => o.Payment)
+                .AsQueryable();
 
             var today = DateTime.UtcNow.Date; // only for testing perpose, should be replaced with actual date logic
 
@@ -36,11 +37,14 @@ namespace HerrBiggie.Application.Admin.Orders.Queries.GetOrders
                     Id = o.Id,
                     CustomerId = o.CustomerId,
                     Status = o.Status.ToString(),
-                    PaymentStatus = o.PaymentStatus.ToString(),
-                    PaymentMethod = o.PaymentMethod.ToString(),
-                    PaidAt = o.PaidAt,
-                    PaymentFailureCode = o.PaymentFailureCode,
-                    PaymentFailureMessage = o.PaymentFailureMessage,
+                    Payment = new OrderPaymentDetailsDto(
+                        o.Payment.PaymentStatus,
+                        o.Payment.PaymentMethod,
+                        o.Payment.PaymentProvider,
+                        o.Payment.PaymentIntentId,
+                        o.Payment.PaidAt,
+                        o.Payment.FailureCode,
+                        o.Payment.FailureMessage),
                     TotalPrice = o.TotalPrice,
                     CreatedAt = o.Created,
                     LastModified = o.LastModified,

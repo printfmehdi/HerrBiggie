@@ -859,24 +859,8 @@
           "status": {
             "$ref": "#/components/schemas/OrderStatus"
           },
-          "paymentStatus": {
-            "$ref": "#/components/schemas/PaymentStatus"
-          },
-          "paymentMethod": {
-            "$ref": "#/components/schemas/PaymentMethod"
-          },
-          "paidAt": {
-            "type": "string",
-            "format": "date-time",
-            "nullable": true
-          },
-          "paymentFailureCode": {
-            "type": "string",
-            "nullable": true
-          },
-          "paymentFailureMessage": {
-            "type": "string",
-            "nullable": true
+          "payment": {
+            "$ref": "#/components/schemas/OrderPaymentDetailsDto"
           },
           "customerNote": {
             "type": "string",
@@ -887,6 +871,39 @@
             "items": {
               "$ref": "#/components/schemas/OrderItemDto"
             }
+          }
+        }
+      },
+      "OrderPaymentDetailsDto": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "status": {
+            "$ref": "#/components/schemas/PaymentStatus"
+          },
+          "method": {
+            "$ref": "#/components/schemas/PaymentMethod"
+          },
+          "provider": {
+            "type": "string",
+            "nullable": true
+          },
+          "intentId": {
+            "type": "string",
+            "nullable": true
+          },
+          "paidAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "failureCode": {
+            "type": "string",
+            "nullable": true
+          },
+          "failureMessage": {
+            "type": "string",
+            "nullable": true
           }
         }
       },
@@ -1482,24 +1499,8 @@
           "status": {
             "type": "string"
           },
-          "paymentStatus": {
-            "type": "string"
-          },
-          "paymentMethod": {
-            "type": "string"
-          },
-          "paidAt": {
-            "type": "string",
-            "format": "date-time",
-            "nullable": true
-          },
-          "paymentFailureCode": {
-            "type": "string",
-            "nullable": true
-          },
-          "paymentFailureMessage": {
-            "type": "string",
-            "nullable": true
+          "payment": {
+            "$ref": "#/components/schemas/OrderPaymentDetailsDto"
           },
           "totalPrice": {
             "type": "number",

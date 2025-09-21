@@ -1225,11 +1225,7 @@ export class OrderDetailsDto implements IOrderDetailsDto {
     customerId?: number;
     totalPrice?: number;
     status?: OrderStatus;
-    paymentStatus?: PaymentStatus;
-    paymentMethod?: PaymentMethod;
-    paidAt?: Date | undefined;
-    paymentFailureCode?: string | undefined;
-    paymentFailureMessage?: string | undefined;
+    payment?: OrderPaymentDetailsDto;
     customerNote?: string | undefined;
     items?: OrderItemDto[];
 
@@ -1248,11 +1244,7 @@ export class OrderDetailsDto implements IOrderDetailsDto {
             this.customerId = _data["customerId"];
             this.totalPrice = _data["totalPrice"];
             this.status = _data["status"];
-            this.paymentStatus = _data["paymentStatus"];
-            this.paymentMethod = _data["paymentMethod"];
-            this.paidAt = _data["paidAt"] ? new Date(_data["paidAt"].toString()) : <any>undefined;
-            this.paymentFailureCode = _data["paymentFailureCode"];
-            this.paymentFailureMessage = _data["paymentFailureMessage"];
+            this.payment = _data["payment"] ? OrderPaymentDetailsDto.fromJS(_data["payment"]) : <any>undefined;
             this.customerNote = _data["customerNote"];
             if (Array.isArray(_data["items"])) {
                 this.items = [] as any;
@@ -1275,11 +1267,7 @@ export class OrderDetailsDto implements IOrderDetailsDto {
         data["customerId"] = this.customerId;
         data["totalPrice"] = this.totalPrice;
         data["status"] = this.status;
-        data["paymentStatus"] = this.paymentStatus;
-        data["paymentMethod"] = this.paymentMethod;
-        data["paidAt"] = this.paidAt ? this.paidAt.toISOString() : <any>undefined;
-        data["paymentFailureCode"] = this.paymentFailureCode;
-        data["paymentFailureMessage"] = this.paymentFailureMessage;
+        data["payment"] = this.payment ? this.payment.toJSON() : <any>undefined;
         data["customerNote"] = this.customerNote;
         if (Array.isArray(this.items)) {
             data["items"] = [];
@@ -1295,13 +1283,69 @@ export interface IOrderDetailsDto {
     customerId?: number;
     totalPrice?: number;
     status?: OrderStatus;
-    paymentStatus?: PaymentStatus;
-    paymentMethod?: PaymentMethod;
-    paidAt?: Date | undefined;
-    paymentFailureCode?: string | undefined;
-    paymentFailureMessage?: string | undefined;
+    payment?: OrderPaymentDetailsDto;
     customerNote?: string | undefined;
     items?: OrderItemDto[];
+}
+
+export class OrderPaymentDetailsDto implements IOrderPaymentDetailsDto {
+    status?: PaymentStatus;
+    method?: PaymentMethod;
+    provider?: string | undefined;
+    intentId?: string | undefined;
+    paidAt?: Date | undefined | null;
+    failureCode?: string | undefined;
+    failureMessage?: string | undefined;
+
+    constructor(data?: IOrderPaymentDetailsDto) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (<any>this)[property] = (<any>data)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            this.status = _data["status"];
+            this.method = _data["method"];
+            this.provider = _data["provider"];
+            this.intentId = _data["intentId"];
+            this.paidAt = _data["paidAt"] === null || _data["paidAt"] === undefined ? <any>_data["paidAt"] : new Date(_data["paidAt"].toString());
+            this.failureCode = _data["failureCode"];
+            this.failureMessage = _data["failureMessage"];
+        }
+    }
+
+    static fromJS(data: any): OrderPaymentDetailsDto {
+        data = typeof data === 'object' ? data : {};
+        let result = new OrderPaymentDetailsDto();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        data["status"] = this.status;
+        data["method"] = this.method;
+        data["provider"] = this.provider;
+        data["intentId"] = this.intentId;
+        data["paidAt"] = this.paidAt ? (this.paidAt instanceof Date ? this.paidAt.toISOString() : this.paidAt) : this.paidAt;
+        data["failureCode"] = this.failureCode;
+        data["failureMessage"] = this.failureMessage;
+        return data;
+    }
+}
+
+export interface IOrderPaymentDetailsDto {
+    status?: PaymentStatus;
+    method?: PaymentMethod;
+    provider?: string | undefined;
+    intentId?: string | undefined;
+    paidAt?: Date | undefined | null;
+    failureCode?: string | undefined;
+    failureMessage?: string | undefined;
 }
 
 export enum OrderStatus {
@@ -2506,11 +2550,7 @@ export class OrderDto implements IOrderDto {
     customerId?: number;
     customerNote?: string | undefined;
     status?: string;
-    paymentStatus?: string;
-    paymentMethod?: string;
-    paidAt?: Date | undefined;
-    paymentFailureCode?: string | undefined;
-    paymentFailureMessage?: string | undefined;
+    payment?: OrderPaymentDetailsDto;
     totalPrice?: number;
     createdAt?: Date;
     lastModified?: Date | undefined;
@@ -2531,11 +2571,7 @@ export class OrderDto implements IOrderDto {
             this.customerId = _data["customerId"];
             this.customerNote = _data["customerNote"];
             this.status = _data["status"];
-            this.paymentStatus = _data["paymentStatus"];
-            this.paymentMethod = _data["paymentMethod"];
-            this.paidAt = _data["paidAt"] ? new Date(_data["paidAt"].toString()) : <any>undefined;
-            this.paymentFailureCode = _data["paymentFailureCode"];
-            this.paymentFailureMessage = _data["paymentFailureMessage"];
+            this.payment = _data["payment"] ? OrderPaymentDetailsDto.fromJS(_data["payment"]) : <any>undefined;
             this.totalPrice = _data["totalPrice"];
             this.createdAt = _data["createdAt"] ? new Date(_data["createdAt"].toString()) : <any>undefined;
             this.lastModified = _data["lastModified"] ? new Date(_data["lastModified"].toString()) : <any>undefined;
@@ -2560,11 +2596,7 @@ export class OrderDto implements IOrderDto {
         data["customerId"] = this.customerId;
         data["customerNote"] = this.customerNote;
         data["status"] = this.status;
-        data["paymentStatus"] = this.paymentStatus;
-        data["paymentMethod"] = this.paymentMethod;
-        data["paidAt"] = this.paidAt ? this.paidAt.toISOString() : <any>undefined;
-        data["paymentFailureCode"] = this.paymentFailureCode;
-        data["paymentFailureMessage"] = this.paymentFailureMessage;
+        data["payment"] = this.payment ? this.payment.toJSON() : <any>undefined;
         data["totalPrice"] = this.totalPrice;
         data["createdAt"] = this.createdAt ? this.createdAt.toISOString() : <any>undefined;
         data["lastModified"] = this.lastModified ? this.lastModified.toISOString() : <any>undefined;
@@ -2582,11 +2614,7 @@ export interface IOrderDto {
     customerId?: number;
     customerNote?: string | undefined;
     status?: string;
-    paymentStatus?: string;
-    paymentMethod?: string;
-    paidAt?: Date | undefined;
-    paymentFailureCode?: string | undefined;
-    paymentFailureMessage?: string | undefined;
+    payment?: OrderPaymentDetailsDto;
     totalPrice?: number;
     createdAt?: Date;
     lastModified?: Date | undefined;

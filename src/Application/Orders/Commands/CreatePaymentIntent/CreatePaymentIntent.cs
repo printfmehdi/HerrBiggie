@@ -48,6 +48,7 @@ public class CreatePaymentIntentCommandHandler : IRequestHandler<CreatePaymentIn
                 .ThenInclude(oi => oi.Product)
             .Include(o => o.OrderItems)
                 .ThenInclude(oi => oi.IngredientModifications)
+            .Include(o => o.Payment)
             .SingleOrDefaultAsync(o => o.Id == request.OrderId, cancellationToken);
 
         Guard.Against.NotFound(request.OrderId, order);
@@ -62,25 +63,25 @@ public class CreatePaymentIntentCommandHandler : IRequestHandler<CreatePaymentIn
             throw new ForbiddenAccessException();
         }
 
-        if (order.PaymentMethod != PaymentMethod.Card)
+        if (order.Payment.PaymentMethod != PaymentMethod.Card)
         {
             throw new InvalidOperationException("Payment intents can only be created for card payments.");
         }
 
-        if (order.PaymentStatus == PaymentStatus.Succeeded && !string.IsNullOrWhiteSpace(order.PaymentIntentId))
+        if (order.Payment.PaymentStatus == PaymentStatus.Succeeded && !string.IsNullOrWhiteSpace(order.Payment.PaymentIntentId))
         {
             _logger.LogInformation("Order {OrderId} is already paid. Returning existing payment intent {PaymentIntentId}.",
                 order.Id,
-                order.PaymentIntentId);
+                order.Payment.PaymentIntentId);
 
             return new PaymentIntentDto(
-                order.PaymentIntentId!,
-                order.PaymentStatus,
+                order.Payment.PaymentIntentId!,
+                order.Payment.PaymentStatus,
                 null,
                 false,
-                order.PaymentProvider ?? _paymentProvider.Name,
-                order.PaymentFailureCode,
-                order.PaymentFailureMessage);
+                order.Payment.PaymentProvider ?? _paymentProvider.Name,
+                order.Payment.FailureCode,
+                order.Payment.FailureMessage);
         }
 
         foreach (var item in order.OrderItems)
@@ -139,7 +140,7 @@ public class CreatePaymentIntentCommandHandler : IRequestHandler<CreatePaymentIn
                 _paymentConfiguration.Currency,
                 $"Herr Biggie Bestellung #{order.Id}",
                 order.Customer.SessionId ?? string.Empty,
-                order.PaymentIntentId,
+                order.Payment.PaymentIntentId,
                 metadata),
             cancellationToken);
 
@@ -158,11 +159,11 @@ public class CreatePaymentIntentCommandHandler : IRequestHandler<CreatePaymentIn
 
         return new PaymentIntentDto(
             paymentIntentResult.PaymentIntentId,
-            order.PaymentStatus,
+            order.Payment.PaymentStatus,
             paymentIntentResult.ClientSecret,
             paymentIntentResult.RequiresAction,
             paymentIntentResult.Provider,
-            order.PaymentFailureCode,
-            order.PaymentFailureMessage);
+            order.Payment.FailureCode,
+            order.Payment.FailureMessage);
     }
 }
