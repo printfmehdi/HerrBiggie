@@ -7,11 +7,7 @@ public record OrderDetailsDto(
     int CustomerId,
     decimal TotalPrice,
     OrderStatus Status,
-    PaymentStatus PaymentStatus,
-    PaymentMethod PaymentMethod,
-    DateTimeOffset? PaidAt,
-    string? PaymentFailureCode,
-    string? PaymentFailureMessage,
+    OrderPaymentDetailsDto Payment,
     string? CustomerNote,
     List<OrderItemDto> Items
 );

@@ -62,6 +62,7 @@ public class ProcessPaymentWebhookCommandHandler : IRequestHandler<ProcessPaymen
 
         var order = await _context.Orders
             .Include(o => o.Customer)
+            .Include(o => o.Payment)
             .SingleOrDefaultAsync(o => o.Id == webhookEvent.OrderId, cancellationToken);
 
         if (order is null)

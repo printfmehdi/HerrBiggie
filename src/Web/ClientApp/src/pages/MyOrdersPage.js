@@ -13,6 +13,24 @@ import {
   normalizePaymentMethod,
 } from '../utils/paymentStatusUtils';
 
+const normalizePayment = (payment) => {
+  if (payment === undefined) {
+    return undefined;
+  }
+
+  if (payment === null) {
+    return null;
+  }
+
+  return {
+    ...payment,
+    paidAt:
+      payment.paidAt === null || payment.paidAt === undefined
+        ? payment.paidAt
+        : new Date(payment.paidAt),
+  };
+};
+
 const MyOrdersPage = () => {
   const [orders, setOrders] = useState([]);
 
@@ -36,11 +54,13 @@ const MyOrdersPage = () => {
         return {
           ...o,
           status: orderUpdate.status ?? o.status,
-          paymentStatus: orderUpdate.paymentStatus ?? o.paymentStatus,
-          paymentMethod: orderUpdate.paymentMethod ?? o.paymentMethod,
-          paidAt: orderUpdate.paidAt ?? o.paidAt,
-          paymentFailureCode: orderUpdate.paymentFailureCode ?? o.paymentFailureCode,
-          paymentFailureMessage: orderUpdate.paymentFailureMessage ?? o.paymentFailureMessage,
+          payment: orderUpdate.payment !== undefined
+            ? normalizePayment(orderUpdate.payment)
+            : o.payment,
+          customerNote: Object.prototype.hasOwnProperty.call(orderUpdate, 'customerNote')
+            ? orderUpdate.customerNote
+            : o.customerNote,
+          totalPrice: orderUpdate.totalPrice ?? o.totalPrice,
         };
       }));
     };
@@ -60,7 +80,11 @@ const MyOrdersPage = () => {
     try {
       const client = new OrdersClient(process.env.REACT_APP_API_BASE_URL);
       const result = await client.getOrdersBySessionId();
-      setOrders(result.orderItems || []);
+      const normalizedOrders = (result.orderItems || []).map(order => ({
+        ...order,
+        payment: normalizePayment(order.payment),
+      }));
+      setOrders(normalizedOrders);
     } catch (error) {
       console.error('Fehler beim Laden der Bestellungen:', error);
     }
@@ -99,12 +123,12 @@ const MyOrdersPage = () => {
         ) : (
           <div className="orders-list">
             {[...orders].reverse().map((order) => {
-              const paymentStatus = normalizePaymentStatus(order.paymentStatus);
-              const paymentMethod = normalizePaymentMethod(order.paymentMethod);
+              const paymentStatus = normalizePaymentStatus(order.payment?.status);
+              const paymentMethod = normalizePaymentMethod(order.payment?.method);
               const paymentLabel = getPaymentStatusLabel(paymentStatus, paymentMethod);
               const paymentBadgeClass = getPaymentBadgeClass(paymentStatus);
-              const paymentHint = order.paymentFailureMessage || getPaymentStatusHint(paymentStatus, paymentMethod);
-              const paymentHintClass = order.paymentFailureMessage ? 'order-payment__hint order-payment__hint--error' : 'order-payment__hint';
+              const paymentHint = order.payment?.failureMessage || getPaymentStatusHint(paymentStatus, paymentMethod);
+              const paymentHintClass = order.payment?.failureMessage ? 'order-payment__hint order-payment__hint--error' : 'order-payment__hint';
               const orderDone = order.status === 3 || order.status === 4 || order.status === 'PickedUp' || order.status === 'Cancelled';
 
               return (

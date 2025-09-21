@@ -19,6 +19,24 @@ import { initializeSignalR, onOrderPaid, onOrderPaymentUpdated } from '../servic
 const publishableKey = process.env.REACT_APP_STRIPE_PUBLISHABLE_KEY;
 const stripePromise = publishableKey ? loadStripe(publishableKey) : null;
 
+const normalizePayment = (payment) => {
+  if (payment === undefined) {
+    return undefined;
+  }
+
+  if (payment === null) {
+    return null;
+  }
+
+  return {
+    ...payment,
+    paidAt:
+      payment.paidAt === null || payment.paidAt === undefined
+        ? payment.paidAt
+        : new Date(payment.paidAt),
+  };
+};
+
 const CardPaymentForm = ({
   orderId,
   isConfirming,
@@ -110,22 +128,26 @@ const CardPaymentPage = () => {
 
     const client = new OrdersClient(process.env.REACT_APP_API_BASE_URL);
     const orderDetails = await client.getOrderDetails(orderIdNumber);
-    setOrder(orderDetails);
+    const normalizedOrder = {
+      ...orderDetails,
+      payment: normalizePayment(orderDetails.payment),
+    };
+    setOrder(normalizedOrder);
 
-    const paymentMethod = normalizePaymentMethod(orderDetails.paymentMethod);
+    const paymentMethod = normalizePaymentMethod(normalizedOrder.payment?.method);
 
     if (paymentMethod !== 'Card') {
       setPaymentIntent(null);
       setInfoMessage('Diese Bestellung wird nicht online bezahlt.');
       setErrorMessage('');
-      return { order: orderDetails, intent: null };
+      return { order: normalizedOrder, intent: null };
     }
 
     const intent = await client.createPaymentIntent(orderIdNumber);
     setPaymentIntent(intent);
     setInfoMessage('');
     setErrorMessage('');
-    return { order: orderDetails, intent };
+    return { order: normalizedOrder, intent };
   }, [orderIdNumber]);
 
   useEffect(() => {
@@ -178,12 +200,9 @@ const CardPaymentPage = () => {
 
       return {
         ...prev,
-        paymentStatus: updatedOrder.paymentStatus ?? prev.paymentStatus,
-        paymentMethod: updatedOrder.paymentMethod ?? prev.paymentMethod,
-        paidAt: updatedOrder.paidAt ?? prev.paidAt,
-        paymentFailureCode: updatedOrder.paymentFailureCode ?? prev.paymentFailureCode,
-        paymentFailureMessage: updatedOrder.paymentFailureMessage ?? prev.paymentFailureMessage,
+        payment: updatedOrder.payment !== undefined ? normalizePayment(updatedOrder.payment) : prev.payment,
         status: updatedOrder.status ?? prev.status,
+        totalPrice: updatedOrder.totalPrice ?? prev.totalPrice,
       };
     });
 
@@ -194,13 +213,13 @@ const CardPaymentPage = () => {
 
       return {
         ...prev,
-        status: updatedOrder.paymentStatus ?? prev.status,
-        failureCode: updatedOrder.paymentFailureCode ?? prev.failureCode,
-        failureMessage: updatedOrder.paymentFailureMessage ?? prev.failureMessage,
+        status: updatedOrder.payment?.status ?? prev.status,
+        failureCode: updatedOrder.payment?.failureCode ?? prev.failureCode,
+        failureMessage: updatedOrder.payment?.failureMessage ?? prev.failureMessage,
       };
     });
 
-    const updatedStatus = normalizePaymentStatus(updatedOrder.paymentStatus);
+    const updatedStatus = normalizePaymentStatus(updatedOrder.payment?.status);
     if (updatedStatus === 'Succeeded') {
       setErrorMessage('');
       setInfoMessage('Zahlung bestätigt. Vielen Dank!');
@@ -238,12 +257,12 @@ const CardPaymentPage = () => {
     }
   };
 
-  const normalizedStatus = normalizePaymentStatus(order?.paymentStatus);
-  const normalizedMethod = normalizePaymentMethod(order?.paymentMethod);
+  const normalizedStatus = normalizePaymentStatus(order?.payment?.status);
+  const normalizedMethod = normalizePaymentMethod(order?.payment?.method);
   const paymentLabel = getPaymentStatusLabel(normalizedStatus, normalizedMethod);
   const badgeClass = getPaymentBadgeClass(normalizedStatus);
   const statusHint = getPaymentStatusHint(normalizedStatus, normalizedMethod);
-  const paymentCompleted = isPaymentCompleted(order?.paymentStatus);
+  const paymentCompleted = isPaymentCompleted(order?.payment?.status);
   const publishableKeyMissing = !stripePromise && normalizedMethod === 'Card';
 
   const elementsOptions = useMemo(() => {
@@ -305,9 +324,9 @@ const CardPaymentPage = () => {
                   {statusHint && (
                     <div className="card-payment-page__hint">{statusHint}</div>
                   )}
-                  {order.paymentFailureMessage && (
+                  {order?.payment?.failureMessage && (
                     <div className="card-payment-page__hint card-payment-page__hint--error">
-                      {order.paymentFailureMessage}
+                      {order.payment.failureMessage}
                     </div>
                   )}
                 </div>

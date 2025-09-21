@@ -160,7 +160,7 @@ public class CreateOrderCommandHandler : IRequestHandler<CreateOrderCommand, int
             order.Id,
             request.SessionId,
             customer.Id,
-            order.PaymentMethod);
+            order.Payment.PaymentMethod);
 
         return order.Id;
     }

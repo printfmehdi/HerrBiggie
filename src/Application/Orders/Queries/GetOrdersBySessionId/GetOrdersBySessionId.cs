@@ -34,6 +34,7 @@ public class GetOrdersBySessionIdQueryHandler : IRequestHandler<GetOrdersBySessi
             .Include(o => o.OrderItems)
                 .ThenInclude(oi => oi.IngredientModifications)
                     .ThenInclude(im => im.Ingredient)
+            .Include(o => o.Payment)
             .ToListAsync(cancellationToken);
 
         var orderDetails = orders.Select(o => new OrderDetailsDto(
@@ -41,11 +42,14 @@ public class GetOrdersBySessionIdQueryHandler : IRequestHandler<GetOrdersBySessi
             o.CustomerId,
             o.TotalPrice,
             o.Status,
-            o.PaymentStatus,
-            o.PaymentMethod,
-            o.PaidAt,
-            o.PaymentFailureCode,
-            o.PaymentFailureMessage,
+            new OrderPaymentDetailsDto(
+                o.Payment.PaymentStatus,
+                o.Payment.PaymentMethod,
+                o.Payment.PaymentProvider,
+                o.Payment.PaymentIntentId,
+                o.Payment.PaidAt,
+                o.Payment.FailureCode,
+                o.Payment.FailureMessage),
             o.CustomerNote,
             o.OrderItems.Select(oi => new OrderItemDto(
                 oi.Id,

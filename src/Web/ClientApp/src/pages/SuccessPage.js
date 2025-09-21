@@ -15,6 +15,24 @@ import {
   isPaymentCompleted,
 } from '../utils/paymentStatusUtils';
 
+const normalizePayment = (payment) => {
+  if (payment === undefined) {
+    return undefined;
+  }
+
+  if (payment === null) {
+    return null;
+  }
+
+  return {
+    ...payment,
+    paidAt:
+      payment.paidAt === null || payment.paidAt === undefined
+        ? payment.paidAt
+        : new Date(payment.paidAt),
+  };
+};
+
 const SuccessPage = () => {
   const location = useLocation();
   const orderIdFromState = location.state?.orderId;
@@ -50,7 +68,10 @@ const SuccessPage = () => {
           return;
         }
 
-        setOrder(data);
+        setOrder({
+          ...data,
+          payment: normalizePayment(data.payment),
+        });
         setErrorMessage('');
       })
       .catch(error => {
@@ -88,11 +109,7 @@ const SuccessPage = () => {
 
         return {
           ...prev,
-          paymentStatus: update.paymentStatus ?? prev.paymentStatus,
-          paymentMethod: update.paymentMethod ?? prev.paymentMethod,
-          paidAt: update.paidAt ?? prev.paidAt,
-          paymentFailureCode: update.paymentFailureCode ?? prev.paymentFailureCode,
-          paymentFailureMessage: update.paymentFailureMessage ?? prev.paymentFailureMessage,
+          payment: update.payment !== undefined ? normalizePayment(update.payment) : prev.payment,
           status: update.status ?? prev.status,
         };
       });
@@ -107,12 +124,12 @@ const SuccessPage = () => {
     };
   }, [orderId]);
 
-  const paymentStatus = normalizePaymentStatus(order?.paymentStatus);
-  const paymentMethod = normalizePaymentMethod(order?.paymentMethod);
+  const paymentStatus = normalizePaymentStatus(order?.payment?.status);
+  const paymentMethod = normalizePaymentMethod(order?.payment?.method);
   const paymentLabel = getPaymentStatusLabel(paymentStatus, paymentMethod);
   const paymentBadgeClass = getPaymentBadgeClass(paymentStatus);
-  const paymentHint = order?.paymentFailureMessage || getPaymentStatusHint(paymentStatus, paymentMethod);
-  const paymentCompleted = isPaymentCompleted(order?.paymentStatus);
+  const paymentHint = order?.payment?.failureMessage || getPaymentStatusHint(paymentStatus, paymentMethod);
+  const paymentCompleted = isPaymentCompleted(order?.payment?.status);
 
   const messageText = useMemo(() => {
     if (!order) {
@@ -168,7 +185,7 @@ const SuccessPage = () => {
                 <span className={`payment-badge ${paymentBadgeClass}`}>{paymentLabel}</span>
               </div>
               {paymentHint && (
-                <div className={`success-page__order-hint ${order.paymentFailureMessage ? 'success-page__order-hint--error' : ''}`}>
+                <div className={`success-page__order-hint ${order.payment?.failureMessage ? 'success-page__order-hint--error' : ''}`}>
                   {paymentHint}
                 </div>
               )}
