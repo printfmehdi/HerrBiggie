@@ -35,6 +35,8 @@ public class Orders : EndpointGroupBase
         ISender sender,
         int id)
     {
+        Guard.Against.Null(sender, nameof(sender));
+
         var result = await sender.Send(new GetOrderDetailsQuery(id));
 
         return TypedResults.Ok(result);
@@ -45,6 +47,10 @@ public class Orders : EndpointGroupBase
         CreateOrderCommand command,
         [FromServices] IUser currentUser)
     {
+        Guard.Against.Null(sender, nameof(sender));
+        Guard.Against.Null(command, nameof(command));
+        Guard.Against.Null(currentUser, nameof(currentUser));
+
         command.SessionId = currentUser.SessionId;
 
         var id = await sender.Send(command);
@@ -56,6 +62,8 @@ public class Orders : EndpointGroupBase
         ISender sender,
         int id)
     {
+        Guard.Against.Null(sender, nameof(sender));
+
         await sender.Send(new DeleteOrderCommand(id));
 
         return TypedResults.NoContent();

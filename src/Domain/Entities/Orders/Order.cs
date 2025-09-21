@@ -14,7 +14,7 @@ public class Order : BaseAuditableEntity
 
     public decimal TotalPrice { get; set; }
 
-    public string? CustomerNote { get; private set; }
+    public string? CustomerNote { get; set; }
 
 
     private OrderStatus _status = OrderStatus.Pending;
@@ -30,22 +30,6 @@ public class Order : BaseAuditableEntity
                 AddDomainEvent(new OrderStatusUpdatedEvent(this, oldStatus, value));
             }
         }
-    }
-
-    public void SetCustomerNote(string? note)
-    {
-        if (string.IsNullOrWhiteSpace(note))
-        {
-            CustomerNote = null;
-
-            return;
-        }
-
-        note = note.Trim();
-
-        if (note.Length > 500) note = note[..500];
-
-        CustomerNote = note;
     }
 
     public ICollection<OrderItem> OrderItems { get; set; } = new List<OrderItem>();

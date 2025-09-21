@@ -1,5 +1,6 @@
 ﻿using HerrBiggie.Application.Common.Interfaces;
 using HerrBiggie.Application.Orders.Dtos;
+using Microsoft.Extensions.Logging;
 
 namespace HerrBiggie.Application.Orders.Queries.GetOrderDetails;
 
@@ -7,15 +8,23 @@ public record GetOrderDetailsQuery(int OrderId) : IRequest<OrderDetailsDto>;
 
 public class GetOrderDetailsQueryHandler : IRequestHandler<GetOrderDetailsQuery, OrderDetailsDto>
 {
+    private readonly ILogger<GetOrderDetailsQueryHandler> _logger;
     private readonly IApplicationDbContext _context;
 
-    public GetOrderDetailsQueryHandler(IApplicationDbContext context)
+    public GetOrderDetailsQueryHandler(
+        ILogger<GetOrderDetailsQueryHandler> logger,
+        IApplicationDbContext context)
     {
+        _logger = logger;
         _context = context;
     }
 
-    public async Task<OrderDetailsDto> Handle(GetOrderDetailsQuery request, CancellationToken cancellationToken)
+    public async Task<OrderDetailsDto> Handle(
+        GetOrderDetailsQuery request,
+        CancellationToken cancellationToken)
     {
+        Guard.Against.Null(request, nameof(request));
+
         var order = await _context.Orders
             .Include(o => o.Customer)
             .Include(o => o.OrderItems)
@@ -25,7 +34,14 @@ public class GetOrderDetailsQueryHandler : IRequestHandler<GetOrderDetailsQuery,
                 .ThenInclude(im => im.Ingredient)
             .FirstOrDefaultAsync(o => o.Id == request.OrderId, cancellationToken);
 
-        Guard.Against.NotFound(request.OrderId, order);
+        if (order == null)
+        {
+            _logger.LogWarning(
+                "Order with ID {OrderId} not found.",
+                request.OrderId);
+
+            return null!;
+        }
 
         return new OrderDetailsDto(
             Id: order.Id,
@@ -33,7 +49,7 @@ public class GetOrderDetailsQueryHandler : IRequestHandler<GetOrderDetailsQuery,
             TotalPrice: order.TotalPrice,
             Status: order.Status,
             CustomerNote: order.CustomerNote,
-            Items: order.OrderItems.Select(oi => new OrderItemDto(
+            Items: [.. order.OrderItems.Select(oi => new OrderItemDto(
                 Id: oi.Id,
                 ProductId: oi.ProductId,
                 ProductName: oi.Product.Name,
@@ -41,13 +57,12 @@ public class GetOrderDetailsQueryHandler : IRequestHandler<GetOrderDetailsQuery,
                 UnitPrice: oi.CalculateFinalPrice(),
                 IsVeggie: oi.IsVeggie,
                 PortionSize: oi.PortionSize,
-                IngredientModifications: oi.IngredientModifications.Select(im => new OrderItemIngredientModificationDto(
+                IngredientModifications: [.. oi.IngredientModifications.Select(im => new OrderItemIngredientModificationDto(
                     im.IngredientId,
                     im.Ingredient.Name,
                     im.ModificationType,
                     im.ExtraPrice
-                )).ToList()))
-            .ToList()
+                ))]))]
         );
     }
 }
