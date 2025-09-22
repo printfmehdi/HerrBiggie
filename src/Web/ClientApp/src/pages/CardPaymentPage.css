@@ -1,0 +1,203 @@
+.card-payment-page {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  background-color: #f8f9fa;
+}
+
+.card-payment-page__main {
+  flex: 1;
+  padding: 1.5rem;
+}
+
+.card-payment-page__container {
+  max-width: 520px;
+  margin: 0 auto;
+  background-color: #ffffff;
+  border-radius: 1rem;
+  padding: 1.75rem 1.5rem;
+  box-shadow: 0 12px 40px -22px rgba(0, 0, 0, 0.45);
+}
+
+.card-payment-page__title {
+  margin: 0 0 1.25rem;
+  font-size: 1.75rem;
+  font-weight: 700;
+  text-align: center;
+  color: #212529;
+}
+
+.card-payment-page__summary {
+  border: 1px solid #f1ede6;
+  border-radius: 0.85rem;
+  background-color: #fffdf5;
+  padding: 1rem 1.25rem;
+  margin-bottom: 1.5rem;
+}
+
+.card-payment-page__summary-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.95rem;
+  margin-bottom: 0.65rem;
+  color: #495057;
+}
+
+.card-payment-page__summary-row strong {
+  color: #212529;
+}
+
+.card-payment-page__summary-row--badge {
+  align-items: flex-start;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.card-payment-page__hint {
+  margin-top: 0.35rem;
+  font-size: 0.9rem;
+  color: #6C757D;
+}
+
+.card-payment-page__hint--error {
+  color: #842029;
+}
+
+.card-payment-page__alert {
+  padding: 0.85rem 1rem;
+  border-radius: 0.85rem;
+  font-size: 0.9rem;
+  margin-bottom: 1rem;
+}
+
+.card-payment-page__alert--error {
+  background-color: rgba(220, 53, 69, 0.12);
+  color: #842029;
+}
+
+.card-payment-page__alert--info {
+  background-color: rgba(13, 110, 253, 0.12);
+  color: #0c4a8a;
+}
+
+.card-payment-page__loading {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 2rem 0;
+  color: #6C757D;
+}
+
+.card-payment-page__spinner {
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 50%;
+  border: 3px solid rgba(0, 0, 0, 0.1);
+  border-top-color: var(--color-yellow);
+  animation: cardPaymentSpin 1s linear infinite;
+}
+
+.card-payment-page__form {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.card-payment-page__submit {
+  padding: 0.9rem 1rem;
+  border-radius: 0.75rem;
+  border: none;
+  background-color: var(--color-yellow);
+  color: var(--color-dark-bg);
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 150ms ease-in-out, transform 150ms ease-in-out;
+}
+
+.card-payment-page__submit:hover:not(:disabled) {
+  background-color: #ffda3b;
+}
+
+.card-payment-page__submit:disabled {
+  cursor: not-allowed;
+  opacity: 0.7;
+}
+
+.card-payment-page__actions {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  margin-top: 1.5rem;
+}
+
+.card-payment-page__refresh,
+.card-payment-page__success {
+  width: 100%;
+  padding: 0.85rem 1rem;
+  border-radius: 0.75rem;
+  font-weight: 600;
+  border: none;
+  cursor: pointer;
+  transition: background-color 150ms ease-in-out, transform 150ms ease-in-out;
+}
+
+.card-payment-page__refresh {
+  background-color: #f1ede6;
+  color: #212529;
+}
+
+.card-payment-page__refresh:hover:not(:disabled) {
+  background-color: #e9e4dc;
+}
+
+.card-payment-page__refresh:disabled {
+  cursor: not-allowed;
+  opacity: 0.7;
+}
+
+.card-payment-page__success {
+  background-color: #2a9d8f;
+  color: #ffffff;
+}
+
+.card-payment-page__success:hover {
+  background-color: #21867a;
+}
+
+.card-payment-page__link {
+  display: inline-flex;
+  justify-content: center;
+  padding: 0.85rem 1rem;
+  border-radius: 0.75rem;
+  border: 1px solid #f1ede6;
+  color: #212529;
+  font-weight: 600;
+  text-decoration: none;
+  transition: background-color 150ms ease-in-out;
+}
+
+.card-payment-page__link:hover {
+  background-color: #f8f5ed;
+}
+
+@media (min-width: 768px) {
+  .card-payment-page__main {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .card-payment-page__container {
+    padding: 2rem 2.25rem;
+  }
+}
+
+@keyframes cardPaymentSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}

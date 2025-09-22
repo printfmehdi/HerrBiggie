@@ -20,6 +20,8 @@ public interface IApplicationDbContext
 
     DbSet<OrderItem> OrderItems { get; }
 
+    DbSet<OrderPayment> OrderPayments { get; }
+
     DbSet<Ingredient> Ingredients { get; }
 
     DbSet<ProductIngredient> ProductIngredients { get; }

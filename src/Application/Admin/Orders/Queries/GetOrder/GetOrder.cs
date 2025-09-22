@@ -27,6 +27,7 @@ public class GetAdminOrderQueryHandler : IRequestHandler<GetAdminOrderQuery, Ord
             .Include(o => o.OrderItems)
                 .ThenInclude(oi => oi.IngredientModifications)
                     .ThenInclude(im => im.Ingredient)
+            .Include(o => o.Payment)
             .FirstOrDefaultAsync(o => o.Id == request.OrderId, cancellationToken);
 
         Guard.Against.NotFound(
@@ -38,6 +39,14 @@ public class GetAdminOrderQueryHandler : IRequestHandler<GetAdminOrderQuery, Ord
             Id = order.Id,
             CustomerId = order.CustomerId,
             Status = order.Status.ToString(),
+            Payment = new Application.Orders.Dtos.OrderPaymentDetailsDto(
+                order.Payment.PaymentStatus,
+                order.Payment.PaymentMethod,
+                order.Payment.PaymentProvider,
+                order.Payment.PaymentIntentId,
+                order.Payment.PaidAt,
+                order.Payment.FailureCode,
+                order.Payment.FailureMessage),
             TotalPrice = order.TotalPrice,
             CreatedAt = order.Created,
             LastModified = order.LastModified,

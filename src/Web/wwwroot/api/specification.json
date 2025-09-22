@@ -180,6 +180,38 @@
         }
       }
     },
+    "/api/Orders/{orderId}/payments/intents": {
+      "post": {
+        "tags": [
+          "Orders"
+        ],
+        "operationId": "CreatePaymentIntent",
+        "parameters": [
+          {
+            "name": "orderId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            },
+            "x-position": 1
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaymentIntentDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/Orders/validate-voucher/{voucherCode}": {
       "post": {
         "tags": [
@@ -827,6 +859,9 @@
           "status": {
             "$ref": "#/components/schemas/OrderStatus"
           },
+          "payment": {
+            "$ref": "#/components/schemas/OrderPaymentDetailsDto"
+          },
           "customerNote": {
             "type": "string",
             "nullable": true
@@ -836,6 +871,39 @@
             "items": {
               "$ref": "#/components/schemas/OrderItemDto"
             }
+          }
+        }
+      },
+      "OrderPaymentDetailsDto": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "status": {
+            "$ref": "#/components/schemas/PaymentStatus"
+          },
+          "method": {
+            "$ref": "#/components/schemas/PaymentMethod"
+          },
+          "provider": {
+            "type": "string",
+            "nullable": true
+          },
+          "intentId": {
+            "type": "string",
+            "nullable": true
+          },
+          "paidAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "failureCode": {
+            "type": "string",
+            "nullable": true
+          },
+          "failureMessage": {
+            "type": "string",
+            "nullable": true
           }
         }
       },
@@ -855,6 +923,38 @@
           "Ready",
           "PickedUp",
           "Cancelled"
+        ]
+      },
+      "PaymentStatus": {
+        "type": "string",
+        "description": "",
+        "x-enumNames": [
+          "Pending",
+          "RequiresAction",
+          "Processing",
+          "Succeeded",
+          "Failed",
+          "Canceled"
+        ],
+        "enum": [
+          "Pending",
+          "RequiresAction",
+          "Processing",
+          "Succeeded",
+          "Failed",
+          "Canceled"
+        ]
+      },
+      "PaymentMethod": {
+        "type": "string",
+        "description": "",
+        "x-enumNames": [
+          "Cash",
+          "Card"
+        ],
+        "enum": [
+          "Cash",
+          "Card"
         ]
       },
       "OrderItemDto": {
@@ -975,6 +1075,9 @@
             "type": "string",
             "nullable": true
           },
+          "paymentMethod": {
+            "$ref": "#/components/schemas/PaymentMethod"
+          },
           "orderItems": {
             "type": "array",
             "items": {
@@ -1029,6 +1132,36 @@
           "discountPercentage": {
             "type": "number",
             "format": "decimal"
+          }
+        }
+      },
+      "PaymentIntentDto": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "paymentIntentId": {
+            "type": "string"
+          },
+          "status": {
+            "$ref": "#/components/schemas/PaymentStatus"
+          },
+          "clientSecret": {
+            "type": "string",
+            "nullable": true
+          },
+          "requiresAction": {
+            "type": "boolean"
+          },
+          "provider": {
+            "type": "string"
+          },
+          "failureCode": {
+            "type": "string",
+            "nullable": true
+          },
+          "failureMessage": {
+            "type": "string",
+            "nullable": true
           }
         }
       },
@@ -1365,6 +1498,9 @@
           },
           "status": {
             "type": "string"
+          },
+          "payment": {
+            "$ref": "#/components/schemas/OrderPaymentDetailsDto"
           },
           "totalPrice": {
             "type": "number",

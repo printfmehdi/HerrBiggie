@@ -22,6 +22,15 @@ public class SignalROrderNotificationService : IOrderNotificationService
             Id = order.Id,
             CustomerId = order.CustomerId,
             Status = order.Status.ToString(),
+            CustomerNote = order.CustomerNote,
+            Payment = new Application.Orders.Dtos.OrderPaymentDetailsDto(
+                order.Payment.PaymentStatus,
+                order.Payment.PaymentMethod,
+                order.Payment.PaymentProvider,
+                order.Payment.PaymentIntentId,
+                order.Payment.PaidAt,
+                order.Payment.FailureCode,
+                order.Payment.FailureMessage),
             TotalPrice = order.TotalPrice,
             CreatedAt = order.Created,
             LastModified = order.LastModified,
@@ -65,6 +74,30 @@ public class SignalROrderNotificationService : IOrderNotificationService
 
         return _hub.Clients.All.SendAsync(
             SignalREvents.OrderUpdated,
+            signal,
+            ct);
+    }
+
+    public Task NotifyOrderPaymentStatusUpdatedAsync(
+        Order order,
+        CancellationToken ct)
+    {
+        var signal = MapOrder(order);
+
+        return _hub.Clients.All.SendAsync(
+            SignalREvents.OrderPaymentUpdated,
+            signal,
+            ct);
+    }
+
+    public Task NotifyOrderPaidAsync(
+        Order order,
+        CancellationToken ct)
+    {
+        var signal = MapOrder(order);
+
+        return _hub.Clients.All.SendAsync(
+            SignalREvents.OrderPaid,
             signal,
             ct);
     }

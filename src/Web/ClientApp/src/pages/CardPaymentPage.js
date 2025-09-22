@@ -1,0 +1,386 @@
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { Link, useNavigate, useParams } from 'react-router-dom';
+import './CardPaymentPage.css';
+import '../styles/paymentBadges.css';
+import Header from '../components/Header';
+import { OrdersClient } from '../web-api-client.ts';
+import { loadStripe } from '@stripe/stripe-js';
+import { Elements, PaymentElement, useElements, useStripe } from '@stripe/react-stripe-js';
+import {
+  getPaymentStatusLabel,
+  getPaymentBadgeClass,
+  getPaymentStatusHint,
+  isPaymentCompleted,
+  normalizePaymentStatus,
+  normalizePaymentMethod,
+} from '../utils/paymentStatusUtils';
+import { initializeSignalR, onOrderPaid, onOrderPaymentUpdated } from '../services/signalRService';
+
+const publishableKey = process.env.REACT_APP_STRIPE_PUBLISHABLE_KEY;
+const stripePromise = publishableKey ? loadStripe(publishableKey) : null;
+
+const normalizePayment = (payment) => {
+  if (payment === undefined) {
+    return undefined;
+  }
+
+  if (payment === null) {
+    return null;
+  }
+
+  return {
+    ...payment,
+    paidAt:
+      payment.paidAt === null || payment.paidAt === undefined
+        ? payment.paidAt
+        : new Date(payment.paidAt),
+  };
+};
+
+const CardPaymentForm = ({
+  orderId,
+  isConfirming,
+  setIsConfirming,
+  setErrorMessage,
+  setInfoMessage,
+  refreshPaymentData,
+}) => {
+  const stripe = useStripe();
+  const elements = useElements();
+
+  const handleSubmit = async (event) => {
+    event.preventDefault();
+
+    if (!stripe || !elements) {
+      return;
+    }
+
+    setErrorMessage('');
+    setInfoMessage('');
+    setIsConfirming(true);
+
+    try {
+      const result = await stripe.confirmPayment({
+        elements,
+        confirmParams: {
+          return_url: `${window.location.origin}/payment/${orderId}?redirect=completed`,
+        },
+        redirect: 'if_required',
+      });
+
+      if (result.error) {
+        setErrorMessage(result.error.message || 'Die Zahlung konnte nicht abgeschlossen werden.');
+        return;
+      }
+
+      const intentStatus = result.paymentIntent?.status;
+      if (intentStatus === 'succeeded') {
+        setInfoMessage('Zahlung bestätigt. Vielen Dank!');
+      } else if (intentStatus === 'processing') {
+        setInfoMessage('Die Zahlung wird verarbeitet. Bitte warte einen Moment.');
+      } else if (intentStatus === 'requires_action') {
+        setInfoMessage('Bitte folge den Hinweisen zur Zahlungsbestätigung.');
+      }
+
+      try {
+        await refreshPaymentData();
+      } catch (refreshError) {
+        console.error('Failed to refresh payment data after confirmation', refreshError);
+      }
+    } catch (error) {
+      console.error('Failed to confirm payment', error);
+      setErrorMessage(error.message || 'Die Zahlung konnte nicht abgeschlossen werden.');
+    } finally {
+      setIsConfirming(false);
+    }
+  };
+
+  return (
+    <form className="card-payment-page__form" onSubmit={handleSubmit}>
+      <PaymentElement />
+      <button
+        type="submit"
+        className="card-payment-page__submit"
+        disabled={isConfirming || !stripe || !elements}
+      >
+        {isConfirming ? 'Wird bestätigt...' : 'Zahlung bestätigen'}
+      </button>
+    </form>
+  );
+};
+
+const CardPaymentPage = () => {
+  const { orderId: orderIdParam } = useParams();
+  const orderIdNumber = Number(orderIdParam);
+  const navigate = useNavigate();
+  const [order, setOrder] = useState(null);
+  const [paymentIntent, setPaymentIntent] = useState(null);
+  const [isLoading, setIsLoading] = useState(!Number.isNaN(orderIdNumber));
+  const [isRefreshing, setIsRefreshing] = useState(false);
+  const [isConfirming, setIsConfirming] = useState(false);
+  const [errorMessage, setErrorMessage] = useState('');
+  const [infoMessage, setInfoMessage] = useState('');
+
+  const fetchPaymentData = useCallback(async () => {
+    if (Number.isNaN(orderIdNumber)) {
+      throw new Error('Ungültige Bestellnummer');
+    }
+
+    const client = new OrdersClient(process.env.REACT_APP_API_BASE_URL);
+    const orderDetails = await client.getOrderDetails(orderIdNumber);
+    const normalizedOrder = {
+      ...orderDetails,
+      payment: normalizePayment(orderDetails.payment),
+    };
+    setOrder(normalizedOrder);
+
+    const paymentMethod = normalizePaymentMethod(normalizedOrder.payment?.method);
+
+    if (paymentMethod !== 'Card') {
+      setPaymentIntent(null);
+      setInfoMessage('Diese Bestellung wird nicht online bezahlt.');
+      setErrorMessage('');
+      return { order: normalizedOrder, intent: null };
+    }
+
+    const intent = await client.createPaymentIntent(orderIdNumber);
+    setPaymentIntent(intent);
+    setInfoMessage('');
+    setErrorMessage('');
+    return { order: normalizedOrder, intent };
+  }, [orderIdNumber]);
+
+  useEffect(() => {
+    if (Number.isNaN(orderIdNumber)) {
+      setIsLoading(false);
+      setErrorMessage('Die Bestellung konnte nicht gefunden werden.');
+      return;
+    }
+
+    let active = true;
+
+    const load = async () => {
+      setIsLoading(true);
+      try {
+        await fetchPaymentData();
+      } catch (error) {
+        if (!active) {
+          return;
+        }
+
+        console.error('Failed to load payment data', error);
+        if (error.message && error.message.includes('Ungültige')) {
+          setErrorMessage('Die Bestellung konnte nicht gefunden werden.');
+        } else {
+          setErrorMessage('Die Zahlungsdaten konnten nicht geladen werden. Bitte versuche es erneut.');
+        }
+      } finally {
+        if (active) {
+          setIsLoading(false);
+        }
+      }
+    };
+
+    load();
+
+    return () => {
+      active = false;
+    };
+  }, [fetchPaymentData, orderIdNumber]);
+
+  const handleSignalUpdate = useCallback((updatedOrder) => {
+    if (!updatedOrder || updatedOrder.id !== orderIdNumber) {
+      return;
+    }
+
+    setOrder((prev) => {
+      if (!prev) {
+        return prev;
+      }
+
+      return {
+        ...prev,
+        payment: updatedOrder.payment !== undefined ? normalizePayment(updatedOrder.payment) : prev.payment,
+        status: updatedOrder.status ?? prev.status,
+        totalPrice: updatedOrder.totalPrice ?? prev.totalPrice,
+      };
+    });
+
+    setPaymentIntent((prev) => {
+      if (!prev) {
+        return prev;
+      }
+
+      return {
+        ...prev,
+        status: updatedOrder.payment?.status ?? prev.status,
+        failureCode: updatedOrder.payment?.failureCode ?? prev.failureCode,
+        failureMessage: updatedOrder.payment?.failureMessage ?? prev.failureMessage,
+      };
+    });
+
+    const updatedStatus = normalizePaymentStatus(updatedOrder.payment?.status);
+    if (updatedStatus === 'Succeeded') {
+      setErrorMessage('');
+      setInfoMessage('Zahlung bestätigt. Vielen Dank!');
+    }
+  }, [orderIdNumber]);
+
+  useEffect(() => {
+    if (Number.isNaN(orderIdNumber)) {
+      return;
+    }
+
+    initializeSignalR();
+    const unsubscribePayment = onOrderPaymentUpdated(handleSignalUpdate);
+    const unsubscribePaid = onOrderPaid(handleSignalUpdate);
+
+    return () => {
+      unsubscribePayment();
+      unsubscribePaid();
+    };
+  }, [handleSignalUpdate, orderIdNumber]);
+
+  const handleRefresh = async () => {
+    if (isRefreshing || Number.isNaN(orderIdNumber)) {
+      return;
+    }
+
+    setIsRefreshing(true);
+    try {
+      await fetchPaymentData();
+    } catch (error) {
+      console.error('Failed to refresh payment data', error);
+      setErrorMessage('Die Zahlungsdaten konnten nicht aktualisiert werden. Bitte versuche es erneut.');
+    } finally {
+      setIsRefreshing(false);
+    }
+  };
+
+  const normalizedStatus = normalizePaymentStatus(order?.payment?.status);
+  const normalizedMethod = normalizePaymentMethod(order?.payment?.method);
+  const paymentLabel = getPaymentStatusLabel(normalizedStatus, normalizedMethod);
+  const badgeClass = getPaymentBadgeClass(normalizedStatus);
+  const statusHint = getPaymentStatusHint(normalizedStatus, normalizedMethod);
+  const paymentCompleted = isPaymentCompleted(order?.payment?.status);
+  const publishableKeyMissing = !stripePromise && normalizedMethod === 'Card';
+
+  const elementsOptions = useMemo(() => {
+    if (!paymentIntent?.clientSecret) {
+      return undefined;
+    }
+
+    return {
+      clientSecret: paymentIntent.clientSecret,
+      appearance: {
+        theme: 'stripe',
+        variables: {
+          colorPrimary: '#f4b400',
+          fontFamily: '"Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif',
+        },
+      },
+    };
+  }, [paymentIntent?.clientSecret]);
+
+  const showPaymentForm = !paymentCompleted && !!paymentIntent?.clientSecret && !!stripePromise && !publishableKeyMissing;
+
+  return (
+    <div className="card-payment-page">
+      <Header cartItemCount={0} />
+      <main className="card-payment-page__main">
+        <div className="card-payment-page__container">
+          <h1 className="card-payment-page__title">Kartenzahlung abschließen</h1>
+          {isLoading ? (
+            <div className="card-payment-page__loading">
+              <div className="card-payment-page__spinner" aria-hidden="true"></div>
+              <span>Wir laden deine Zahlungsdaten...</span>
+            </div>
+          ) : (
+            <>
+              {errorMessage && (
+                <div className="card-payment-page__alert card-payment-page__alert--error">
+                  {errorMessage}
+                </div>
+              )}
+              {infoMessage && (
+                <div className="card-payment-page__alert card-payment-page__alert--info">
+                  {infoMessage}
+                </div>
+              )}
+              {order && (
+                <div className="card-payment-page__summary">
+                  <div className="card-payment-page__summary-row">
+                    <span>Bestellnummer</span>
+                    <strong>#{order.id}</strong>
+                  </div>
+                  <div className="card-payment-page__summary-row">
+                    <span>Gesamtsumme</span>
+                    <strong>{Number(order.totalPrice ?? 0).toFixed(2)} €</strong>
+                  </div>
+                  <div className="card-payment-page__summary-row card-payment-page__summary-row--badge">
+                    <span>Zahlungsstatus</span>
+                    <span className={`payment-badge ${badgeClass}`}>{paymentLabel}</span>
+                  </div>
+                  {statusHint && (
+                    <div className="card-payment-page__hint">{statusHint}</div>
+                  )}
+                  {order?.payment?.failureMessage && (
+                    <div className="card-payment-page__hint card-payment-page__hint--error">
+                      {order.payment.failureMessage}
+                    </div>
+                  )}
+                </div>
+              )}
+              {publishableKeyMissing && (
+                <div className="card-payment-page__alert card-payment-page__alert--error">
+                  Kein Stripe Publishable Key konfiguriert. Bitte hinterlege <code>REACT_APP_STRIPE_PUBLISHABLE_KEY</code>.
+                </div>
+              )}
+              {showPaymentForm && elementsOptions && (
+                <Elements stripe={stripePromise} options={elementsOptions}>
+                  <CardPaymentForm
+                    orderId={orderIdNumber}
+                    isConfirming={isConfirming}
+                    setIsConfirming={setIsConfirming}
+                    setErrorMessage={setErrorMessage}
+                    setInfoMessage={setInfoMessage}
+                    refreshPaymentData={fetchPaymentData}
+                  />
+                </Elements>
+              )}
+              {!paymentCompleted && !showPaymentForm && !publishableKeyMissing && (
+                <div className="card-payment-page__hint">
+                  Die Zahlung wird verarbeitet. Bitte aktualisiere den Status nach kurzer Zeit erneut.
+                </div>
+              )}
+              <div className="card-payment-page__actions">
+                <button
+                  type="button"
+                  className="card-payment-page__refresh"
+                  onClick={handleRefresh}
+                  disabled={isRefreshing || isConfirming || isLoading}
+                >
+                  {isRefreshing ? 'Aktualisieren...' : 'Zahlungsstatus aktualisieren'}
+                </button>
+                {paymentCompleted && (
+                  <button
+                    type="button"
+                    className="card-payment-page__success"
+                    onClick={() => navigate('/success', { state: { orderId: order?.id } })}
+                  >
+                    Weiter zur Bestellbestätigung
+                  </button>
+                )}
+                <Link className="card-payment-page__link" to="/my-orders">
+                  Zu meinen Bestellungen
+                </Link>
+              </div>
+            </>
+          )}
+        </div>
+      </main>
+    </div>
+  );
+};
+
+export default CardPaymentPage;

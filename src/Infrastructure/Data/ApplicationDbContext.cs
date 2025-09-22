@@ -27,6 +27,8 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser>, IApplica
 
     public DbSet<OrderItem> OrderItems => Set<OrderItem>();
 
+    public DbSet<OrderPayment> OrderPayments => Set<OrderPayment>();
+
     public DbSet<Ingredient> Ingredients => Set<Ingredient>();
 
     public DbSet<ProductIngredient> ProductIngredients => Set<ProductIngredient>();

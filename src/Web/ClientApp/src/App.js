@@ -6,6 +6,7 @@ import SuccessPage from './pages/SuccessPage';
 import { ToastContainer } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
 import MyOrdersPage from './pages/MyOrdersPage';
+import CardPaymentPage from './pages/CardPaymentPage';
 
 function App() {
   return (
@@ -17,6 +18,7 @@ function App() {
         <Route path="/" element={<HomePage />} />
         <Route path="/product/:productId" element={<ProductDetailPage />} />
         <Route path="/order" element={<CartPage />} />
+        <Route path="/payment/:orderId" element={<CardPaymentPage />} />
         <Route path="/success" element={<SuccessPage />} />
         <Route path="/my-orders" element={<MyOrdersPage />} />
       </Routes>

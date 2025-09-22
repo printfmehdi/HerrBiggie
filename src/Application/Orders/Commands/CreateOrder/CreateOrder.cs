@@ -16,6 +16,8 @@ public record CreateOrderCommand : IRequest<int>
 
     public string? CustomerNote { get; init; }
 
+    public PaymentMethod PaymentMethod { get; init; } = PaymentMethod.Cash;
+
     public List<CreateOrderItemDto> OrderItems { get; init; } = [];
 }
 
@@ -145,6 +147,8 @@ public class CreateOrderCommandHandler : IRequestHandler<CreateOrderCommand, int
             TotalPrice = totalPrice,
         };
 
+        order.SetPaymentMethod(request.PaymentMethod);
+
         order.SetCustomerNote(request.CustomerNote);
 
         order.AddCreatedEvent();
@@ -152,10 +156,11 @@ public class CreateOrderCommandHandler : IRequestHandler<CreateOrderCommand, int
         _context.Orders.Add(order);
         await _context.SaveChangesAsync(cancellationToken);
 
-        _logger.LogInformation("Order {OrderId} created for session {SessionId} abd customer {CustomerId}",
+        _logger.LogInformation("Order {OrderId} created for session {SessionId} and customer {CustomerId} with payment method {PaymentMethod}",
             order.Id,
             request.SessionId,
-            customer.Id);
+            customer.Id,
+            order.Payment.PaymentMethod);
 
         return order.Id;
     }
