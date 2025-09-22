@@ -241,7 +241,7 @@ export class OrdersClient {
             }
         };
 
-          return this.transformOptions(options_).then(transformedOptions => 
+        return this.transformOptions(options_).then(transformedOptions =>
             this.http.fetch(url_, transformedOptions).then((_response: Response) => {
                 return this.processCreateOrder(_response);
             })
@@ -266,6 +266,46 @@ export class OrdersClient {
             });
         }
         return Promise.resolve<number>(null as any);
+    }
+
+    createPaymentIntent(orderId: number): Promise<PaymentIntentDto> {
+        let url_ = this.baseUrl + "/api/Orders/{orderId}/payments/intents";
+        if (orderId === undefined || orderId === null)
+            throw new Error("The parameter 'orderId' must be defined.");
+        url_ = url_.replace("{orderId}", encodeURIComponent("" + orderId));
+        url_ = url_.replace(/[?&]$/, "");
+
+        let options_: RequestInit = {
+            method: "POST",
+            headers: {
+                "Accept": "application/json"
+            }
+        };
+
+        return this.transformOptions(options_).then(transformedOptions =>
+            this.http.fetch(url_, transformedOptions).then((_response: Response) => {
+                return this.processCreatePaymentIntent(_response);
+            })
+        );
+    }
+
+    protected processCreatePaymentIntent(response: Response): Promise<PaymentIntentDto> {
+        followIfLoginRedirect(response);
+        const status = response.status;
+        let _headers: any = {}; if (response.headers && response.headers.forEach) { response.headers.forEach((v: any, k: any) => _headers[k] = v); };
+        if (status === 200) {
+            return response.text().then((_responseText) => {
+            let result200: any = null;
+            let resultData200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result200 = PaymentIntentDto.fromJS(resultData200);
+            return result200;
+            });
+        } else if (status !== 200 && status !== 204) {
+            return response.text().then((_responseText) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            });
+        }
+        return Promise.resolve<PaymentIntentDto>(null as any);
     }
 
     validateVoucher(voucherCode: string): Promise<VoucherDto> {
@@ -308,8 +348,8 @@ export class OrdersClient {
         return Promise.resolve<VoucherDto>(null as any);
     }
 
-      protected transformOptions(options: RequestInit): Promise<RequestInit> {
-           options.credentials = "include";
+    protected transformOptions(options: RequestInit): Promise<RequestInit> {
+        options.credentials = "include";
         const sessionId = getSessionId();
         options.headers = {
             ...(options.headers || {}),
@@ -1185,6 +1225,7 @@ export class OrderDetailsDto implements IOrderDetailsDto {
     customerId?: number;
     totalPrice?: number;
     status?: OrderStatus;
+    payment?: OrderPaymentDetailsDto;
     customerNote?: string | undefined;
     items?: OrderItemDto[];
 
@@ -1203,6 +1244,7 @@ export class OrderDetailsDto implements IOrderDetailsDto {
             this.customerId = _data["customerId"];
             this.totalPrice = _data["totalPrice"];
             this.status = _data["status"];
+            this.payment = _data["payment"] ? OrderPaymentDetailsDto.fromJS(_data["payment"]) : <any>undefined;
             this.customerNote = _data["customerNote"];
             if (Array.isArray(_data["items"])) {
                 this.items = [] as any;
@@ -1225,6 +1267,7 @@ export class OrderDetailsDto implements IOrderDetailsDto {
         data["customerId"] = this.customerId;
         data["totalPrice"] = this.totalPrice;
         data["status"] = this.status;
+        data["payment"] = this.payment ? this.payment.toJSON() : <any>undefined;
         data["customerNote"] = this.customerNote;
         if (Array.isArray(this.items)) {
             data["items"] = [];
@@ -1240,8 +1283,69 @@ export interface IOrderDetailsDto {
     customerId?: number;
     totalPrice?: number;
     status?: OrderStatus;
+    payment?: OrderPaymentDetailsDto;
     customerNote?: string | undefined;
     items?: OrderItemDto[];
+}
+
+export class OrderPaymentDetailsDto implements IOrderPaymentDetailsDto {
+    status?: PaymentStatus;
+    method?: PaymentMethod;
+    provider?: string | undefined;
+    intentId?: string | undefined;
+    paidAt?: Date | undefined | null;
+    failureCode?: string | undefined;
+    failureMessage?: string | undefined;
+
+    constructor(data?: IOrderPaymentDetailsDto) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (<any>this)[property] = (<any>data)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            this.status = _data["status"];
+            this.method = _data["method"];
+            this.provider = _data["provider"];
+            this.intentId = _data["intentId"];
+            this.paidAt = _data["paidAt"] === null || _data["paidAt"] === undefined ? <any>_data["paidAt"] : new Date(_data["paidAt"].toString());
+            this.failureCode = _data["failureCode"];
+            this.failureMessage = _data["failureMessage"];
+        }
+    }
+
+    static fromJS(data: any): OrderPaymentDetailsDto {
+        data = typeof data === 'object' ? data : {};
+        let result = new OrderPaymentDetailsDto();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        data["status"] = this.status;
+        data["method"] = this.method;
+        data["provider"] = this.provider;
+        data["intentId"] = this.intentId;
+        data["paidAt"] = this.paidAt ? (this.paidAt instanceof Date ? this.paidAt.toISOString() : this.paidAt) : this.paidAt;
+        data["failureCode"] = this.failureCode;
+        data["failureMessage"] = this.failureMessage;
+        return data;
+    }
+}
+
+export interface IOrderPaymentDetailsDto {
+    status?: PaymentStatus;
+    method?: PaymentMethod;
+    provider?: string | undefined;
+    intentId?: string | undefined;
+    paidAt?: Date | undefined | null;
+    failureCode?: string | undefined;
+    failureMessage?: string | undefined;
 }
 
 export enum OrderStatus {
@@ -1250,6 +1354,20 @@ export enum OrderStatus {
     Ready = "Ready",
     PickedUp = "PickedUp",
     Cancelled = "Cancelled",
+}
+
+export enum PaymentStatus {
+    Pending = "Pending",
+    RequiresAction = "RequiresAction",
+    Processing = "Processing",
+    Succeeded = "Succeeded",
+    Failed = "Failed",
+    Canceled = "Canceled",
+}
+
+export enum PaymentMethod {
+    Cash = "Cash",
+    Card = "Card",
 }
 
 export class OrderItemDto implements IOrderItemDto {
@@ -1428,7 +1546,8 @@ export interface IGetOrdersBySessionIdDto {
 export class CreateOrderCommand implements ICreateOrderCommand {
     sessionId?: string | undefined;
     voucherCode?: string | undefined;
-    customerNote?: string | undefined; 
+    customerNote?: string | undefined;
+    paymentMethod?: PaymentMethod;
     orderItems?: CreateOrderItemDto[];
 
     constructor(data?: ICreateOrderCommand) {
@@ -1445,6 +1564,7 @@ export class CreateOrderCommand implements ICreateOrderCommand {
             this.sessionId = _data["sessionId"];
             this.voucherCode = _data["voucherCode"];
             this.customerNote = _data["customerNote"];
+            this.paymentMethod = _data["paymentMethod"];
             if (Array.isArray(_data["orderItems"])) {
                 this.orderItems = [] as any;
                 for (let item of _data["orderItems"])
@@ -1465,6 +1585,7 @@ export class CreateOrderCommand implements ICreateOrderCommand {
         data["sessionId"] = this.sessionId;
         data["voucherCode"] = this.voucherCode;
         data["customerNote"] = this.customerNote;
+        data["paymentMethod"] = this.paymentMethod;
         if (Array.isArray(this.orderItems)) {
             data["orderItems"] = [];
             for (let item of this.orderItems)
@@ -1478,6 +1599,7 @@ export interface ICreateOrderCommand {
     sessionId?: string | undefined;
     voucherCode?: string | undefined;
     customerNote?: string | undefined;
+    paymentMethod?: PaymentMethod;
     orderItems?: CreateOrderItemDto[];
 }
 
@@ -1579,6 +1701,66 @@ export class IngredientModificationDto implements IIngredientModificationDto {
 export interface IIngredientModificationDto {
     ingredientId?: number;
     modificationType?: ModificationType;
+}
+
+export class PaymentIntentDto implements IPaymentIntentDto {
+    paymentIntentId?: string;
+    status?: PaymentStatus;
+    clientSecret?: string | undefined;
+    requiresAction?: boolean;
+    provider?: string;
+    failureCode?: string | undefined;
+    failureMessage?: string | undefined;
+
+    constructor(data?: IPaymentIntentDto) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (<any>this)[property] = (<any>data)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            this.paymentIntentId = _data["paymentIntentId"];
+            this.status = _data["status"];
+            this.clientSecret = _data["clientSecret"];
+            this.requiresAction = _data["requiresAction"];
+            this.provider = _data["provider"];
+            this.failureCode = _data["failureCode"];
+            this.failureMessage = _data["failureMessage"];
+        }
+    }
+
+    static fromJS(data: any): PaymentIntentDto {
+        data = typeof data === 'object' ? data : {};
+        let result = new PaymentIntentDto();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        data["paymentIntentId"] = this.paymentIntentId;
+        data["status"] = this.status;
+        data["clientSecret"] = this.clientSecret;
+        data["requiresAction"] = this.requiresAction;
+        data["provider"] = this.provider;
+        data["failureCode"] = this.failureCode;
+        data["failureMessage"] = this.failureMessage;
+        return data;
+    }
+}
+
+export interface IPaymentIntentDto {
+    paymentIntentId?: string;
+    status?: PaymentStatus;
+    clientSecret?: string | undefined;
+    requiresAction?: boolean;
+    provider?: string;
+    failureCode?: string | undefined;
+    failureMessage?: string | undefined;
 }
 
 export enum PortionSize {
@@ -2368,6 +2550,7 @@ export class OrderDto implements IOrderDto {
     customerId?: number;
     customerNote?: string | undefined;
     status?: string;
+    payment?: OrderPaymentDetailsDto;
     totalPrice?: number;
     createdAt?: Date;
     lastModified?: Date | undefined;
@@ -2388,6 +2571,7 @@ export class OrderDto implements IOrderDto {
             this.customerId = _data["customerId"];
             this.customerNote = _data["customerNote"];
             this.status = _data["status"];
+            this.payment = _data["payment"] ? OrderPaymentDetailsDto.fromJS(_data["payment"]) : <any>undefined;
             this.totalPrice = _data["totalPrice"];
             this.createdAt = _data["createdAt"] ? new Date(_data["createdAt"].toString()) : <any>undefined;
             this.lastModified = _data["lastModified"] ? new Date(_data["lastModified"].toString()) : <any>undefined;
@@ -2412,6 +2596,7 @@ export class OrderDto implements IOrderDto {
         data["customerId"] = this.customerId;
         data["customerNote"] = this.customerNote;
         data["status"] = this.status;
+        data["payment"] = this.payment ? this.payment.toJSON() : <any>undefined;
         data["totalPrice"] = this.totalPrice;
         data["createdAt"] = this.createdAt ? this.createdAt.toISOString() : <any>undefined;
         data["lastModified"] = this.lastModified ? this.lastModified.toISOString() : <any>undefined;
@@ -2429,6 +2614,7 @@ export interface IOrderDto {
     customerId?: number;
     customerNote?: string | undefined;
     status?: string;
+    payment?: OrderPaymentDetailsDto;
     totalPrice?: number;
     createdAt?: Date;
     lastModified?: Date | undefined;

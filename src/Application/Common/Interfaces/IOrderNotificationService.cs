@@ -11,4 +11,12 @@ public interface IOrderNotificationService
     Task NotifyOrderUpdatedAsync(
         Order order,
         CancellationToken ct);
+
+    Task NotifyOrderPaymentStatusUpdatedAsync(
+        Order order,
+        CancellationToken ct);
+
+    Task NotifyOrderPaidAsync(
+        Order order,
+        CancellationToken ct);
 }

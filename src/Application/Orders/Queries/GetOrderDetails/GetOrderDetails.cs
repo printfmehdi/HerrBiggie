@@ -32,6 +32,7 @@ public class GetOrderDetailsQueryHandler : IRequestHandler<GetOrderDetailsQuery,
             .Include(o => o.OrderItems)
                 .ThenInclude(oi => oi.IngredientModifications)
                 .ThenInclude(im => im.Ingredient)
+            .Include(o => o.Payment)
             .FirstOrDefaultAsync(o => o.Id == request.OrderId, cancellationToken);
 
         if (order == null)
@@ -48,6 +49,14 @@ public class GetOrderDetailsQueryHandler : IRequestHandler<GetOrderDetailsQuery,
             CustomerId: order.Customer.Id,
             TotalPrice: order.TotalPrice,
             Status: order.Status,
+            Payment: new OrderPaymentDetailsDto(
+                order.Payment.PaymentStatus,
+                order.Payment.PaymentMethod,
+                order.Payment.PaymentProvider,
+                order.Payment.PaymentIntentId,
+                order.Payment.PaidAt,
+                order.Payment.FailureCode,
+                order.Payment.FailureMessage),
             CustomerNote: order.CustomerNote,
             Items: [.. order.OrderItems.Select(oi => new OrderItemDto(
                 Id: oi.Id,

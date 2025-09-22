@@ -117,3 +117,20 @@
   font-size: 0.9rem;
   color: #555;
 }
+
+.order-payment {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  margin-bottom: 0.5rem;
+}
+
+.order-payment__hint {
+  font-size: 0.85rem;
+  color: #6C757D;
+}
+
+.order-payment__hint--error {
+  color: #842029;
+}

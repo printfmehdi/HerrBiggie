@@ -4,6 +4,7 @@ import ProductsPage from './pages/ProductsPage';
 import OrderPage from "./pages/OrderPage";
 import SuccessPage from "./pages/SuccessPage";
 import MyOrdersPage from "./pages/MyOrdersPage";
+import CardPaymentPage from "./pages/CardPaymentPage";
 
 const AppRoutes = [
   {
@@ -26,13 +27,17 @@ const AppRoutes = [
     path : '/order',
     element: <OrderPage />
   },
-  { 
+  {
+    path: '/payment/:orderId',
+    element: <CardPaymentPage />
+  },
+  {
     path: '/success',
-     element: <SuccessPage/> 
+     element: <SuccessPage/>
   },
   { path: '/my-orders',
 
-     element: <MyOrdersPage /> 
+     element: <MyOrdersPage />
   },
 ];
 

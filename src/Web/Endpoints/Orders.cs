@@ -2,6 +2,7 @@
 using HerrBiggie.Application.Orders.Commands.CreateOrder;
 using HerrBiggie.Application.Orders.Commands.DeleteOrder;
 using HerrBiggie.Application.Orders.Commands.ValidateVoucher;
+using HerrBiggie.Application.Orders.Commands.CreatePaymentIntent;
 using HerrBiggie.Application.Orders.Dtos;
 using HerrBiggie.Application.Orders.Queries.GetOrderDetails;
 using HerrBiggie.Application.Orders.Queries.GetOrdersBySessionId;
@@ -19,7 +20,8 @@ public class Orders : EndpointGroupBase
             .MapGet(GetOrdersBySessionId)
             .MapPost(CreateOrder)
             .MapDelete(DeleteOrder, "{id}")
-            .MapPost(ValidateVoucher, "validate-voucher/{voucherCode}");
+            .MapPost(ValidateVoucher, "validate-voucher/{voucherCode}")
+            .MapPost(CreatePaymentIntent, "{orderId}/payments/intents");
     }
 
     public async Task<Ok<GetOrdersBySessionIdDto>> GetOrdersBySessionId(
@@ -76,5 +78,20 @@ public class Orders : EndpointGroupBase
         var isValid = await sender.Send(new ValidateVoucherCommand(voucherCode));
 
         return TypedResults.Ok(isValid);
+    }
+
+    public async Task<Ok<PaymentIntentDto>> CreatePaymentIntent(
+        ISender sender,
+        int orderId,
+        [FromServices] IUser currentUser)
+    {
+        var command = new CreatePaymentIntentCommand(orderId)
+        {
+            SessionId = currentUser.SessionId
+        };
+
+        var result = await sender.Send(command);
+
+        return TypedResults.Ok(result);
     }
 }

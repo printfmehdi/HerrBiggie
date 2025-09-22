@@ -10,11 +10,13 @@ namespace HerrBiggie.Application.Orders.Commands.CreateOrder;
 
 public record CreateOrderCommand : IRequest<int>
 {
-    public required string SessionId { get; set; }
+    public string? SessionId { get; set; }
+
+    public string? VoucherCode { get; set; }
 
     public string? CustomerNote { get; init; }
 
-    public string? VoucherCode { get; init; }
+    public PaymentMethod PaymentMethod { get; init; } = PaymentMethod.Cash;
 
     public List<CreateOrderItemDto> OrderItems { get; init; } = [];
 }
@@ -36,14 +38,11 @@ public class CreateOrderCommandHandler : IRequestHandler<CreateOrderCommand, int
         CreateOrderCommand request,
         CancellationToken cancellationToken)
     {
-        Guard.Against.Null(request);
+        Guard.Against.NullOrEmpty(request.SessionId, nameof(request.SessionId));
 
-        _logger.LogInformation(
-            "Creating order for session {SessionId}",
-            request.SessionId);
+        _logger.LogInformation("Creating order for session {SessionId}", request.SessionId);
 
-        var customer = await _context
-            .Customers
+        var customer = await _context.Customers
             .SingleOrDefaultAsync(c =>
                 c.SessionId == request.SessionId,
                 cancellationToken);
@@ -55,39 +54,26 @@ public class CreateOrderCommandHandler : IRequestHandler<CreateOrderCommand, int
                 SessionId = request.SessionId
             };
 
-            _context
-                .Customers
-                .Add(customer);
+            _context.Customers.Add(customer);
         }
 
         var orderItems = new List<OrderItem>();
 
         foreach (var item in request.OrderItems)
         {
-            var product = await _context
-                .Products
+            var product = await _context.Products
                 .Include(p => p.Category)
                 .SingleOrDefaultAsync(p =>
                     p.Id == item.ProductId,
                     cancellationToken);
 
-            if (product == null)
+            Guard.Against.NotFound(
+                item.ProductId,
+                product);
+
+            if (!product!.IsAvailable)
             {
-                _logger.LogWarning(
-                    "Product with ID {ProductId} not found",
-                    item.ProductId);
-
-                continue;
-            }
-
-            if (!product.IsAvailable)
-            {
-                _logger.LogWarning(
-                    "Product {ProductName} (ID {ProductId}) is not available",
-                    product.Name,
-                    product.Id);
-
-                continue;
+                throw new InvalidOperationException($"Product '{product.Name}' is currently unavailable.");
             }
 
             var ingredientModifications = new List<OrderItemIngredientModification>();
@@ -98,11 +84,8 @@ public class CreateOrderCommandHandler : IRequestHandler<CreateOrderCommand, int
             {
                 decimal? extraPrice = null;
 
-                var ingredient = await _context
-                    .Ingredients
-                    .SingleOrDefaultAsync(i =>
-                        i.Id == modification.IngredientId,
-                        cancellationToken);
+                var ingredient = await _context.Ingredients
+                   .SingleOrDefaultAsync(i => i.Id == modification.IngredientId, cancellationToken);
 
                 if (modification.ModificationType == ModificationType.Added)
                 {
@@ -140,19 +123,14 @@ public class CreateOrderCommandHandler : IRequestHandler<CreateOrderCommand, int
         decimal totalPrice = orderItems.Sum(i => i.CalculateFinalPrice() * i.Quantity);
 
         Voucher? voucher = null;
-
         if (!string.IsNullOrWhiteSpace(request.VoucherCode))
         {
-            voucher = await _context
-                .Vouchers
-                .SingleOrDefaultAsync(v =>
-                    v.Code == request.VoucherCode,
-                    cancellationToken);
+            voucher = await _context.Vouchers
+                .SingleOrDefaultAsync(v => v.Code == request.VoucherCode, cancellationToken);
 
             if (voucher != null)
             {
                 var discounted = voucher.ApplyDiscount(totalPrice);
-
                 if (discounted != totalPrice)
                 {
                     totalPrice = discounted;
@@ -166,34 +144,24 @@ public class CreateOrderCommandHandler : IRequestHandler<CreateOrderCommand, int
             Customer = customer,
             OrderItems = orderItems,
             Voucher = voucher,
-            CustomerNote = SetCustomerNote(request.CustomerNote),
             TotalPrice = totalPrice,
         };
+
+        order.SetPaymentMethod(request.PaymentMethod);
+
+        order.SetCustomerNote(request.CustomerNote);
 
         order.AddCreatedEvent();
 
         _context.Orders.Add(order);
         await _context.SaveChangesAsync(cancellationToken);
 
-        _logger.LogInformation("Order {OrderId} created for session {SessionId} abd customer {CustomerId}",
+        _logger.LogInformation("Order {OrderId} created for session {SessionId} and customer {CustomerId} with payment method {PaymentMethod}",
             order.Id,
             request.SessionId,
-            customer.Id);
+            customer.Id,
+            order.Payment.PaymentMethod);
 
         return order.Id;
-    }
-
-    private string? SetCustomerNote(string? note)
-    {
-        if (string.IsNullOrWhiteSpace(note))
-        {
-            return null;
-        }
-
-        note = note.Trim();
-
-        if (note.Length > 500) note = note[..500];
-
-        return note;
     }
 }
