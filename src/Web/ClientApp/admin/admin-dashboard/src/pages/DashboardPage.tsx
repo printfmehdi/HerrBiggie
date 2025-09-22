@@ -4,6 +4,11 @@ import Layout from '../components/Layout';
 import { useOrders } from '../hooks/useOrders';
 import { Order, OrderStatus } from '../types';
 import { formatTimeSince, formatCurrency } from '../utils/formatters';
+import {
+  getPaymentMethodLabel,
+  getPaymentStatusBadgeClass,
+  getPaymentStatusLabel,
+} from '../utils/payment';
 
 const DashboardPage = () => {
   const [aktiveBestellungen, setAktiveBestellungen] = useState(0);
@@ -53,53 +58,71 @@ const DashboardPage = () => {
     return orders.filter(order => order.status === status);
   };
 
-  const renderOrderCard = (order: Order) => (
-    <div key={order.id} className="card bg-bg-beige dark:bg-neutral-700 cursor-pointer hover:shadow-lg transition-shadow">
-      <Link to={`/admin/orders/${order.id}`} className="block">
-        <div className="flex justify-between items-start">
-          <h3 className="text-lg font-semibold">Bestellung #{order.id}</h3>
-          <span className="text-sm text-text-gray dark:text-gray-300">{formatTimeSince(order.createdAt)}</span>
-        </div>
-        <p className="text-sm text-text-gray dark:text-gray-300 mt-1">
-          {order.items.reduce((sum, item) => sum + item.quantity, 0)} Artikel · {formatCurrency(order.totalPrice)}
-        </p>
-        {/* {(order.items.some(item => item.modifications?.length) ||
-          order.items.some(item => item.isVeggie || item.portionSize !== 'Normal')) && (
-          <div className="mt-2 flex flex-wrap gap-1">
-            {order.items.flatMap(item => {
-              const extras = [] as JSX.Element[];
-              if (item.isVeggie) {
-                extras.push(
-                  <span key={`veggie-${item.id}`} className="badge badge-added">
-                    vegan
-                  </span>
-                );
-              }
-              const portionSizeLabels: Record<number, string> = {
-                1: '🥄 Klein',
-                2: '🍽️ Groß',
-              };
-              const label = portionSizeLabels[Number(item.portionSize)];
-              if (label) {
-                extras.push(
-                  <span key={`size-${item.id}`} className="badge badge-used">
-                    {label}
-                  </span>
-                );
-              }
-              const mods = item.modifications?.map(mod => (
-                <span
-                  key={mod.id}
-                  className={`badge ${mod.type === 'added' ? 'badge-added' : 'badge-removed'}`}
-                >
-                  {mod.type === 'added' ? '+' : '–'} {mod.name}
-                </span>
-              )) || [];
-              return [...extras, ...mods];
-            })}
+  const renderOrderCard = (order: Order) => {
+    const paymentStatusLabel = getPaymentStatusLabel(order.payment.status);
+    const paymentStatusClass = getPaymentStatusBadgeClass(order.payment.status);
+    const paymentMethodLabel = getPaymentMethodLabel(order.payment.method);
+    const paymentNeedsAttention = ['Failed', 'RequiresAction'].includes(order.payment.status);
+
+    return (
+      <div key={order.id} className="card bg-bg-beige dark:bg-neutral-700 cursor-pointer hover:shadow-lg transition-shadow">
+        <Link to={`/admin/orders/${order.id}`} className="block">
+          <div className="flex justify-between items-start">
+            <h3 className="text-lg font-semibold">Bestellung #{order.id}</h3>
+            <span className="text-sm text-text-gray dark:text-gray-300">{formatTimeSince(order.createdAt)}</span>
           </div>
-        )} */}
-      </Link>
+          <p className="mt-1 text-sm text-text-gray dark:text-gray-300">
+            {order.items.reduce((sum, item) => sum + item.quantity, 0)} Artikel · {formatCurrency(order.totalPrice)}
+          </p>
+          <div className="mt-2 flex flex-wrap items-center gap-2">
+            <span className={`badge ${paymentStatusClass}`}>
+              Zahlung: {paymentStatusLabel}
+            </span>
+            <span className="badge badge-used">{paymentMethodLabel}</span>
+          </div>
+          {/* {(order.items.some(item => item.modifications?.length) ||
+            order.items.some(item => item.isVeggie || item.portionSize !== 'Normal')) && (
+            <div className="mt-2 flex flex-wrap gap-1">
+              {order.items.flatMap(item => {
+                const extras = [] as JSX.Element[];
+                if (item.isVeggie) {
+                  extras.push(
+                    <span key={`veggie-${item.id}`} className="badge badge-added">
+                      vegan
+                    </span>
+                  );
+                }
+                const portionSizeLabels: Record<number, string> = {
+                  1: '🥄 Klein',
+                  2: '🍽️ Groß',
+                };
+                const label = portionSizeLabels[Number(item.portionSize)];
+                if (label) {
+                  extras.push(
+                    <span key={`size-${item.id}`} className="badge badge-used">
+                      {label}
+                    </span>
+                  );
+                }
+                const mods = item.modifications?.map(mod => (
+                  <span
+                    key={mod.id}
+                    className={`badge ${mod.type === 'added' ? 'badge-added' : 'badge-removed'}`}
+                  >
+                    {mod.type === 'added' ? '+' : '–'} {mod.name}
+                  </span>
+                )) || [];
+                return [...extras, ...mods];
+              })}
+            </div>
+          )} */}
+        </Link>
+      {paymentNeedsAttention && (
+        <p className="mt-3 text-xs font-medium text-red-600 dark:text-red-400">
+          Zahlung benötigt Aufmerksamkeit
+        </p>
+      )}
+
       <div className="mt-3 flex justify-end">
         {order.status === 'Pending' && (
           <button
@@ -125,9 +148,10 @@ const DashboardPage = () => {
             Als abgeholt markieren
           </button>
         )}
-      </div>
+        </div>
     </div>
-  );
+    );
+  };
 
   return (
     <Layout>
