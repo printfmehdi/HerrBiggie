@@ -12,6 +12,11 @@ interface MetricsBarProps {
 }
 
 const COLORS = ['#E63946', '#2A9D8F', '#457B9D', '#F4A261', '#A8DADC'];
+const PAYMENT_COLORS = {
+  card: '#2A9D8F',
+  cash: '#F4A261',
+  other: '#9CA3AF',
+} as const;
 const STATUS_COLORS: Record<string, string> = {
   Pending: '#FBBF24',
   Preparing: '#3B82F6',
@@ -122,6 +127,40 @@ const MetricsBar = ({ orientation = 'horizontal', orders, isSignalRConnected }: 
     return total ? Math.round((completed.length / total) * 100) : 0;
   }, [filteredOrders]);
 
+  const paymentMethodStats = useMemo(() => {
+    const counts = { card: 0, cash: 0, other: 0 };
+    filteredOrders.forEach(o => {
+      const method = o.payment?.method ?? 'Cash';
+      if (method === 'Card') {
+        counts.card += 1;
+      } else if (method === 'Cash') {
+        counts.cash += 1;
+      } else {
+        counts.other += 1;
+      }
+    });
+    const total = counts.card + counts.cash + counts.other;
+    const toPercent = (value: number) => (total ? Math.round((value / total) * 100) : 0);
+    return {
+      ...counts,
+      total,
+      cardPercent: toPercent(counts.card),
+      cashPercent: toPercent(counts.cash),
+      otherPercent: toPercent(counts.other),
+    };
+  }, [filteredOrders]);
+
+  const paymentMethodData = useMemo(() => {
+    const data: { name: string; value: number; key: keyof typeof PAYMENT_COLORS }[] = [
+      { name: 'Karte', value: paymentMethodStats.card, key: 'card' },
+      { name: 'Bar', value: paymentMethodStats.cash, key: 'cash' },
+    ];
+    if (paymentMethodStats.other > 0) {
+      data.push({ name: 'Sonstige', value: paymentMethodStats.other, key: 'other' });
+    }
+    return data;
+  }, [paymentMethodStats]);
+
   const containerClass = orientation === 'vertical'
     ? 'grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4 relative'
     : 'flex overflow-x-auto space-x-4 relative';
@@ -207,6 +246,51 @@ const MetricsBar = ({ orientation = 'horizontal', orders, isSignalRConnected }: 
               </Bar>
             </BarChart>
           </ResponsiveContainer>
+        </div>
+      </div>
+
+      {/* Payment method distribution */}
+      <div className="card md:col-span-2">
+        <h3 className="font-semibold mb-2">Bezahlmethoden</h3>
+        {paymentMethodStats.total === 0 ? (
+          <div className="flex h-40 items-center justify-center text-sm text-text-gray dark:text-gray-300">
+            Keine Bestellungen im ausgewählten Zeitraum
+          </div>
+        ) : (
+          <div className="w-full h-40">
+            <ResponsiveContainer width="100%" height="100%">
+              <PieChart>
+                <Pie dataKey="value" data={paymentMethodData} innerRadius={30} outerRadius={55} paddingAngle={4}>
+                  {paymentMethodData.map(entry => (
+                    <Cell key={`payment-${entry.key}`} fill={PAYMENT_COLORS[entry.key]} />
+                  ))}
+                </Pie>
+                <Tooltip formatter={(value: number, name: string) => [`${value} Bestellungen`, name]} />
+              </PieChart>
+            </ResponsiveContainer>
+          </div>
+        )}
+        <div className="grid grid-cols-2 gap-2 mt-4 text-sm">
+          <div>
+            <p className="text-text-gray dark:text-gray-300">Karte</p>
+            <p className="font-semibold">
+              {paymentMethodStats.card} ({paymentMethodStats.cardPercent}%)
+            </p>
+          </div>
+          <div>
+            <p className="text-text-gray dark:text-gray-300">Bar</p>
+            <p className="font-semibold">
+              {paymentMethodStats.cash} ({paymentMethodStats.cashPercent}%)
+            </p>
+          </div>
+          {paymentMethodStats.other > 0 && (
+            <div className="col-span-2">
+              <p className="text-text-gray dark:text-gray-300">Sonstige</p>
+              <p className="font-semibold">
+                {paymentMethodStats.other} ({paymentMethodStats.otherPercent}%)
+              </p>
+            </div>
+          )}
         </div>
       </div>
 

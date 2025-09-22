@@ -1,6 +1,26 @@
 // Order status types
 export type OrderStatus = 'Pending' | 'Preparing' | 'Ready' | 'PickedUp' | 'Cancelled';
 
+export type PaymentStatus =
+  | 'Pending'
+  | 'RequiresAction'
+  | 'Processing'
+  | 'Succeeded'
+  | 'Failed'
+  | 'Canceled';
+
+export type PaymentMethod = 'Cash' | 'Card';
+
+export interface OrderPaymentDetails {
+  status: PaymentStatus;
+  method: PaymentMethod;
+  provider?: string;
+  intentId?: string;
+  paidAt?: string | null;
+  failureCode?: string;
+  failureMessage?: string;
+}
+
 // Ingredient modification types
 export interface Modification {
   id: number;
@@ -28,6 +48,7 @@ export interface Order {
   totalPrice: number;
   createdAt: string;
   updatedAt?: string;
+  payment?: OrderPaymentDetails;
   customerName?: string;
   customerPhone?: string;
   customerEmail?: string;

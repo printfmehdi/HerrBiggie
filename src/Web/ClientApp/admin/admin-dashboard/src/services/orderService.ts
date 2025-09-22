@@ -30,6 +30,12 @@ export const getOrders = async (status?: OrderStatus): Promise<OrdersResponse> =
     orders: data.orders.map((o: any) => ({
       ...o,
       updatedAt: o.lastModified,
+      payment: o.payment
+        ? {
+            ...o.payment,
+            paidAt: o.payment.paidAt ?? undefined,
+          }
+        : undefined,
       customerNote: o.customerNote,
     })),
   } as OrdersResponse;
@@ -52,7 +58,17 @@ export const getOrderById = async (id: number): Promise<Order> => {
   }
 
   const data = await response.json();
-  return { ...data, updatedAt: data.lastModified, customerNote: data.customerNote } as Order;
+  return {
+    ...data,
+    payment: data.payment
+      ? {
+          ...data.payment,
+          paidAt: data.payment.paidAt ?? undefined,
+        }
+      : undefined,
+    updatedAt: data.lastModified,
+    customerNote: data.customerNote,
+  } as Order;
 };
 
 /**
@@ -99,6 +115,13 @@ export const mockGetOrders = async (status?: OrderStatus): Promise<OrdersRespons
       ],
       totalPrice: 10.00,
       createdAt: new Date(Date.now() - 15 * 60000).toISOString(), // 15 minutes ago
+      payment: {
+        status: 'Succeeded',
+        method: 'Cash',
+        provider: undefined,
+        intentId: undefined,
+        paidAt: new Date().toISOString(),
+      },
       customerNote: 'Testnotiz',
     },
     {
@@ -109,6 +132,13 @@ export const mockGetOrders = async (status?: OrderStatus): Promise<OrdersRespons
       ],
       totalPrice: 7.00,
       createdAt: new Date(Date.now() - 5 * 60000).toISOString(), // 15 minutes ago
+      payment: {
+        status: 'Succeeded',
+        method: 'Card',
+        provider: 'Stripe',
+        intentId: 'pi_mock',
+        paidAt: new Date().toISOString(),
+      },
     },
     {
       id: 3,
@@ -118,6 +148,13 @@ export const mockGetOrders = async (status?: OrderStatus): Promise<OrdersRespons
       ],
       totalPrice: 6.50,
       createdAt: new Date(Date.now() - 10 * 60000).toISOString(), // 10 minutes ago
+      payment: {
+        status: 'Processing',
+        method: 'Card',
+        provider: 'Stripe',
+        intentId: 'pi_mock2',
+        paidAt: null,
+      },
     },
     {
       id: 4,
@@ -127,6 +164,13 @@ export const mockGetOrders = async (status?: OrderStatus): Promise<OrdersRespons
       ],
       totalPrice: 12.00,
       createdAt: new Date(Date.now() - 5 * 60000).toISOString(), // 5 minutes ago
+      payment: {
+        status: 'Succeeded',
+        method: 'Cash',
+        provider: undefined,
+        intentId: undefined,
+        paidAt: new Date().toISOString(),
+      },
     }
   ];
   
@@ -172,6 +216,13 @@ export const mockGetOrderById = async (id: number): Promise<Order> => {
       createdAt: new Date(Date.now() - 10 * 60000).toISOString(), // 10 minutes ago
       customerName: 'Max Mustermann',
       customerPhone: '+49 123 4567890',
+      payment: {
+        status: 'Succeeded',
+        method: 'Card',
+        provider: 'Stripe',
+        intentId: 'pi_mock_detail',
+        paidAt: new Date().toISOString(),
+      },
       customerNote: 'Bitte extra scharf!'
     };
   }
@@ -185,6 +236,13 @@ export const mockGetOrderById = async (id: number): Promise<Order> => {
     ],
     totalPrice: 10.00,
     createdAt: new Date(Date.now() - 15 * 60000).toISOString(), // 15 minutes ago
+    payment: {
+      status: 'Pending',
+      method: 'Cash',
+      provider: undefined,
+      intentId: undefined,
+      paidAt: null,
+    },
   };
 };
 
