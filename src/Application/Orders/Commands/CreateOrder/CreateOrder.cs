@@ -1,6 +1,7 @@
 ﻿using HerrBiggie.Application.Common.Interfaces;
 using HerrBiggie.Application.Orders.Dtos;
 using HerrBiggie.Domain.Entities.Orders;
+using HerrBiggie.Domain.Entities.Products;
 using HerrBiggie.Domain.Entities.Users;
 using HerrBiggie.Domain.Entities.Vouchers;
 using HerrBiggie.Domain.Enums;
@@ -42,109 +43,215 @@ public class CreateOrderCommandHandler : IRequestHandler<CreateOrderCommand, int
             "Start creating order for session {SessionId}",
             request.SessionId);
 
-        var customer = await _context
-            .Customers
-            .SingleOrDefaultAsync(c =>
-                c.SessionId == request.SessionId,
-                cancellationToken);
+        var orderItems = await CreateOrderItemsAsync(
+            request.OrderItems,
+            cancellationToken);
+
+        var totalPrice = CalculateTotalPrice(orderItems);
+
+        var voucher = await ProcessVoucherAsync(
+            request.VoucherCode,
+            totalPrice,
+            cancellationToken);
+
+        if (voucher != null)
+        {
+            totalPrice = voucher.ApplyDiscount(totalPrice);
+        }
+
+        var customer = await GetOrCreateCustomerAsync(
+            request.SessionId,
+            cancellationToken);
+
+        var order = CreateOrder(
+            customer,
+            orderItems,
+            voucher,
+            totalPrice,
+            request.PaymentMethod,
+            request.CustomerNote);
+
+        _context.Orders.Add(order);
+        await _context.SaveChangesAsync(cancellationToken);
+
+        _logger.LogInformation(
+            "Order {OrderId} created for session {SessionId} and customer {CustomerId} with payment method {PaymentMethod}",
+            order.Id, request.SessionId, customer.Id, order.Payment.PaymentMethod);
+
+        return order.Id;
+    }
+
+    private async Task<Customer> GetOrCreateCustomerAsync(
+        string sessionId,
+        CancellationToken cancellationToken)
+    {
+        var customer = await _context.Customers
+            .SingleOrDefaultAsync(c => c.SessionId == sessionId, cancellationToken);
 
         if (customer == null)
         {
-            customer = new Customer
-            {
-                SessionId = request.SessionId
-            };
+            customer = new Customer { SessionId = sessionId };
 
             _context.Customers.Add(customer);
         }
 
-        var orderItems = new List<OrderItem>(request.OrderItems.Count);
+        return customer!;
+    }
 
-        foreach (var item in request.OrderItems)
+    private async Task<List<OrderItem>> CreateOrderItemsAsync(
+        List<CreateOrderItemDto> orderItemDtos,
+        CancellationToken cancellationToken)
+    {
+        var orderItems = new List<OrderItem>(orderItemDtos.Count);
+
+        foreach (var itemDto in orderItemDtos)
         {
-            var product = await _context
-                .Products
-                .Include(p => p.Category)
-                .SingleOrDefaultAsync(p =>
-                    p.Id == item.ProductId,
-                    cancellationToken);
-
-            if (product == null)
-            {
-                throw new NotFoundException(
-                    $"{nameof(CreateOrder)} Product with ID {item.ProductId} not found.",
-                    item.ProductId.ToString());
-            }
-
-            if (!product!.IsAvailable)
-            {
-                throw new InvalidOperationException($"Product '{product.Name}' is currently unavailable.");
-            }
-
-            var ingredientModifications = new List<OrderItemIngredientModification>(item.IngredientModifications.Count);
-
-            decimal ingredientCosts = 0m;
-
-            foreach (var modification in item.IngredientModifications)
-            {
-                decimal? extraPrice = null;
-
-                var ingredient = await _context.Ingredients
-                   .SingleOrDefaultAsync(i => i.Id == modification.IngredientId, cancellationToken);
-
-                if (modification.ModificationType == ModificationType.Added)
-                {
-                    extraPrice = ingredient!.ExtraPrice;
-
-                    if (extraPrice.HasValue)
-                    {
-                        ingredientCosts += extraPrice.Value;
-                    }
-                }
-
-                ingredientModifications.Add(new OrderItemIngredientModification
-                {
-                    IngredientId = modification.IngredientId,
-                    ModificationType = modification.ModificationType,
-                    Ingredient = ingredient!,
-                    ExtraPrice = extraPrice
-                });
-            }
-
-            var orderItem = new OrderItem
-            {
-                ProductId = product.Id,
-                Quantity = item.Quantity,
-                UnitPrice = product.Price + ingredientCosts,
-                IsVeggie = item.IsVeggie,
-                PortionSize = item.PortionSize,
-                Product = product,
-                IngredientModifications = ingredientModifications
-            };
+            var orderItem = await CreateOrderItemAsync(
+                itemDto,
+                cancellationToken);
 
             orderItems.Add(orderItem);
         }
 
-        decimal totalPrice = orderItems.Sum(i => i.CalculateFinalPrice() * i.Quantity);
+        return orderItems;
+    }
 
-        Voucher? voucher = null;
+    private async Task<OrderItem> CreateOrderItemAsync(
+        CreateOrderItemDto itemDto,
+        CancellationToken cancellationToken)
+    {
+        var product = await GetValidatedProductAsync(
+            itemDto.ProductId,
+            cancellationToken);
 
-        if (!string.IsNullOrWhiteSpace(request.VoucherCode))
+        var ingredientModifications = await CreateIngredientModificationsAsync(
+            itemDto.IngredientModifications, cancellationToken);
+
+        var ingredientCosts = CalculateIngredientCosts(ingredientModifications);
+
+        return new OrderItem
         {
-            voucher = await _context.Vouchers
-                .SingleOrDefaultAsync(v => v.Code == request.VoucherCode, cancellationToken);
+            ProductId = product.Id,
+            Quantity = itemDto.Quantity,
+            UnitPrice = product.Price + ingredientCosts,
+            IsVeggie = itemDto.IsVeggie,
+            PortionSize = itemDto.PortionSize,
+            Product = product,
+            IngredientModifications = ingredientModifications
+        };
+    }
 
-            if (voucher != null)
+    private async Task<Product> GetValidatedProductAsync(
+        int productId,
+        CancellationToken cancellationToken)
+    {
+        var product = await _context.Products
+            .Include(p => p.Category)
+            .SingleOrDefaultAsync(p => p.Id == productId, cancellationToken);
+
+        if (product == null)
+        {
+            throw new NotFoundException(
+                $"Product with ID {productId} not found.",
+                productId.ToString());
+        }
+
+        if (!product.IsAvailable)
+        {
+            throw new InvalidOperationException($"Product '{product.Name}' is currently unavailable.");
+        }
+
+        return product;
+    }
+
+    private async Task<List<OrderItemIngredientModification>> CreateIngredientModificationsAsync(
+        List<IngredientModificationDto> modificationDtos,
+        CancellationToken cancellationToken)
+    {
+        var modifications = new List<OrderItemIngredientModification>(modificationDtos.Count);
+
+        foreach (var modificationDto in modificationDtos)
+        {
+            var modification = await CreateIngredientModificationAsync(
+                modificationDto,
+                cancellationToken);
+
+            modifications.Add(modification);
+        }
+
+        return modifications;
+    }
+
+    private async Task<OrderItemIngredientModification> CreateIngredientModificationAsync(
+        IngredientModificationDto modificationDto,
+        CancellationToken cancellationToken)
+    {
+        var ingredient = await _context.Ingredients
+            .SingleOrDefaultAsync(i => i.Id == modificationDto.IngredientId, cancellationToken);
+
+        Guard.Against.NotFound(modificationDto.IngredientId, ingredient);
+
+        var extraPrice = modificationDto.ModificationType == ModificationType.Added
+            ? ingredient!.ExtraPrice
+            : null;
+
+        return new OrderItemIngredientModification
+        {
+            IngredientId = modificationDto.IngredientId,
+            ModificationType = modificationDto.ModificationType,
+            Ingredient = ingredient!,
+            ExtraPrice = extraPrice
+        };
+    }
+
+    private static decimal CalculateIngredientCosts(
+        List<OrderItemIngredientModification> modifications)
+    {
+        return modifications
+            .Where(m => m.ExtraPrice.HasValue)
+            .Sum(m => m.ExtraPrice!.Value);
+    }
+
+    private static decimal CalculateTotalPrice(List<OrderItem> orderItems)
+    {
+        return orderItems.Sum(i => i.CalculateFinalPrice() * i.Quantity);
+    }
+
+    private async Task<Voucher?> ProcessVoucherAsync(
+        string? voucherCode,
+        decimal totalPrice,
+        CancellationToken cancellationToken)
+    {
+        if (string.IsNullOrWhiteSpace(voucherCode))
+        {
+            return null;
+        }
+
+        var voucher = await _context.Vouchers
+            .SingleOrDefaultAsync(v => v.Code == voucherCode, cancellationToken);
+
+        if (voucher != null)
+        {
+            var discountedPrice = voucher.ApplyDiscount(totalPrice);
+
+            if (discountedPrice != totalPrice)
             {
-                var discounted = voucher.ApplyDiscount(totalPrice);
-                if (discounted != totalPrice)
-                {
-                    totalPrice = discounted;
-                    voucher.IsUsed = true;
-                }
+                voucher.IsUsed = true;
+                return voucher;
             }
         }
 
+        return null;
+    }
+
+    private static Order CreateOrder(
+        Customer customer,
+        List<OrderItem> orderItems,
+        Voucher? voucher,
+        decimal totalPrice,
+        PaymentMethod paymentMethod,
+        string? customerNote)
+    {
         var order = new Order
         {
             Customer = customer,
@@ -153,22 +260,10 @@ public class CreateOrderCommandHandler : IRequestHandler<CreateOrderCommand, int
             TotalPrice = totalPrice,
         };
 
-        order.SetPaymentMethod(request.PaymentMethod);
-
-        order.SetCustomerNote(request.CustomerNote);
-
+        order.SetPaymentMethod(paymentMethod);
+        order.SetCustomerNote(customerNote);
         order.AddCreatedEvent();
 
-        _context.Orders.Add(order);
-        await _context.SaveChangesAsync(cancellationToken);
-
-        _logger.LogInformation(
-            "Order {OrderId} created for session {SessionId} and customer {CustomerId} with payment method {PaymentMethod}",
-            order.Id,
-            request.SessionId,
-            customer.Id,
-            order.Payment.PaymentMethod);
-
-        return order.Id;
+        return order;
     }
 }
