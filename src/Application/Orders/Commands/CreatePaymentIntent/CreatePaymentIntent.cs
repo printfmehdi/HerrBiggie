@@ -3,6 +3,7 @@ using HerrBiggie.Application.Common.Exceptions;
 using HerrBiggie.Application.Common.Interfaces;
 using HerrBiggie.Application.Common.Interfaces.Payments;
 using HerrBiggie.Application.Orders.Dtos;
+using HerrBiggie.Domain.Entities.Orders;
 using HerrBiggie.Domain.Enums;
 using Microsoft.Extensions.Logging;
 
@@ -12,6 +13,8 @@ public record CreatePaymentIntentCommand(int OrderId) : IRequest<PaymentIntentDt
 
 public class CreatePaymentIntentCommandHandler : IRequestHandler<CreatePaymentIntentCommand, PaymentIntentDto>
 {
+    private const string CardPaymentFallbackFailureCode = "card_payment_fallback_to_cash";
+
     private readonly ILogger<CreatePaymentIntentCommandHandler> _logger;
     private readonly IApplicationDbContext _context;
     private readonly IPaymentProvider _paymentProvider;
@@ -61,9 +64,18 @@ public class CreatePaymentIntentCommandHandler : IRequestHandler<CreatePaymentIn
             throw new ForbiddenAccessException();
         }
 
-        if (order.Payment.PaymentMethod != PaymentMethod.Card)
+        var hasFallbackToCash = order.Payment.PaymentMethod == PaymentMethod.Cash &&
+            string.Equals(order.Payment.FailureCode, CardPaymentFallbackFailureCode, StringComparison.Ordinal);
+
+        if (order.Payment.PaymentMethod != PaymentMethod.Card && !hasFallbackToCash)
         {
             throw new InvalidOperationException("Payment intents can only be created for card payments.");
+        }
+
+        if (hasFallbackToCash)
+        {
+            _logger.LogInformation("Re-enabling card payment for order {OrderId} after fallback to cash.", order.Id);
+            order.SetPaymentMethod(PaymentMethod.Card);
         }
 
         if (order.Payment.PaymentStatus == PaymentStatus.Succeeded && !string.IsNullOrWhiteSpace(order.Payment.PaymentIntentId))
@@ -131,16 +143,25 @@ public class CreatePaymentIntentCommandHandler : IRequestHandler<CreatePaymentIn
             metadata["voucherId"] = order.VoucherId.Value.ToString(CultureInfo.InvariantCulture);
         }
 
-        var paymentIntentResult = await _paymentProvider.CreateOrUpdatePaymentIntentAsync(
-            new PaymentIntentRequest(
-                order.Id,
-                order.TotalPrice,
-                _paymentConfiguration.Currency,
-                $"Bestellung #{order.Id}",
-                order.Customer.SessionId ?? string.Empty,
-                order.Payment.PaymentIntentId,
-                metadata),
-            cancellationToken);
+        PaymentIntentResult paymentIntentResult;
+
+        try
+        {
+            paymentIntentResult = await _paymentProvider.CreateOrUpdatePaymentIntentAsync(
+                new PaymentIntentRequest(
+                    order.Id,
+                    order.TotalPrice,
+                    _paymentConfiguration.Currency,
+                    $"Bestellung #{order.Id}",
+                    order.Customer.SessionId ?? string.Empty,
+                    order.Payment.PaymentIntentId,
+                    metadata),
+                cancellationToken);
+        }
+        catch (Exception ex)
+        {
+            return await HandlePaymentIntentFailureAsync(order, ex, cancellationToken);
+        }
 
         order.SetPaymentIntent(paymentIntentResult.Provider, paymentIntentResult.PaymentIntentId);
 
@@ -162,6 +183,33 @@ public class CreatePaymentIntentCommandHandler : IRequestHandler<CreatePaymentIn
             paymentIntentResult.ClientSecret,
             paymentIntentResult.RequiresAction,
             paymentIntentResult.Provider,
+            order.Payment.FailureCode,
+            order.Payment.FailureMessage);
+    }
+
+    private async Task<PaymentIntentDto> HandlePaymentIntentFailureAsync(
+        Order order,
+        Exception exception,
+        CancellationToken cancellationToken)
+    {
+        _logger.LogError(exception,
+            "Failed to create payment intent for order {OrderId}. Falling back to cash payment mode.",
+            order.Id);
+
+        order.SetPaymentMethod(PaymentMethod.Cash);
+        order.UpdatePaymentStatus(
+            PaymentStatus.Failed,
+            failureCode: CardPaymentFallbackFailureCode,
+            failureMessage: "Kartenzahlung ist aktuell nicht möglich. Wir haben deine Bestellung auf Barzahlung umgestellt.");
+
+        await _context.SaveChangesAsync(cancellationToken);
+
+        return new PaymentIntentDto(
+            order.Payment.PaymentIntentId ?? string.Empty,
+            order.Payment.PaymentStatus,
+            null,
+            false,
+            _paymentProvider.Name,
             order.Payment.FailureCode,
             order.Payment.FailureMessage);
     }

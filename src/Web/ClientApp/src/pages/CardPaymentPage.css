@@ -134,6 +134,47 @@
   margin-top: 1.5rem;
 }
 
+.card-payment-page__fallback-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.card-payment-page__fallback-retry,
+.card-payment-page__fallback-secondary {
+  width: 100%;
+  padding: 0.85rem 1rem;
+  border-radius: 0.75rem;
+  font-weight: 600;
+  border: none;
+  cursor: pointer;
+  transition: background-color 150ms ease-in-out, transform 150ms ease-in-out;
+}
+
+.card-payment-page__fallback-retry {
+  background-color: #0c4a8a;
+  color: #ffffff;
+}
+
+.card-payment-page__fallback-retry:hover:not(:disabled) {
+  background-color: #0a3d70;
+}
+
+.card-payment-page__fallback-secondary {
+  background-color: #f1ede6;
+  color: #212529;
+}
+
+.card-payment-page__fallback-secondary:hover:not(:disabled) {
+  background-color: #e9e4dc;
+}
+
+.card-payment-page__fallback-retry:disabled,
+.card-payment-page__fallback-secondary:disabled {
+  cursor: not-allowed;
+  opacity: 0.7;
+}
+
 .card-payment-page__refresh,
 .card-payment-page__success {
   width: 100%;
