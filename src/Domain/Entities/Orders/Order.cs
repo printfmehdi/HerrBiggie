@@ -62,7 +62,9 @@ public class Order : BaseAuditableEntity
         Payment.SetPaymentMethod(method);
     }
 
-    public void SetPaymentIntent(string provider, string paymentIntentId)
+    public void SetPaymentIntent(
+        string provider,
+        string paymentIntentId)
     {
         Payment.SetPaymentIntent(provider, paymentIntentId);
     }

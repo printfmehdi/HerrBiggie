@@ -4,14 +4,13 @@ using HerrBiggie.Application.Common.Interfaces;
 using HerrBiggie.Application.Common.Interfaces.Payments;
 using HerrBiggie.Application.Orders.Dtos;
 using HerrBiggie.Domain.Enums;
-using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 
 namespace HerrBiggie.Application.Orders.Commands.CreatePaymentIntent;
 
 public record CreatePaymentIntentCommand(int OrderId) : IRequest<PaymentIntentDto>
 {
-    public string? SessionId { get; set; }
+    public required string SessionId { get; set; }
 }
 
 public class CreatePaymentIntentCommandHandler : IRequestHandler<CreatePaymentIntentCommand, PaymentIntentDto>
@@ -37,8 +36,6 @@ public class CreatePaymentIntentCommandHandler : IRequestHandler<CreatePaymentIn
         CreatePaymentIntentCommand request,
         CancellationToken cancellationToken)
     {
-        Guard.Against.NullOrWhiteSpace(request.SessionId, nameof(request.SessionId));
-
         _logger.LogInformation("Creating payment intent for order {OrderId} and session {SessionId}", request.OrderId, request.SessionId);
 
         var order = await _context.Orders
@@ -50,8 +47,6 @@ public class CreatePaymentIntentCommandHandler : IRequestHandler<CreatePaymentIn
                 .ThenInclude(oi => oi.IngredientModifications)
             .Include(o => o.Payment)
             .SingleOrDefaultAsync(o => o.Id == request.OrderId, cancellationToken);
-
-        Guard.Against.NotFound(request.OrderId, order);
 
         if (!string.Equals(order!.Customer.SessionId, request.SessionId, StringComparison.Ordinal))
         {
@@ -138,13 +133,14 @@ public class CreatePaymentIntentCommandHandler : IRequestHandler<CreatePaymentIn
                 order.Id,
                 order.TotalPrice,
                 _paymentConfiguration.Currency,
-                $"Herr Biggie Bestellung #{order.Id}",
+                $"Bestellung #{order.Id}",
                 order.Customer.SessionId ?? string.Empty,
                 order.Payment.PaymentIntentId,
                 metadata),
             cancellationToken);
 
         order.SetPaymentIntent(paymentIntentResult.Provider, paymentIntentResult.PaymentIntentId);
+
         order.UpdatePaymentStatus(
             paymentIntentResult.Status,
             failureCode: paymentIntentResult.FailureCode,

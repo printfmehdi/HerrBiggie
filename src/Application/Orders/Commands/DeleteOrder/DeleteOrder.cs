@@ -23,8 +23,6 @@ public class DeleteOrderCommandHandler : IRequestHandler<DeleteOrderCommand>
         DeleteOrderCommand request,
         CancellationToken cancellationToken)
     {
-        Guard.Against.Null(request, nameof(request));
-
         var order = await _context
             .Orders
             .FindAsync(
