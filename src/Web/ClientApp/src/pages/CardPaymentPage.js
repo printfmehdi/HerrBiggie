@@ -294,6 +294,8 @@ const CardPaymentPage = () => {
   const paymentCompleted = isPaymentCompleted(order?.payment?.status);
   const publishableKeyMissing = !stripePromise && normalizedMethod === 'Card';
   const isCardFallback = order?.payment?.failureCode === CARD_PAYMENT_FALLBACK_CODE;
+  const shouldShowRefresh =
+    normalizedMethod === 'Card' && !isCardFallback && !paymentCompleted && !publishableKeyMissing;
   const primaryAlert = useMemo(() => {
     if (errorMessage) {
       return { type: 'error', text: errorMessage };
@@ -416,14 +418,16 @@ const CardPaymentPage = () => {
                     </button>
                   </div>
                 )}
-                <button
-                  type="button"
-                  className="card-payment-page__refresh"
-                  onClick={handleRefresh}
-                  disabled={isRefreshing || isConfirming || isLoading}
-                >
-                  {isRefreshing ? 'Aktualisieren...' : 'Zahlungsstatus aktualisieren'}
-                </button>
+                {shouldShowRefresh && (
+                  <button
+                    type="button"
+                    className="card-payment-page__refresh"
+                    onClick={handleRefresh}
+                    disabled={isRefreshing || isConfirming || isLoading}
+                  >
+                    {isRefreshing ? 'Aktualisieren...' : 'Zahlungsstatus aktualisieren'}
+                  </button>
+                )}
                 {paymentCompleted && (
                   <button
                     type="button"
