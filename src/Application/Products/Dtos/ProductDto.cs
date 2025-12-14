@@ -1,6 +1,6 @@
 ﻿using HerrBiggie.Domain.Entities.Products;
 
-namespace HerrBiggie.Application.Products.Dto;
+namespace HerrBiggie.Application.Products.Dtos;
 
 public record ProductDto(
     int Id,

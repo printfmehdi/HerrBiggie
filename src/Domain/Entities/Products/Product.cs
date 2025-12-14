@@ -13,6 +13,7 @@ public class Product : BaseAuditableEntity
     public bool IsAvailable { get; set; } = true;
 
     public int CategoryId { get; set; }
+
     public Category Category { get; set; } = null!;
 
     public ICollection<ProductIngredient> ProductIngredients { get; set; } = new List<ProductIngredient>();

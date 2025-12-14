@@ -1,5 +1,5 @@
 ﻿using HerrBiggie.Application.Common.Interfaces;
-using HerrBiggie.Application.Products.Dto;
+using HerrBiggie.Application.Products.Dtos;
 
 namespace HerrBiggie.Application.Products.Queries.GetProduct;
 
@@ -18,13 +18,17 @@ public class GetProductQueryHandler : IRequestHandler<GetProductQuery, ProductDt
         GetProductQuery request,
         CancellationToken cancellationToken)
     {
-        Guard.Against.NegativeOrZero(request.Id);
-
         var product = await _context.Products
             .Include(p => p.Category)
-            .FirstOrDefaultAsync(p => p.Id == request.Id, cancellationToken);
+            .SingleOrDefaultAsync(p => p.Id == request.Id, cancellationToken);
 
-        Guard.Against.NotFound(request.Id, product);
+        if (product == null)
+        {
+            throw new NotFoundException(
+                nameof(product),
+                request.Id.ToString());
+        }
+
 
         return new ProductDto(
             Id: product.Id,

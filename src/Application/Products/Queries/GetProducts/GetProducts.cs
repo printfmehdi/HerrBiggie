@@ -1,5 +1,5 @@
 ﻿using HerrBiggie.Application.Common.Interfaces;
-using HerrBiggie.Application.Products.Dto;
+using HerrBiggie.Application.Products.Dtos;
 
 namespace HerrBiggie.Application.Products.Queries.GetProducts;
 
@@ -10,13 +10,17 @@ public class GetProductsQueryHandler : IRequestHandler<GetProductsQuery, List<Pr
     private readonly IApplicationDbContext _context;
     private readonly IMapper _mapper;
 
-    public GetProductsQueryHandler(IApplicationDbContext context, IMapper mapper)
+    public GetProductsQueryHandler(
+        IApplicationDbContext context,
+        IMapper mapper)
     {
         _context = context;
         _mapper = mapper;
     }
 
-    public async Task<List<ProductDto>> Handle(GetProductsQuery request, CancellationToken cancellationToken)
+    public async Task<List<ProductDto>> Handle(
+        GetProductsQuery request,
+        CancellationToken cancellationToken)
     {
         return await _context.Products
             .Include(p => p.Category)

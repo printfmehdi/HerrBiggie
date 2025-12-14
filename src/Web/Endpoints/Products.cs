@@ -1,5 +1,4 @@
-﻿using HerrBiggie.Application.Products.Dto;
-using HerrBiggie.Application.Products.Dtos;
+﻿using HerrBiggie.Application.Products.Dtos;
 using HerrBiggie.Application.Products.Queries.GetIngredientsForProduct;
 using HerrBiggie.Application.Products.Queries.GetProduct;
 using HerrBiggie.Application.Products.Queries.GetProducts;
@@ -21,7 +20,7 @@ public class Products : EndpointGroupBase
         ISender sender,
         int id)
     {
-        var result = await sender.Send(new GetProductQuery(-1));
+        var result = await sender.Send(new GetProductQuery(id));
 
         return TypedResults.Ok(result);
     }

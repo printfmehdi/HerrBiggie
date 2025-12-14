@@ -1,5 +1,5 @@
 using HerrBiggie.Application.Admin.Products.Commands.SetProductAvailability;
-using HerrBiggie.Application.Products.Dto;
+using HerrBiggie.Application.Products.Dtos;
 using HerrBiggie.Application.Products.Queries.GetProducts;
 using Microsoft.AspNetCore.Http.HttpResults;
 
