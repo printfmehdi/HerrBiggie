@@ -10,7 +10,7 @@ namespace HerrBiggie.Application.Orders.Commands.CreateOrder;
 
 public record CreateOrderCommand : IRequest<int>
 {
-    public string? SessionId { get; set; }
+    public required string SessionId { get; set; }
 
     public string? VoucherCode { get; set; }
 
@@ -38,11 +38,12 @@ public class CreateOrderCommandHandler : IRequestHandler<CreateOrderCommand, int
         CreateOrderCommand request,
         CancellationToken cancellationToken)
     {
-        Guard.Against.NullOrEmpty(request.SessionId, nameof(request.SessionId));
+        _logger.LogInformation(
+            "Start creating order for session {SessionId}",
+            request.SessionId);
 
-        _logger.LogInformation("Creating order for session {SessionId}", request.SessionId);
-
-        var customer = await _context.Customers
+        var customer = await _context
+            .Customers
             .SingleOrDefaultAsync(c =>
                 c.SessionId == request.SessionId,
                 cancellationToken);
@@ -57,26 +58,30 @@ public class CreateOrderCommandHandler : IRequestHandler<CreateOrderCommand, int
             _context.Customers.Add(customer);
         }
 
-        var orderItems = new List<OrderItem>();
+        var orderItems = new List<OrderItem>(request.OrderItems.Count);
 
         foreach (var item in request.OrderItems)
         {
-            var product = await _context.Products
+            var product = await _context
+                .Products
                 .Include(p => p.Category)
                 .SingleOrDefaultAsync(p =>
                     p.Id == item.ProductId,
                     cancellationToken);
 
-            Guard.Against.NotFound(
-                item.ProductId,
-                product);
+            if (product == null)
+            {
+                throw new NotFoundException(
+                    $"{nameof(CreateOrder)} Product with ID {item.ProductId} not found.",
+                    item.ProductId.ToString());
+            }
 
             if (!product!.IsAvailable)
             {
                 throw new InvalidOperationException($"Product '{product.Name}' is currently unavailable.");
             }
 
-            var ingredientModifications = new List<OrderItemIngredientModification>();
+            var ingredientModifications = new List<OrderItemIngredientModification>(item.IngredientModifications.Count);
 
             decimal ingredientCosts = 0m;
 
@@ -123,6 +128,7 @@ public class CreateOrderCommandHandler : IRequestHandler<CreateOrderCommand, int
         decimal totalPrice = orderItems.Sum(i => i.CalculateFinalPrice() * i.Quantity);
 
         Voucher? voucher = null;
+
         if (!string.IsNullOrWhiteSpace(request.VoucherCode))
         {
             voucher = await _context.Vouchers
@@ -156,7 +162,8 @@ public class CreateOrderCommandHandler : IRequestHandler<CreateOrderCommand, int
         _context.Orders.Add(order);
         await _context.SaveChangesAsync(cancellationToken);
 
-        _logger.LogInformation("Order {OrderId} created for session {SessionId} and customer {CustomerId} with payment method {PaymentMethod}",
+        _logger.LogInformation(
+            "Order {OrderId} created for session {SessionId} and customer {CustomerId} with payment method {PaymentMethod}",
             order.Id,
             request.SessionId,
             customer.Id,

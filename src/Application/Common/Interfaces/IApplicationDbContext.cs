@@ -1,7 +1,7 @@
 ﻿using HerrBiggie.Domain.Entities;
+using HerrBiggie.Domain.Entities.Customer;
 using HerrBiggie.Domain.Entities.Orders;
 using HerrBiggie.Domain.Entities.Products;
-using HerrBiggie.Domain.Entities.Users;
 using HerrBiggie.Domain.Entities.Vouchers;
 
 namespace HerrBiggie.Application.Common.Interfaces;

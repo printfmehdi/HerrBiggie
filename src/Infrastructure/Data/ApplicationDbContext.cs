@@ -1,8 +1,8 @@
 ﻿using System.Reflection;
 using HerrBiggie.Application.Common.Interfaces;
+using HerrBiggie.Domain.Entities.Customer;
 using HerrBiggie.Domain.Entities.Orders;
 using HerrBiggie.Domain.Entities.Products;
-using HerrBiggie.Domain.Entities.Users;
 using HerrBiggie.Domain.Entities.Vouchers;
 using HerrBiggie.Infrastructure.Identity;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;

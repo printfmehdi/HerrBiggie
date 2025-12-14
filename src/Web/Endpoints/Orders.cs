@@ -49,10 +49,6 @@ public class Orders : EndpointGroupBase
         CreateOrderCommand command,
         [FromServices] IUser currentUser)
     {
-        Guard.Against.Null(sender, nameof(sender));
-        Guard.Against.Null(command, nameof(command));
-        Guard.Against.Null(currentUser, nameof(currentUser));
-
         command.SessionId = currentUser.SessionId;
 
         var id = await sender.Send(command);
