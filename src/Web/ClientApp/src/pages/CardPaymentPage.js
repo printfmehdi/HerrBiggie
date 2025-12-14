@@ -294,6 +294,23 @@ const CardPaymentPage = () => {
   const paymentCompleted = isPaymentCompleted(order?.payment?.status);
   const publishableKeyMissing = !stripePromise && normalizedMethod === 'Card';
   const isCardFallback = order?.payment?.failureCode === CARD_PAYMENT_FALLBACK_CODE;
+  const primaryAlert = useMemo(() => {
+    if (errorMessage) {
+      return { type: 'error', text: errorMessage };
+    }
+
+    if (isCardFallback) {
+      return { type: 'warning', text: cardFallbackMessage };
+    }
+
+    if (infoMessage) {
+      return { type: 'info', text: infoMessage };
+    }
+
+    return null;
+  }, [cardFallbackMessage, errorMessage, infoMessage, isCardFallback]);
+  const shouldShowStatusHint = !!statusHint && !isCardFallback;
+  const shouldShowFailureDetails = !!order?.payment?.failureMessage && !isCardFallback;
 
   const elementsOptions = useMemo(() => {
     if (!paymentIntent?.clientSecret) {
@@ -327,14 +344,9 @@ const CardPaymentPage = () => {
             </div>
           ) : (
             <>
-              {errorMessage && (
-                <div className="card-payment-page__alert card-payment-page__alert--error">
-                  {errorMessage}
-                </div>
-              )}
-              {infoMessage && (
-                <div className="card-payment-page__alert card-payment-page__alert--info">
-                  {infoMessage}
+              {primaryAlert && (
+                <div className={`card-payment-page__alert card-payment-page__alert--${primaryAlert.type}`}>
+                  {primaryAlert.text}
                 </div>
               )}
               {order && (
@@ -351,10 +363,10 @@ const CardPaymentPage = () => {
                     <span>Zahlungsstatus</span>
                     <span className={`payment-badge ${badgeClass}`}>{paymentLabel}</span>
                   </div>
-                  {statusHint && (
+                  {shouldShowStatusHint && (
                     <div className="card-payment-page__hint">{statusHint}</div>
                   )}
-                  {order?.payment?.failureMessage && (
+                  {shouldShowFailureDetails && (
                     <div className="card-payment-page__hint card-payment-page__hint--error">
                       {order.payment.failureMessage}
                     </div>
