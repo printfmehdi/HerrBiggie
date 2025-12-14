@@ -1,5 +1,4 @@
-﻿using System;
-using HerrBiggie.Application.Common.Interfaces;
+﻿using HerrBiggie.Application.Common.Interfaces;
 using HerrBiggie.Domain.Constants;
 using HerrBiggie.Application.Common.Interfaces.Payments;
 using HerrBiggie.Infrastructure.Payments;
