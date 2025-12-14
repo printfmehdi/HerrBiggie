@@ -8,35 +8,38 @@ using Microsoft.Extensions.Logging;
 
 namespace HerrBiggie.Application.Orders.Commands.CreatePaymentIntent;
 
-public record CreatePaymentIntentCommand(int OrderId) : IRequest<PaymentIntentDto>
-{
-    public required string SessionId { get; set; }
-}
+public record CreatePaymentIntentCommand(int OrderId) : IRequest<PaymentIntentDto>;
 
 public class CreatePaymentIntentCommandHandler : IRequestHandler<CreatePaymentIntentCommand, PaymentIntentDto>
 {
+    private readonly ILogger<CreatePaymentIntentCommandHandler> _logger;
     private readonly IApplicationDbContext _context;
     private readonly IPaymentProvider _paymentProvider;
     private readonly IPaymentConfiguration _paymentConfiguration;
-    private readonly ILogger<CreatePaymentIntentCommandHandler> _logger;
+    private readonly IUser _currentUser;
 
     public CreatePaymentIntentCommandHandler(
         IApplicationDbContext context,
         IPaymentProvider paymentProvider,
         IPaymentConfiguration paymentConfiguration,
-        ILogger<CreatePaymentIntentCommandHandler> logger)
+        ILogger<CreatePaymentIntentCommandHandler> logger,
+        IUser currentUser)
     {
         _context = context;
         _paymentProvider = paymentProvider;
         _paymentConfiguration = paymentConfiguration;
         _logger = logger;
+        _currentUser = currentUser;
     }
 
     public async Task<PaymentIntentDto> Handle(
         CreatePaymentIntentCommand request,
         CancellationToken cancellationToken)
     {
-        _logger.LogInformation("Creating payment intent for order {OrderId} and session {SessionId}", request.OrderId, request.SessionId);
+        var sessionId = _currentUser.SessionId ??
+            throw new InvalidOperationException("Current user session ID is null.");
+
+        _logger.LogInformation("Creating payment intent for order {OrderId} and session {SessionId}", request.OrderId, sessionId);
 
         var order = await _context.Orders
             .Include(o => o.Customer)
@@ -48,10 +51,10 @@ public class CreatePaymentIntentCommandHandler : IRequestHandler<CreatePaymentIn
             .Include(o => o.Payment)
             .SingleOrDefaultAsync(o => o.Id == request.OrderId, cancellationToken);
 
-        if (!string.Equals(order!.Customer.SessionId, request.SessionId, StringComparison.Ordinal))
+        if (!string.Equals(order!.Customer.SessionId, sessionId, StringComparison.Ordinal))
         {
             _logger.LogWarning("Session {SessionId} attempted to create payment intent for order {OrderId} owned by {OwnerSession}",
-                request.SessionId,
+                sessionId,
                 request.OrderId,
                 order.Customer.SessionId);
 

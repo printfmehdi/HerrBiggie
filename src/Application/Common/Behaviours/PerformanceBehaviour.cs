@@ -31,9 +31,9 @@ public class PerformanceBehaviour<TRequest, TResponse> : IPipelineBehavior<TRequ
 
         _timer.Stop();
 
-        var elapsedMilliseconds = _timer.ElapsedMilliseconds;
+        var elapsedMilliseconds = _timer.Elapsed.TotalSeconds;
 
-        if (elapsedMilliseconds > 500)
+        if (elapsedMilliseconds > 120)
         {
             var requestName = typeof(TRequest).Name;
             var userId = _user.Id ?? string.Empty;

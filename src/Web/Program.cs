@@ -51,6 +51,8 @@ else
 
 app.UseHsts();
 
+app.UseExceptionHandler(options => { });
+
 app.Use(async (context, next) =>
 {
     const string headerName = "X-Session-Id";
@@ -79,8 +81,6 @@ app.UseSwaggerUi(settings =>
 app.MapRazorPages();
 
 app.MapFallbackToFile("index.html");
-
-app.UseExceptionHandler(options => { });
 
 app.MapHub<OrderHub>("/hubs/order");
 

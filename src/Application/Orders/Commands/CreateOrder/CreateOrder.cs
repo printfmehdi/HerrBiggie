@@ -11,8 +11,6 @@ namespace HerrBiggie.Application.Orders.Commands.CreateOrder;
 
 public record CreateOrderCommand : IRequest<int>
 {
-    public required string SessionId { get; set; }
-
     public string? VoucherCode { get; set; }
 
     public string? CustomerNote { get; init; }
@@ -24,24 +22,30 @@ public record CreateOrderCommand : IRequest<int>
 
 public class CreateOrderCommandHandler : IRequestHandler<CreateOrderCommand, int>
 {
-    private readonly IApplicationDbContext _context;
     private readonly ILogger<CreateOrderCommandHandler> _logger;
+    private readonly IApplicationDbContext _context;
+    private readonly IUser _currentUser;
 
     public CreateOrderCommandHandler(
         IApplicationDbContext context,
-        ILogger<CreateOrderCommandHandler> logger)
+        ILogger<CreateOrderCommandHandler> logger,
+        IUser currentUser)
     {
-        _context = context;
         _logger = logger;
+        _context = context;
+        _currentUser = currentUser;
     }
 
     public async Task<int> Handle(
         CreateOrderCommand request,
         CancellationToken cancellationToken)
     {
+        var sessionId = _currentUser.SessionId ??
+            throw new InvalidOperationException("Current user session ID is null.");
+
         _logger.LogInformation(
             "Start creating order for session {SessionId}",
-            request.SessionId);
+            sessionId);
 
         var orderItems = await CreateOrderItemsAsync(
             request.OrderItems,
@@ -60,7 +64,7 @@ public class CreateOrderCommandHandler : IRequestHandler<CreateOrderCommand, int
         }
 
         var customer = await GetOrCreateCustomerAsync(
-            request.SessionId,
+            sessionId,
             cancellationToken);
 
         var order = CreateOrder(
@@ -76,7 +80,7 @@ public class CreateOrderCommandHandler : IRequestHandler<CreateOrderCommand, int
 
         _logger.LogInformation(
             "Order {OrderId} created for session {SessionId} and customer {CustomerId} with payment method {PaymentMethod}",
-            order.Id, request.SessionId, customer.Id, order.Payment.PaymentMethod);
+            order.Id, sessionId, customer.Id, order.Payment.PaymentMethod);
 
         return order.Id;
     }

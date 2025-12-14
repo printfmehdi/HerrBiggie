@@ -44,11 +44,8 @@ public class Orders : EndpointGroupBase
 
     public async Task<Created<int>> CreateOrder(
         ISender sender,
-        CreateOrderCommand command,
-        [FromServices] IUser currentUser)
+        CreateOrderCommand command)
     {
-        command.SessionId = currentUser.SessionId;
-
         var id = await sender.Send(command);
 
         return TypedResults.Created($"/{nameof(Orders)}/{id}", id);
@@ -74,15 +71,9 @@ public class Orders : EndpointGroupBase
 
     public async Task<Ok<PaymentIntentDto>> CreatePaymentIntent(
         ISender sender,
-        int orderId,
-        [FromServices] IUser currentUser)
+        int orderId)
     {
-        var command = new CreatePaymentIntentCommand(orderId)
-        {
-            SessionId = currentUser.SessionId
-        };
-
-        var result = await sender.Send(command);
+        var result = await sender.Send(new CreatePaymentIntentCommand(orderId));
 
         return TypedResults.Ok(result);
     }
