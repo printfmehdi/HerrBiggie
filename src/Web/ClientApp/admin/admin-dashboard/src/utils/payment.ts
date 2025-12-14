@@ -44,14 +44,22 @@ const PAYMENT_METHOD_LABELS: Record<PaymentMethod, string> = {
   Card: 'Kartenzahlung',
 };
 
-export const getPaymentStatusLabel = (status: PaymentStatus): string =>
-  PAYMENT_STATUS_CONFIG[status].label;
+const DEFAULT_PAYMENT_STATUS: PaymentStatus = 'Pending';
+const DEFAULT_PAYMENT_METHOD: PaymentMethod = 'Cash';
 
-export const getPaymentStatusBadgeClass = (status: PaymentStatus): string =>
-  PAYMENT_STATUS_CONFIG[status].badgeClass;
+const getStatusConfig = (status?: PaymentStatus) =>
+  PAYMENT_STATUS_CONFIG[status ?? DEFAULT_PAYMENT_STATUS] ??
+  PAYMENT_STATUS_CONFIG[DEFAULT_PAYMENT_STATUS];
 
-export const getPaymentStatusDescription = (status: PaymentStatus): string =>
-  PAYMENT_STATUS_CONFIG[status].description;
+export const getPaymentStatusLabel = (status?: PaymentStatus): string =>
+  getStatusConfig(status).label;
 
-export const getPaymentMethodLabel = (method: PaymentMethod): string =>
-  PAYMENT_METHOD_LABELS[method];
+export const getPaymentStatusBadgeClass = (status?: PaymentStatus): string =>
+  getStatusConfig(status).badgeClass;
+
+export const getPaymentStatusDescription = (status?: PaymentStatus): string =>
+  getStatusConfig(status).description;
+
+export const getPaymentMethodLabel = (method?: PaymentMethod): string =>
+  PAYMENT_METHOD_LABELS[method ?? DEFAULT_PAYMENT_METHOD] ??
+  PAYMENT_METHOD_LABELS[DEFAULT_PAYMENT_METHOD];
