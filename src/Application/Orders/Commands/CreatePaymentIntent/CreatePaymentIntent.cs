@@ -49,6 +49,7 @@ public class CreatePaymentIntentCommandHandler : IRequestHandler<CreatePaymentIn
             .Include(o => o.Voucher)
             .Include(o => o.OrderItems)
                 .ThenInclude(oi => oi.Product)
+                .ThenInclude(p => p.Category)
             .Include(o => o.OrderItems)
                 .ThenInclude(oi => oi.IngredientModifications)
             .Include(o => o.Payment)
