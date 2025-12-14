@@ -14,14 +14,14 @@ public class Products : EndpointGroupBase
         app.MapGroup(this)
             .MapGet(GetProduct, "{id}")
             .MapGet(GetProducts)
-            .MapGet(GetIngredientsForProduct, "{id}/ingredients");
+            .MapGet(GetIngredientsToProductId, "{id}/ingredients");
     }
 
     public async Task<Ok<ProductDto>> GetProduct(
         ISender sender,
         int id)
     {
-        var result = await sender.Send(new GetProductQuery(id));
+        var result = await sender.Send(new GetProductQuery(-1));
 
         return TypedResults.Ok(result);
     }
@@ -33,7 +33,7 @@ public class Products : EndpointGroupBase
         return TypedResults.Ok(result);
     }
 
-    public async Task<Ok<List<ProductIngredientDto>>> GetIngredientsForProduct(
+    public async Task<Ok<List<ProductIngredientDto>>> GetIngredientsToProductId(
         int id,
         ISender sender)
     {

@@ -14,8 +14,12 @@ public class GetProductQueryHandler : IRequestHandler<GetProductQuery, ProductDt
         _context = context;
     }
 
-    public async Task<ProductDto> Handle(GetProductQuery request, CancellationToken cancellationToken)
+    public async Task<ProductDto> Handle(
+        GetProductQuery request,
+        CancellationToken cancellationToken)
     {
+        Guard.Against.NegativeOrZero(request.Id);
+
         var product = await _context.Products
             .Include(p => p.Category)
             .FirstOrDefaultAsync(p => p.Id == request.Id, cancellationToken);
