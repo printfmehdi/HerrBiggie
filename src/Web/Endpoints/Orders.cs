@@ -37,8 +37,6 @@ public class Orders : EndpointGroupBase
         ISender sender,
         int id)
     {
-        Guard.Against.Null(sender, nameof(sender));
-
         var result = await sender.Send(new GetOrderDetailsQuery(id));
 
         return TypedResults.Ok(result);
@@ -60,8 +58,6 @@ public class Orders : EndpointGroupBase
         ISender sender,
         int id)
     {
-        Guard.Against.Null(sender, nameof(sender));
-
         await sender.Send(new DeleteOrderCommand(id));
 
         return TypedResults.NoContent();

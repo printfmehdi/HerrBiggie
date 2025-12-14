@@ -13,11 +13,15 @@
                     .WithMessage("Session ID must be 36 characters long.")
                 .Must(s => Guid.TryParse(s, out _))
                     .WithMessage("Session ID must be a valid GUID.");
+
             RuleFor(x => x.OrderItems)
-                .NotNull()
-                    .WithMessage("Order items cannot be null.")
                 .NotEmpty()
                     .WithMessage("Order must contain at least one item.");
+
+            RuleFor(x => x.CustomerNote)
+                .MaximumLength(500)
+                .When(x => !string.IsNullOrEmpty(x.CustomerNote))
+                .WithMessage("Customer note cannot exceed 500 characters");
         }
     }
 }

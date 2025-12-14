@@ -23,8 +23,6 @@ public class GetOrderDetailsQueryHandler : IRequestHandler<GetOrderDetailsQuery,
         GetOrderDetailsQuery request,
         CancellationToken cancellationToken)
     {
-        Guard.Against.Null(request, nameof(request));
-
         var order = await _context.Orders
             .Include(o => o.Customer)
             .Include(o => o.OrderItems)
@@ -37,11 +35,9 @@ public class GetOrderDetailsQueryHandler : IRequestHandler<GetOrderDetailsQuery,
 
         if (order == null)
         {
-            _logger.LogWarning(
-                "Order with ID {OrderId} not found.",
-                request.OrderId);
-
-            return null!;
+            throw new NotFoundException(
+                $"Order with ID {request.OrderId} not found",
+                request.OrderId.ToString());
         }
 
         return new OrderDetailsDto(
