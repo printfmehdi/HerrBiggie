@@ -18,6 +18,7 @@ import { initializeSignalR, onOrderPaid, onOrderPaymentUpdated } from '../servic
 
 const publishableKey = process.env.REACT_APP_STRIPE_PUBLISHABLE_KEY;
 const stripePromise = publishableKey ? loadStripe(publishableKey) : null;
+const CARD_PAYMENT_FALLBACK_CODE = 'card_payment_fallback_to_cash';
 
 const normalizePayment = (payment) => {
   if (payment === undefined) {
@@ -118,10 +119,16 @@ const CardPaymentPage = () => {
   const [isLoading, setIsLoading] = useState(!Number.isNaN(orderIdNumber));
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [isConfirming, setIsConfirming] = useState(false);
+  const [isRetryingCard, setIsRetryingCard] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
   const [infoMessage, setInfoMessage] = useState('');
 
-  const fetchPaymentData = useCallback(async () => {
+  const cardFallbackMessage =
+    'Kartenzahlung ist aktuell nicht möglich. Wir haben deine Bestellung auf Barzahlung umgestellt. Du kannst es später erneut versuchen oder bei Abholung bar zahlen.';
+
+  const fetchPaymentData = useCallback(async (options = {}) => {
+    const { attemptCardPayment = true } = options;
+
     if (Number.isNaN(orderIdNumber)) {
       throw new Error('Ungültige Bestellnummer');
     }
@@ -135,20 +142,25 @@ const CardPaymentPage = () => {
     setOrder(normalizedOrder);
 
     const paymentMethod = normalizePaymentMethod(normalizedOrder.payment?.method);
+    const paymentFailureCode = normalizedOrder.payment?.failureCode;
+    const isCardFallback = paymentFailureCode === CARD_PAYMENT_FALLBACK_CODE;
 
-    if (paymentMethod !== 'Card') {
+    const shouldAttemptCardPayment =
+      paymentMethod === 'Card' || (isCardFallback && attemptCardPayment);
+
+    if (!shouldAttemptCardPayment) {
       setPaymentIntent(null);
-      setInfoMessage('Diese Bestellung wird nicht online bezahlt.');
+      setInfoMessage(isCardFallback ? cardFallbackMessage : 'Diese Bestellung wird nicht online bezahlt.');
       setErrorMessage('');
       return { order: normalizedOrder, intent: null };
     }
 
     const intent = await client.createPaymentIntent(orderIdNumber);
     setPaymentIntent(intent);
-    setInfoMessage('');
+    setInfoMessage(intent?.failureCode === CARD_PAYMENT_FALLBACK_CODE ? cardFallbackMessage : '');
     setErrorMessage('');
     return { order: normalizedOrder, intent };
-  }, [orderIdNumber]);
+  }, [cardFallbackMessage, orderIdNumber]);
 
   useEffect(() => {
     if (Number.isNaN(orderIdNumber)) {
@@ -257,6 +269,23 @@ const CardPaymentPage = () => {
     }
   };
 
+  const handleRetryCardPayment = async () => {
+    if (isRetryingCard || Number.isNaN(orderIdNumber)) {
+      return;
+    }
+
+    setIsRetryingCard(true);
+    try {
+      await fetchPaymentData({ attemptCardPayment: true });
+      setErrorMessage('');
+    } catch (error) {
+      console.error('Failed to retry card payment', error);
+      setErrorMessage('Kartenzahlung konnte nicht neu gestartet werden. Bitte versuche es erneut oder zahle bar bei Abholung.');
+    } finally {
+      setIsRetryingCard(false);
+    }
+  };
+
   const normalizedStatus = normalizePaymentStatus(order?.payment?.status);
   const normalizedMethod = normalizePaymentMethod(order?.payment?.method);
   const paymentLabel = getPaymentStatusLabel(normalizedStatus, normalizedMethod);
@@ -264,6 +293,7 @@ const CardPaymentPage = () => {
   const statusHint = getPaymentStatusHint(normalizedStatus, normalizedMethod);
   const paymentCompleted = isPaymentCompleted(order?.payment?.status);
   const publishableKeyMissing = !stripePromise && normalizedMethod === 'Card';
+  const isCardFallback = order?.payment?.failureCode === CARD_PAYMENT_FALLBACK_CODE;
 
   const elementsOptions = useMemo(() => {
     if (!paymentIntent?.clientSecret) {
@@ -354,6 +384,26 @@ const CardPaymentPage = () => {
                 </div>
               )}
               <div className="card-payment-page__actions">
+                {isCardFallback && !paymentCompleted && (
+                  <div className="card-payment-page__fallback-actions">
+                    <button
+                      type="button"
+                      className="card-payment-page__fallback-retry"
+                      onClick={handleRetryCardPayment}
+                      disabled={isRetryingCard || isRefreshing || isConfirming || isLoading}
+                    >
+                      {isRetryingCard ? 'Kartenzahlung wird neu gestartet...' : 'Kartenzahlung erneut versuchen'}
+                    </button>
+                    <button
+                      type="button"
+                      className="card-payment-page__fallback-secondary"
+                      onClick={() => navigate('/success', { state: { orderId: order?.id } })}
+                      disabled={isConfirming || isRefreshing}
+                    >
+                      Bestellung als Barzahlung fortsetzen
+                    </button>
+                  </div>
+                )}
                 <button
                   type="button"
                   className="card-payment-page__refresh"
