@@ -8,7 +8,7 @@ type PaymentStatusConfig = {
 
 const PAYMENT_STATUS_CONFIG: Record<PaymentStatus, PaymentStatusConfig> = {
   Pending: {
-    label: 'Zahlung ausstehend',
+    label: 'Ausstehend',
     badgeClass: 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-100',
     description: 'Der Kunde hat die Zahlung noch nicht abgeschlossen.',
   },

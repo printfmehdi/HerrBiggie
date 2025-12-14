@@ -33,7 +33,7 @@ export function getPaymentStatusLabel(status, method) {
     case 'Succeeded':
       return 'Bezahlt';
     case 'Pending':
-      return normalizedMethod === 'Cash' ? 'Noch zu bezahlen' : 'Zahlung ausstehend';
+      return normalizedMethod === 'Cash' ? 'Noch zu bezahlen' : 'Ausstehend';
     case 'RequiresAction':
       return 'Bestätigung nötig';
     case 'Processing':
