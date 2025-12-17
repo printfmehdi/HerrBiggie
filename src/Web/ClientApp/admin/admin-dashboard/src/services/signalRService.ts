@@ -1,5 +1,5 @@
 import * as signalR from '@microsoft/signalr';
-import { Order } from '../types';
+import { Order, PaymentMethod, PaymentStatus } from '../types';
 import { API_BASE_URL } from './api';
 
 // Event handler types
@@ -31,17 +31,46 @@ export const initializeSignalR = async (): Promise<void> => {
     .configureLogging(signalR.LogLevel.Information)
     .build();
   
+const normalizePaymentField = <TValue>(
+  primary?: TValue,
+  fallback?: TValue,
+  defaultValue: TValue | null = null,
+) => primary ?? fallback ?? defaultValue;
+
+const normalizeOrder = (order: any): Order => ({
+  ...order,
+  createdAt: order.createdAt ?? order.created,
+  updatedAt: order.updatedAt ?? order.lastModified,
+  payment: {
+    status: normalizePaymentField<PaymentStatus>(order.payment?.status, order.payment?.Status, 'Pending'),
+    method: normalizePaymentField<PaymentMethod>(order.payment?.method, order.payment?.Method, 'Cash'),
+    provider: normalizePaymentField<string | null>(order.payment?.provider, order.payment?.Provider),
+    intentId: normalizePaymentField<string | null>(order.payment?.intentId, order.payment?.IntentId),
+    paidAt: normalizePaymentField<string | null>(order.payment?.paidAt, order.payment?.PaidAt),
+    failureCode: normalizePaymentField<string | null>(order.payment?.failureCode, order.payment?.FailureCode),
+    failureMessage: normalizePaymentField<string | null>(order.payment?.failureMessage, order.payment?.FailureMessage),
+  },
+});
+
   // Set up event handlers
   connection.on('OrderCreated', (order: Order) => {
-    console.log('SignalR: Order created', order);
-    orderCreatedHandlers.forEach(handler => handler(order));
+    const normalized = normalizeOrder(order);
+    console.log('SignalR: Order created', normalized);
+    orderCreatedHandlers.forEach(handler => handler(normalized));
   });
-  
+
   connection.on('OrderUpdated', (order: Order) => {
-    console.log('SignalR: Order updated', order);
-    orderUpdatedHandlers.forEach(handler => handler(order));
+    const normalized = normalizeOrder(order);
+    console.log('SignalR: Order updated', normalized);
+    orderUpdatedHandlers.forEach(handler => handler(normalized));
   });
-  
+
+  connection.on('OrderPaymentUpdated', (order: Order) => {
+    const normalized = normalizeOrder(order);
+    console.log('SignalR: Order payment updated', normalized);
+    orderUpdatedHandlers.forEach(handler => handler(normalized));
+  });
+
   // Start connection
   try {
     await connection.start();
