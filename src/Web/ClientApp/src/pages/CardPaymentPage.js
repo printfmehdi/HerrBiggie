@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import './CardPaymentPage.css';
 import '../styles/paymentBadges.css';
@@ -122,6 +122,7 @@ const CardPaymentPage = () => {
   const [isRetryingCard, setIsRetryingCard] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
   const [infoMessage, setInfoMessage] = useState('');
+  const lastFetchedOrderIdRef = useRef(null);
 
   const cardFallbackMessage =
     'Kartenzahlung ist aktuell nicht möglich. Wir haben deine Bestellung auf Barzahlung umgestellt. Du kannst es später erneut versuchen oder bei Abholung bar zahlen.';
@@ -170,6 +171,14 @@ const CardPaymentPage = () => {
     }
 
     let active = true;
+    
+    if (lastFetchedOrderIdRef.current === orderIdNumber) {
+      return () => {
+        active = false;
+      };
+    }
+
+    lastFetchedOrderIdRef.current = orderIdNumber;
 
     const load = async () => {
       setIsLoading(true);
