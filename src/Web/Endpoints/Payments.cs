@@ -1,6 +1,8 @@
 using System;
 using System.IO;
 using HerrBiggie.Application.Orders.Commands.ProcessPaymentWebhook;
+using HerrBiggie.Infrastructure.Payments.Options;
+using Microsoft.Extensions.Options;
 using Microsoft.AspNetCore.Mvc;
 
 namespace HerrBiggie.Web.Endpoints;
@@ -10,7 +12,8 @@ public class Payments : EndpointGroupBase
     public override void Map(WebApplication app)
     {
         app.MapGroup(this)
-            .MapPost(HandleStripeWebhook, "providers/stripe/webhook");
+            .MapPost(HandleStripeWebhook, "providers/stripe/webhook")
+            .MapGet(GetStripePublishableKey, "providers/stripe/publishable-key");
     }
 
     public async Task<IResult> HandleStripeWebhook(
@@ -41,5 +44,11 @@ public class Payments : EndpointGroupBase
         }
 
         return Results.Ok();
+    }
+
+    public IResult GetStripePublishableKey([FromServices] IOptions<PaymentOptions> options)
+    {
+        var publishableKey = options.Value.Stripe.PublishableKey;
+        return Results.Ok(new { publishableKey });
     }
 }
