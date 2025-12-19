@@ -267,13 +267,16 @@ public class CreatePaymentIntentCommandHandler :
 
         try
         {
-            return await _paymentProvider.CreateOrUpdatePaymentIntentAsync(paymentRequest, cancellationToken);
+            return await _paymentProvider.CreateOrUpdatePaymentIntentAsync(
+                paymentRequest,
+                cancellationToken);
         }
         catch (Exception ex)
         {
             _logger.LogError(ex,
                 "Failed to create payment intent for order {OrderId}",
                 order.Id);
+
             return null;
         }
     }

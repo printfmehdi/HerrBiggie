@@ -9,6 +9,26 @@ namespace HerrBiggie.Infrastructure.Payments;
 
 public class StripePaymentProvider : IPaymentProvider
 {
+    private const string ProviderName = "Stripe";
+    private const long AmountMultiplier = 100L;
+
+    // Stripe next action types that require user action
+    private static readonly HashSet<string> ActionRequiredTypes =
+    [
+        "use_stripe_sdk",
+        "redirect_to_url"
+    ];
+
+    // Known Stripe webhook event types for payment intents
+    private static readonly Dictionary<string, PaymentStatus> WebhookEventStatusMap = new()
+    {
+        [Events.PaymentIntentPaymentFailed] = PaymentStatus.Failed,
+        [Events.PaymentIntentRequiresAction] = PaymentStatus.RequiresAction,
+        [Events.PaymentIntentProcessing] = PaymentStatus.Processing,
+        [Events.PaymentIntentCanceled] = PaymentStatus.Canceled,
+        [Events.PaymentIntentSucceeded] = PaymentStatus.Succeeded
+    };
+
     private readonly ILogger<StripePaymentProvider> _logger;
     private readonly StripeOptions _options;
     private PaymentIntentService? _paymentIntentService;
@@ -17,77 +37,178 @@ public class StripePaymentProvider : IPaymentProvider
         IOptions<PaymentOptions> options,
         ILogger<StripePaymentProvider> logger)
     {
-        _logger = logger;
-        _options = options.Value.Stripe ?? new StripeOptions();
-
-        if (string.IsNullOrWhiteSpace(_options.ApiKey))
-        {
-            _logger.LogWarning("Stripe API key is not configured. Card payments will fail until a key is provided.");
-        }
+        _logger = logger ?? throw new ArgumentNullException(nameof(logger));
+        _options = options?.Value?.Stripe ?? throw new ArgumentException("Stripe options are not configured.", nameof(options));
     }
 
-    public string Name => "Stripe";
+    public string Name => ProviderName;
 
     public async Task<PaymentIntentResult> CreateOrUpdatePaymentIntentAsync(
         PaymentIntentRequest request,
         CancellationToken cancellationToken)
     {
-        var service = EnsurePaymentIntentService();
+        ArgumentNullException.ThrowIfNull(request);
 
+        _logger.LogDebug(
+            "Creating or updating payment intent for order {OrderId}, amount {Amount} {Currency}",
+            request.OrderId,
+            request.Amount,
+            request.Currency);
+
+        var paymentIntentService = EnsurePaymentIntentService();
         PaymentIntent paymentIntent;
 
-        if (!string.IsNullOrWhiteSpace(request.ExistingPaymentIntentId))
+        try
         {
-            paymentIntent = await service.GetAsync(
-                request.ExistingPaymentIntentId,
-                cancellationToken: cancellationToken);
-
-            var expectedAmount = ToStripeAmount(request.Amount);
-
-            if (paymentIntent.Amount != expectedAmount ||
-                !string.Equals(paymentIntent.Currency, request.Currency, StringComparison.OrdinalIgnoreCase))
-            {
-                var updateOptions = new PaymentIntentUpdateOptions
-                {
-                    Amount = expectedAmount,
-                    Currency = request.Currency,
-                };
-
-                if (request.Metadata is { Count: > 0 })
-                {
-                    updateOptions.Metadata = request.Metadata.ToDictionary(kv => kv.Key, kv => kv.Value);
-                }
-
-                paymentIntent = await service.UpdateAsync(
-                    paymentIntent.Id,
-                    updateOptions,
-                    cancellationToken: cancellationToken);
-            }
+            paymentIntent = await GetOrCreatePaymentIntentAsync(
+                paymentIntentService,
+                request,
+                cancellationToken);
         }
-        else
+        catch (StripeException ex)
         {
-            var createOptions = new PaymentIntentCreateOptions
-            {
-                Amount = ToStripeAmount(request.Amount),
-                Currency = request.Currency,
-                Description = request.Description,
-                AutomaticPaymentMethods = new PaymentIntentAutomaticPaymentMethodsOptions
-                {
-                    Enabled = true
-                },
-                Metadata = request.Metadata?.ToDictionary(kv => kv.Key, kv => kv.Value)
-            };
+            _logger.LogError(ex,
+                "Stripe API error while creating/updating payment intent for order {OrderId}",
+                request.OrderId);
 
-            paymentIntent = await service.CreateAsync(
-                createOptions,
-                cancellationToken: cancellationToken);
+            throw new InvalidOperationException(
+                "Failed to create payment intent with payment provider.",
+                ex);
         }
 
+        var result = CreatePaymentIntentResult(paymentIntent);
+
+        _logger.LogDebug(
+            "Payment intent {PaymentIntentId} processed with status {Status}",
+            result.PaymentIntentId,
+            result.Status);
+
+        return result;
+    }
+
+    public PaymentWebhookEvent ConstructEvent(string payload, string signatureHeader)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(payload);
+        ArgumentException.ThrowIfNullOrWhiteSpace(signatureHeader);
+
+        EnsureWebhookSecret();
+
+        try
+        {
+            var stripeEvent = EventUtility.ConstructEvent(payload, signatureHeader, _options.WebhookSecret);
+            return ProcessWebhookEvent(stripeEvent);
+        }
+        catch (StripeException ex)
+        {
+            _logger.LogError(ex, "Failed to construct Stripe webhook event");
+            throw new InvalidOperationException("Invalid webhook signature or payload.", ex);
+        }
+    }
+
+    private async Task<PaymentIntent> GetOrCreatePaymentIntentAsync(
+        PaymentIntentService service,
+        PaymentIntentRequest request,
+        CancellationToken cancellationToken)
+    {
+        return !string.IsNullOrWhiteSpace(request.ExistingPaymentIntentId)
+            ? await UpdateExistingPaymentIntentAsync(
+                service,
+                request,
+                cancellationToken)
+            : await CreateNewPaymentIntentAsync(
+                service,
+                request,
+                cancellationToken);
+    }
+
+    private async Task<PaymentIntent> UpdateExistingPaymentIntentAsync(
+        PaymentIntentService service,
+        PaymentIntentRequest request,
+        CancellationToken cancellationToken)
+    {
+        var existingPaymentIntent = await service.GetAsync(
+            request.ExistingPaymentIntentId,
+            cancellationToken: cancellationToken);
+
+        var expectedAmount = ToStripeAmount(request.Amount);
+
+        if (RequiresUpdate(existingPaymentIntent, expectedAmount, request.Currency))
+        {
+            var updateOptions = CreateUpdateOptions(request, expectedAmount);
+
+            _logger.LogDebug(
+                "Updating payment intent {PaymentIntentId} with new amount {Amount} or currency {Currency}",
+                existingPaymentIntent.Id,
+                expectedAmount,
+                request.Currency);
+
+            return await service.UpdateAsync(
+                existingPaymentIntent.Id,
+                updateOptions,
+                cancellationToken: cancellationToken);
+        }
+
+        return existingPaymentIntent;
+    }
+
+    private async Task<PaymentIntent> CreateNewPaymentIntentAsync(
+        PaymentIntentService service,
+        PaymentIntentRequest request,
+        CancellationToken cancellationToken)
+    {
+        var createOptions = CreatePaymentIntentOptions(request);
+
+        _logger.LogDebug(
+            "Creating new payment intent for amount {Amount} {Currency}",
+            request.Amount,
+            request.Currency);
+
+        return await service.CreateAsync(
+            createOptions,
+            cancellationToken: cancellationToken);
+    }
+
+    private static bool RequiresUpdate(PaymentIntent paymentIntent, long expectedAmount, string currency)
+    {
+        return paymentIntent.Amount != expectedAmount ||
+               !string.Equals(paymentIntent.Currency, currency, StringComparison.OrdinalIgnoreCase);
+    }
+
+    private static PaymentIntentUpdateOptions CreateUpdateOptions(PaymentIntentRequest request, long amount)
+    {
+        var updateOptions = new PaymentIntentUpdateOptions
+        {
+            Amount = amount,
+            Currency = request.Currency,
+        };
+
+        if (request.Metadata is { Count: > 0 })
+        {
+            updateOptions.Metadata = request.Metadata.ToDictionary(kv => kv.Key, kv => kv.Value);
+        }
+
+        return updateOptions;
+    }
+
+    private static PaymentIntentCreateOptions CreatePaymentIntentOptions(PaymentIntentRequest request)
+    {
+        return new PaymentIntentCreateOptions
+        {
+            Amount = ToStripeAmount(request.Amount),
+            Currency = request.Currency,
+            Description = request.Description,
+            AutomaticPaymentMethods = new PaymentIntentAutomaticPaymentMethodsOptions
+            {
+                Enabled = true
+            },
+            Metadata = request.Metadata?.ToDictionary(kv => kv.Key, kv => kv.Value)
+        };
+    }
+
+    private PaymentIntentResult CreatePaymentIntentResult(PaymentIntent paymentIntent)
+    {
         var status = MapStatus(paymentIntent.Status);
-        var nextActionType = paymentIntent.NextAction?.Type;
-        var requiresAction = status == PaymentStatus.RequiresAction ||
-            string.Equals(nextActionType, "use_stripe_sdk", StringComparison.OrdinalIgnoreCase) ||
-            string.Equals(nextActionType, "redirect_to_url", StringComparison.OrdinalIgnoreCase);
+        var requiresAction = DetermineIfActionRequired(paymentIntent, status);
 
         return new PaymentIntentResult(
             paymentIntent.Id,
@@ -99,44 +220,37 @@ public class StripePaymentProvider : IPaymentProvider
             paymentIntent.LastPaymentError?.Message);
     }
 
-    public PaymentWebhookEvent ConstructEvent(string payload, string signatureHeader)
+    private static bool DetermineIfActionRequired(PaymentIntent paymentIntent, PaymentStatus status)
     {
-        EnsureWebhookSecret();
+        if (status == PaymentStatus.RequiresAction)
+        {
+            return true;
+        }
 
-        var stripeEvent = EventUtility.ConstructEvent(
-            payload,
-            signatureHeader,
-            _options.WebhookSecret);
+        var nextActionType = paymentIntent.NextAction?.Type;
+        return !string.IsNullOrEmpty(nextActionType) &&
+               ActionRequiredTypes.Contains(nextActionType);
+    }
 
+    private PaymentWebhookEvent ProcessWebhookEvent(Event stripeEvent)
+    {
         if (stripeEvent.Data.Object is not PaymentIntent paymentIntent)
         {
-            throw new InvalidOperationException($"Received unsupported Stripe webhook object '{stripeEvent.Data.Object?.Object}'.");
+            var objectType = stripeEvent.Data.Object?.Object ?? "unknown";
+            _logger.LogWarning("Received unsupported Stripe webhook object type: {ObjectType}", objectType);
+
+            throw new InvalidOperationException(
+                $"Received unsupported Stripe webhook object '{objectType}'.");
         }
 
-        var metadata = paymentIntent.Metadata != null
-            ? new Dictionary<string, string>(paymentIntent.Metadata)
-            : new Dictionary<string, string>();
+        var metadata = ExtractMetadata(paymentIntent);
+        var orderId = ExtractOrderId(metadata);
+        var status = DetermineWebhookEventStatus(stripeEvent, paymentIntent);
 
-        int? orderId = null;
-        if (metadata.TryGetValue("orderId", out var orderIdValue) &&
-            int.TryParse(orderIdValue, out var parsedOrderId))
-        {
-            orderId = parsedOrderId;
-        }
-
-        var status = MapStatus(paymentIntent.Status);
-
-        status = stripeEvent.Type switch
-        {
-            Events.PaymentIntentPaymentFailed => PaymentStatus.Failed,
-            Events.PaymentIntentRequiresAction => PaymentStatus.RequiresAction,
-            Events.PaymentIntentProcessing => PaymentStatus.Processing,
-            Events.PaymentIntentCanceled => PaymentStatus.Canceled,
-            Events.PaymentIntentSucceeded => PaymentStatus.Succeeded,
-            _ => status
-        };
-
-        var occurredAt = DateTimeOffset.UtcNow;
+        _logger.LogDebug(
+            "Processing webhook event {EventType} for payment intent {PaymentIntentId}",
+            stripeEvent.Type,
+            paymentIntent.Id);
 
         return new PaymentWebhookEvent(
             Name,
@@ -145,10 +259,40 @@ public class StripePaymentProvider : IPaymentProvider
             paymentIntent.Id,
             status,
             orderId,
-            occurredAt,
+            DateTimeOffset.UtcNow,
             metadata,
             paymentIntent.LastPaymentError?.Code,
             paymentIntent.LastPaymentError?.Message);
+    }
+
+    private static Dictionary<string, string> ExtractMetadata(PaymentIntent paymentIntent)
+    {
+        return paymentIntent.Metadata != null
+            ? new Dictionary<string, string>(paymentIntent.Metadata)
+            : [];
+    }
+
+    private static int? ExtractOrderId(Dictionary<string, string> metadata)
+    {
+        if (metadata.TryGetValue("orderId", out var orderIdValue) &&
+            int.TryParse(orderIdValue, out var parsedOrderId))
+        {
+            return parsedOrderId;
+        }
+
+        return null;
+    }
+
+    private static PaymentStatus DetermineWebhookEventStatus(Event stripeEvent, PaymentIntent paymentIntent)
+    {
+        // First check if we have a specific mapping for this webhook event type
+        if (WebhookEventStatusMap.TryGetValue(stripeEvent.Type, out var eventStatus))
+        {
+            return eventStatus;
+        }
+
+        // Fall back to mapping the payment intent status
+        return MapStatus(paymentIntent.Status);
     }
 
     private PaymentIntentService EnsurePaymentIntentService()
@@ -160,12 +304,13 @@ public class StripePaymentProvider : IPaymentProvider
 
         if (string.IsNullOrWhiteSpace(_options.ApiKey))
         {
+            _logger.LogError("Stripe API key is not configured");
             throw new InvalidOperationException("Stripe API key is not configured.");
         }
 
-        var client = new StripeClient(_options.ApiKey);
-        _paymentIntentService = new PaymentIntentService(client);
+        _paymentIntentService = new PaymentIntentService(new StripeClient(_options.ApiKey));
 
+        _logger.LogDebug("Initialized Stripe PaymentIntentService");
         return _paymentIntentService;
     }
 
@@ -173,6 +318,7 @@ public class StripePaymentProvider : IPaymentProvider
     {
         if (string.IsNullOrWhiteSpace(_options.WebhookSecret))
         {
+            _logger.LogError("Stripe webhook secret is not configured");
             throw new InvalidOperationException("Stripe webhook secret is not configured.");
         }
     }
@@ -190,5 +336,5 @@ public class StripePaymentProvider : IPaymentProvider
     };
 
     private static long ToStripeAmount(decimal amount)
-        => (long)Math.Round(amount * 100m, MidpointRounding.AwayFromZero);
+        => (long)Math.Round(amount * AmountMultiplier, MidpointRounding.AwayFromZero);
 }
