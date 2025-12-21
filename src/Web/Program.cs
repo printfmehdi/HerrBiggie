@@ -8,6 +8,8 @@ builder.Services.AddCors(options =>
     options.AddPolicy("AllowLocalFrontend", policy =>
     {
         policy.WithOrigins(
+            "https://localhost:44447",
+            "http://localhost:44447",
             "http://localhost:5173", // lokal
             "https://herrbiggie.netlify.app", // Netlify Frontend URL
             "https://herrbiggie-admin.netlify.app" // Netlify Frontend Admin URL
