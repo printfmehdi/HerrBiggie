@@ -16,8 +16,8 @@ import {
 } from '../utils/paymentStatusUtils';
 import { initializeSignalR, onOrderPaid, onOrderPaymentUpdated } from '../services/signalRService';
 
-const publishableKey = process.env.REACT_APP_STRIPE_PUBLISHABLE_KEY;
-const stripePromise = publishableKey ? loadStripe(publishableKey) : null;
+const envPublishableKey = process.env.REACT_APP_STRIPE_PUBLISHABLE_KEY;
+const apiBaseUrl = process.env.REACT_APP_API_BASE_URL?.replace(/\/$/, '') ?? '';
 const CARD_PAYMENT_FALLBACK_CODE = 'card_payment_fallback_to_cash';
 
 const normalizePayment = (payment) => {
@@ -120,6 +120,8 @@ const CardPaymentPage = () => {
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [isConfirming, setIsConfirming] = useState(false);
   const [isRetryingCard, setIsRetryingCard] = useState(false);
+  const [publishableKey, setPublishableKey] = useState(envPublishableKey ?? '');
+  const [isLoadingPublishableKey, setIsLoadingPublishableKey] = useState(!envPublishableKey);
   const [errorMessage, setErrorMessage] = useState('');
   const [infoMessage, setInfoMessage] = useState('');
   const lastFetchedOrderIdRef = useRef(null);
@@ -162,6 +164,43 @@ const CardPaymentPage = () => {
     setErrorMessage('');
     return { order: normalizedOrder, intent };
   }, [cardFallbackMessage, orderIdNumber]);
+
+  useEffect(() => {
+    if (publishableKey) {
+      setIsLoadingPublishableKey(false);
+      return;
+    }
+
+    let active = true;
+
+    const loadPublishableKey = async () => {
+      setIsLoadingPublishableKey(true);
+      try {
+        const response = await fetch(`${apiBaseUrl}/api/Payments/providers/stripe/publishable-key`);
+        if (!response.ok) {
+          throw new Error(`Failed to load publishable key: ${response.status}`);
+        }
+
+        const payload = await response.json();
+        const key = payload?.publishableKey ?? '';
+        if (active) {
+          setPublishableKey(key);
+        }
+      } catch (error) {
+        console.error('Failed to load Stripe publishable key', error);
+      } finally {
+        if (active) {
+          setIsLoadingPublishableKey(false);
+        }
+      }
+    };
+
+    loadPublishableKey();
+
+    return () => {
+      active = false;
+    };
+  }, [publishableKey]);
 
   useEffect(() => {
     if (Number.isNaN(orderIdNumber)) {
@@ -301,10 +340,15 @@ const CardPaymentPage = () => {
   const badgeClass = getPaymentBadgeClass(normalizedStatus);
   const statusHint = getPaymentStatusHint(normalizedStatus, normalizedMethod);
   const paymentCompleted = isPaymentCompleted(order?.payment?.status);
-  const publishableKeyMissing = !stripePromise && normalizedMethod === 'Card';
+  const stripePromise = useMemo(() => (publishableKey ? loadStripe(publishableKey) : null), [publishableKey]);
+  const publishableKeyMissing = !stripePromise && normalizedMethod === 'Card' && !isLoadingPublishableKey;
   const isCardFallback = order?.payment?.failureCode === CARD_PAYMENT_FALLBACK_CODE;
   const shouldShowRefresh =
-    normalizedMethod === 'Card' && !isCardFallback && !paymentCompleted && !publishableKeyMissing;
+    normalizedMethod === 'Card' &&
+    !isCardFallback &&
+    !paymentCompleted &&
+    !publishableKeyMissing &&
+    !isLoadingPublishableKey;
   const primaryAlert = useMemo(() => {
     if (errorMessage) {
       return { type: 'error', text: errorMessage };
@@ -341,6 +385,8 @@ const CardPaymentPage = () => {
   }, [paymentIntent?.clientSecret]);
 
   const showPaymentForm = !paymentCompleted && !!paymentIntent?.clientSecret && !!stripePromise && !publishableKeyMissing;
+  const shouldShowProcessingHint =
+    !paymentCompleted && !showPaymentForm && !publishableKeyMissing && !isLoadingPublishableKey;
 
   return (
     <div className="card-payment-page">
@@ -386,7 +432,8 @@ const CardPaymentPage = () => {
               )}
               {publishableKeyMissing && (
                 <div className="card-payment-page__alert card-payment-page__alert--error">
-                  Kein Stripe Publishable Key konfiguriert. Bitte hinterlege <code>REACT_APP_STRIPE_PUBLISHABLE_KEY</code>.
+                  Kein Stripe Publishable Key konfiguriert. Bitte hinterlege <code>REACT_APP_STRIPE_PUBLISHABLE_KEY</code>
+                  oder <code>Payments:Stripe:PublishableKey</code>.
                 </div>
               )}
               {showPaymentForm && elementsOptions && (
@@ -401,7 +448,7 @@ const CardPaymentPage = () => {
                   />
                 </Elements>
               )}
-              {!paymentCompleted && !showPaymentForm && !publishableKeyMissing && (
+              {shouldShowProcessingHint && (
                 <div className="card-payment-page__hint">
                   Die Zahlung wird verarbeitet. Bitte aktualisiere den Status nach kurzer Zeit erneut.
                 </div>
