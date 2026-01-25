@@ -1,4 +1,3 @@
-using System;
 using HerrBiggie.Infrastructure.Data;
 
 var builder = WebApplication.CreateBuilder(args);
