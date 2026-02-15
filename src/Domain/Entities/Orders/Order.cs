@@ -30,12 +30,14 @@ public class Order : BaseAuditableEntity
         get => _status;
         set
         {
-            if (value != _status)
+            if (value == _status)
             {
-                var oldStatus = _status;
-                _status = value;
-                AddDomainEvent(new OrderStatusUpdatedEvent(this, oldStatus, value));
+                return;
             }
+
+            var oldStatus = _status;
+            _status = value;
+            AddDomainEvent(new OrderStatusUpdatedEvent(this, oldStatus, value));
         }
     }
 
