@@ -12,7 +12,9 @@ import {
 import { 
   initializeSignalR, 
   onOrderCreated, 
-  onOrderUpdated, 
+  onOrderUpdated,
+  onOrderPaymentUpdated,
+  onOrderPaid,
   isSignalRConnected 
 } from '../services/signalRService';
 
@@ -104,11 +106,15 @@ export const useOrders = (status?: OrderStatus) => {
     // Register handlers
     const unsubscribeCreated = onOrderCreated(handleOrderCreated);
     const unsubscribeUpdated = onOrderUpdated(handleOrderUpdated);
+    const unsubscribePaymentUpdated = onOrderPaymentUpdated(handleOrderUpdated);
+    const unsubscribePaid = onOrderPaid(handleOrderUpdated);
     
     // Cleanup
     return () => {
       unsubscribeCreated();
       unsubscribeUpdated();
+      unsubscribePaymentUpdated();
+      unsubscribePaid();
     };
   }, [queryClient, status]);
   
@@ -183,4 +189,3 @@ export const useOrder = (id: number) => {
     isUpdating: updateStatusMutation.isPending,
   };
 };
-
